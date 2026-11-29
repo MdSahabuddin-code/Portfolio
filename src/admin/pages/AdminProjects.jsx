@@ -12,7 +12,7 @@ const EMPTY_FORM = {
   description: "",
   category: "",
   technologies: "",
-  developers: "",
+  developers: [],
   githubUrl: "",
   youtubeUrl: "",
   liveUrl: "",
@@ -40,7 +40,12 @@ function AdminProjects() {
   const navigate = useNavigate();
 
   const [projects, setProjects] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [teamMembers, setTeamMembers] = useState([]);
+
   const [loading, setLoading] = useState(true);
+  const [optionsLoading, setOptionsLoading] = useState(true);
+  const [optionsError, setOptionsError] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -78,7 +83,9 @@ function AdminProjects() {
       );
 
       if (handleSessionError(response)) {
-        throw new Error("Your admin session has expired. Please sign in again.");
+        throw new Error(
+          "Your admin session has expired. Please sign in again."
+        );
       }
 
       const result = await response.json();
@@ -97,9 +104,52 @@ function AdminProjects() {
     }
   }, [handleSessionError]);
 
+  // Load active categories and team members for the project form.
+  const loadFormOptions = useCallback(async () => {
+    try {
+      setOptionsLoading(true);
+      setOptionsError("");
+
+      const [categoriesResponse, teamResponse] = await Promise.all([
+        fetch(`${API_URL}/api/categories`),
+        fetch(`${API_URL}/api/team-members`),
+      ]);
+
+      const categoriesResult = await categoriesResponse.json();
+      const teamResult = await teamResponse.json();
+
+      if (!categoriesResponse.ok || !categoriesResult.success) {
+        throw new Error(
+          categoriesResult.message || "Unable to load categories."
+        );
+      }
+
+      if (!teamResponse.ok || !teamResult.success) {
+        throw new Error(
+          teamResult.message || "Unable to load team members."
+        );
+      }
+
+      setCategories(
+        Array.isArray(categoriesResult.data) ? categoriesResult.data : []
+      );
+
+      setTeamMembers(
+        Array.isArray(teamResult.data) ? teamResult.data : []
+      );
+    } catch (err) {
+      setOptionsError(
+        err.message || "Unable to load category and developer options."
+      );
+    } finally {
+      setOptionsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     loadProjects();
-  }, [loadProjects]);
+    loadFormOptions();
+  }, [loadProjects, loadFormOptions]);
 
   const filteredProjects = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -149,7 +199,9 @@ function AdminProjects() {
       description: project.description || "",
       category: project.category || "",
       technologies: toCommaSeparated(project.technologies),
-      developers: toCommaSeparated(project.developers),
+      developers: Array.isArray(project.developers)
+        ? project.developers
+        : [],
       githubUrl: project.githubUrl || "",
       youtubeUrl: project.youtubeUrl || "",
       liveUrl: project.liveUrl || "",
@@ -181,6 +233,19 @@ function AdminProjects() {
     }));
   }
 
+  function handleDeveloperToggle(developerName) {
+    setForm((previous) => {
+      const alreadySelected = previous.developers.includes(developerName);
+
+      return {
+        ...previous,
+        developers: alreadySelected
+          ? previous.developers.filter((name) => name !== developerName)
+          : [...previous.developers, developerName],
+      };
+    });
+  }
+
   function convertToArray(value) {
     return value
       .split(",")
@@ -191,8 +256,14 @@ function AdminProjects() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!form.title.trim() || !form.description.trim() || !form.category.trim()) {
-      setError("Please complete the project title, description, and category.");
+    if (
+      !form.title.trim() ||
+      !form.description.trim() ||
+      !form.category.trim()
+    ) {
+      setError(
+        "Please complete the project title, description, and category."
+      );
       return;
     }
 
@@ -201,7 +272,7 @@ function AdminProjects() {
       description: form.description.trim(),
       category: form.category.trim(),
       technologies: convertToArray(form.technologies),
-      developers: convertToArray(form.developers),
+      developers: form.developers,
       githubUrl: form.githubUrl.trim(),
       youtubeUrl: form.youtubeUrl.trim(),
       liveUrl: form.liveUrl.trim(),
@@ -232,7 +303,9 @@ function AdminProjects() {
       });
 
       if (handleSessionError(response)) {
-        throw new Error("Your admin session has expired. Please sign in again.");
+        throw new Error(
+          "Your admin session has expired. Please sign in again."
+        );
       }
 
       const result = await response.json();
@@ -282,7 +355,9 @@ function AdminProjects() {
       );
 
       if (handleSessionError(response)) {
-        throw new Error("Your admin session has expired. Please sign in again.");
+        throw new Error(
+          "Your admin session has expired. Please sign in again."
+        );
       }
 
       const result = await response.json();
@@ -297,6 +372,17 @@ function AdminProjects() {
       setError(err.message || "Unable to delete project.");
     }
   }
+
+  // Keep existing project category/developer names visible when editing
+  // older projects, even if those options are no longer active.
+  const categoryExists = categories.some(
+    (category) => category.name === form.category
+  );
+
+  const selectedDevelopersMissing = form.developers.filter(
+    (developerName) =>
+      !teamMembers.some((member) => member.name === developerName)
+  );
 
   return (
     <section className="admin-projects">
@@ -394,7 +480,8 @@ function AdminProjects() {
           ))}
 
           <span className="admin-projects-result-count">
-            {filteredProjects.length} {filteredProjects.length === 1 ? "PROJECT" : "PROJECTS"}
+            {filteredProjects.length}{" "}
+            {filteredProjects.length === 1 ? "PROJECT" : "PROJECTS"}
           </span>
         </div>
 
@@ -469,7 +556,9 @@ function AdminProjects() {
 
                     <td>
                       {project.featured ? (
-                        <span className="admin-project-featured">★ Featured</span>
+                        <span className="admin-project-featured">
+                          ★ Featured
+                        </span>
                       ) : (
                         <span className="admin-project-muted">—</span>
                       )}
@@ -561,6 +650,19 @@ function AdminProjects() {
               </div>
             )}
 
+            {optionsError && (
+              <div className="admin-projects-alert error" role="alert">
+                {optionsError}
+                <button
+                  type="button"
+                  onClick={loadFormOptions}
+                  disabled={optionsLoading}
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="admin-project-form">
               <div className="admin-project-form-grid">
                 <div className="admin-project-form-field">
@@ -577,14 +679,35 @@ function AdminProjects() {
 
                 <div className="admin-project-form-field">
                   <label htmlFor="projectCategory">CATEGORY *</label>
-                  <input
+                  <select
                     id="projectCategory"
                     name="category"
                     value={form.category}
                     onChange={handleChange}
-                    placeholder="e.g. Web Development"
                     required
-                  />
+                    disabled={optionsLoading}
+                  >
+                    <option value="">
+                      {optionsLoading
+                        ? "Loading categories..."
+                        : "Select a category"}
+                    </option>
+
+                    {form.category && !categoryExists && (
+                      <option value={form.category}>
+                        {form.category} (existing)
+                      </option>
+                    )}
+
+                    {categories.map((category) => (
+                      <option key={category._id} value={category.name}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                  <small>
+                    Choose from your active project categories.
+                  </small>
                 </div>
 
                 <div className="admin-project-form-field full">
@@ -615,15 +738,69 @@ function AdminProjects() {
                 </div>
 
                 <div className="admin-project-form-field full">
-                  <label htmlFor="projectDevelopers">DEVELOPERS</label>
-                  <input
-                    id="projectDevelopers"
-                    name="developers"
-                    value={form.developers}
-                    onChange={handleChange}
-                    placeholder="Developer name 1, Developer name 2"
-                  />
-                  <small>Separate developer names with commas.</small>
+                  <label>DEVELOPERS</label>
+
+                  <details className="admin-project-developer-dropdown">
+                    <summary>
+                      <span>
+                        {form.developers.length === 0
+                          ? "Select developers"
+                          : `${form.developers.length} developer${
+                              form.developers.length === 1 ? "" : "s"
+                            } selected`}
+                      </span>
+                      <span className="admin-project-dropdown-arrow">⌄</span>
+                    </summary>
+
+                    <div className="admin-project-developer-options">
+                      {optionsLoading ? (
+                        <p className="admin-project-dropdown-message">
+                          Loading team members...
+                        </p>
+                      ) : teamMembers.length === 0 ? (
+                        <p className="admin-project-dropdown-message">
+                          No active team members found.
+                        </p>
+                      ) : (
+                        teamMembers.map((member) => (
+                          <label key={member._id}>
+                            <input
+                              type="checkbox"
+                              checked={form.developers.includes(member.name)}
+                              onChange={() =>
+                                handleDeveloperToggle(member.name)
+                              }
+                            />
+                            <span>
+                              <strong>{member.name}</strong>
+                              {member.role && <small>{member.role}</small>}
+                            </span>
+                          </label>
+                        ))
+                      )}
+
+                      {selectedDevelopersMissing.map((developerName) => (
+                        <label key={`existing-${developerName}`}>
+                          <input
+                            type="checkbox"
+                            checked
+                            onChange={() =>
+                              handleDeveloperToggle(developerName)
+                            }
+                          />
+                          <span>
+                            <strong>{developerName}</strong>
+                            <small>Existing project developer</small>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </details>
+
+                  <small>
+                    Select one or more active team members. Selected developer
+                    names will be saved with the project.
+                  </small>
                 </div>
 
                 <div className="admin-project-form-field">
@@ -729,7 +906,7 @@ function AdminProjects() {
                 <button
                   type="submit"
                   className="admin-projects-primary-btn"
-                  disabled={saving}
+                  disabled={saving || optionsLoading || Boolean(optionsError)}
                 >
                   {saving
                     ? "Saving..."
