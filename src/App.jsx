@@ -22,6 +22,7 @@ import AdminLayout from "./admin/components/AdminLayout";
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import AdminProjects from "./admin/pages/AdminProjects";
 import AdminCategories from "./admin/pages/AdminCategories";
+import AdminTeamMembers from "./admin/pages/AdminTeam";
 
 function App() {
   return (
@@ -66,6 +67,11 @@ function App() {
             <Route
               path="categories"
               element={<AdminCategories />}
+            />
+            {/* Team Members Management */}
+            <Route
+              path="team"
+              element={<AdminTeamMembers />}
             />
 
           </Route>
