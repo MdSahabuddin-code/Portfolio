@@ -15,9 +15,12 @@ import Contact from "./pages/contact";
 import AdminLogin from "./admin/pages/AdminLogin";
 import ProtectedAdminRoute from "./admin/components/ProtectedAdminRoute";
 
-// Admin Dashboard
+// Admin Layout
 import AdminLayout from "./admin/components/AdminLayout";
+
+// Admin Pages
 import AdminDashboard from "./admin/pages/AdminDashboard";
+import AdminProjects from "./admin/pages/AdminProjects";
 
 function App() {
   return (
@@ -43,12 +46,21 @@ function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
 
         {/* ==============================
-            PROTECTED ADMIN DASHBOARD
+            PROTECTED ADMIN ROUTES
         ============================== */}
 
         <Route element={<ProtectedAdminRoute />}>
           <Route path="/admin" element={<AdminLayout />}>
+
+            {/* Dashboard */}
             <Route index element={<AdminDashboard />} />
+
+            {/* Projects Management */}
+            <Route
+              path="projects"
+              element={<AdminProjects />}
+            />
+
           </Route>
         </Route>
 
