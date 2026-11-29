@@ -21,6 +21,7 @@ import AdminLayout from "./admin/components/AdminLayout";
 // Admin Pages
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import AdminProjects from "./admin/pages/AdminProjects";
+import AdminCategories from "./admin/pages/AdminCategories";
 
 function App() {
   return (
@@ -59,6 +60,12 @@ function App() {
             <Route
               path="projects"
               element={<AdminProjects />}
+            />
+
+            {/* Categories Management */}
+            <Route
+              path="categories"
+              element={<AdminCategories />}
             />
 
           </Route>
