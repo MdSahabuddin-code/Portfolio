@@ -1,0 +1,192 @@
+/* ========================================
+   S-DEVWORKS
+   ADMIN · EMAIL SETTINGS (Sender / Receivers)
+======================================== */
+
+.admin-emails-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  max-width: 720px;
+  padding: 24px;
+
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+}
+
+/* APP PASSWORD SHOW/HIDE */
+
+.admin-password-field {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+}
+
+.admin-password-field input {
+  width: 100%;
+  padding-right: 42px;
+}
+
+.admin-password-toggle {
+  position: absolute;
+  right: 6px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+
+  color: var(--admin-muted);
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.admin-password-toggle:hover {
+  background: rgba(214, 189, 139, 0.1);
+  color: var(--admin-gold);
+}
+
+.admin-emails-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.admin-emails-checkbox input {
+  width: 15px;
+  height: 15px;
+}
+
+/* RECEIVER LIST */
+
+.admin-receiver-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-receiver-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+
+  padding: 14px 18px;
+
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+}
+
+.admin-receiver-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.admin-receiver-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 34px;
+  height: 34px;
+
+  background: rgba(214, 189, 139, 0.1);
+  border: 1px solid rgba(214, 189, 139, 0.2);
+  border-radius: 50%;
+
+  color: var(--admin-gold);
+  font-size: 14px;
+}
+
+.admin-receiver-info > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-receiver-email {
+  overflow: hidden;
+
+  color: var(--admin-text);
+  font-size: 12px;
+  font-weight: 500;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-receiver-label {
+  color: var(--admin-muted);
+  font-size: 10px;
+}
+
+.admin-receiver-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.admin-receiver-actions .admin-status-badge {
+  cursor: pointer;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .admin-emails-card {
+    padding: 18px;
+  }
+
+  .admin-receiver-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-receiver-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 2400px) {
+  .admin-emails-card {
+    max-width: 900px;
+    padding: 32px;
+  }
+}
+
+@media (min-width: 3840px) {
+  .admin-emails-card {
+    max-width: 1200px;
+    padding: 44px;
+  }
+
+  .admin-receiver-email {
+    font-size: 16px;
+  }
+}

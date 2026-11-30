@@ -1,0 +1,585 @@
+/* ========================================
+   S-DEVWORKS
+   ADMIN · CONTACT US
+======================================== */
+
+.admin-contactus {
+  --admin-gold: #d6bd8b;
+  --admin-text: #f3efe6;
+  --admin-muted: rgba(243, 239, 230, 0.48);
+  --admin-border: rgba(214, 189, 139, 0.13);
+  --admin-card: #1d1d1d;
+
+  width: 100%;
+  color: var(--admin-text);
+}
+
+/* HEADER */
+
+.admin-contactus-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+
+  margin-bottom: 25px;
+}
+
+.admin-contactus-header h2 {
+  margin: 12px 0 10px;
+
+  font-family: "Playfair Display", serif;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 500;
+}
+
+.admin-contactus-header h2 span {
+  color: var(--admin-gold);
+}
+
+.admin-contactus-header p {
+  max-width: 520px;
+  margin: 0;
+
+  color: var(--admin-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.admin-contactus-add-btn {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  padding: 11px 18px;
+
+  border: 1.5px solid transparent;
+  border-radius: 7px;
+
+  color: #1a1a1a;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+
+  background-image: linear-gradient(var(--admin-gold), var(--admin-gold)),
+    var(--admin-action-border-gradient);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 280% 100%;
+  background-position: 0 0, 0 0;
+
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  animation: admin-action-border-flow 5.5s linear infinite;
+}
+
+.admin-contactus-add-btn span {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.admin-contactus-add-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+.admin-contactus-add-btn.is-ghost {
+  background: transparent;
+  background-image: none;
+  border: 1px solid rgba(214, 189, 139, 0.35);
+  color: var(--admin-gold);
+  animation: none;
+}
+
+/* STAT STRIP — grid sizing only; the card look itself comes from the
+   shared .admin-neon-stats / .ux-parent system (admin-neon-cards.css),
+   same as the Dashboard. Only the column count is overridden here since
+   this strip has 4 cards instead of 5. */
+
+.admin-contactus-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* TOOLBAR */
+
+.admin-contactus-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+
+  margin-bottom: 20px;
+}
+
+.admin-contactus-search {
+  flex: 1;
+  min-width: 220px;
+
+  padding: 11px 14px;
+
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 7px;
+
+  color: var(--admin-text);
+  font-size: 11px;
+}
+
+.admin-contactus-search:focus {
+  outline: none;
+  border-color: rgba(214, 189, 139, 0.4);
+}
+
+.admin-contactus-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-filter-pill {
+  padding: 8px 14px;
+
+  background: transparent;
+  border: 1px solid var(--admin-border);
+  border-radius: 20px;
+
+  color: var(--admin-muted);
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  text-transform: capitalize;
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.admin-filter-pill:hover {
+  border-color: rgba(214, 189, 139, 0.3);
+  color: var(--admin-text);
+}
+
+.admin-filter-pill.active {
+  background: rgba(214, 189, 139, 0.14);
+  border-color: rgba(214, 189, 139, 0.4);
+  color: var(--admin-gold);
+}
+
+/* BANNER / LOADING */
+
+.admin-contactus-banner {
+  padding: 13px 16px;
+  margin-bottom: 18px;
+
+  background: rgba(229, 139, 131, 0.1);
+  border: 1px solid rgba(229, 139, 131, 0.3);
+  border-radius: 7px;
+
+  color: #e58b83;
+  font-size: 11px;
+}
+
+.admin-contactus-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  min-height: 260px;
+
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.admin-spinner {
+  width: 28px;
+  height: 28px;
+
+  border: 2px solid rgba(214, 189, 139, 0.18);
+  border-top-color: var(--admin-gold);
+  border-radius: 50%;
+
+  animation: admin-spin 0.8s linear infinite;
+}
+
+@keyframes admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* EMPTY STATE */
+
+.admin-contactus-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  min-height: 340px;
+  padding: 40px;
+
+  border: 1px dashed rgba(214, 189, 139, 0.2);
+  border-radius: 10px;
+
+  text-align: center;
+}
+
+.admin-contactus-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 76px;
+  height: 76px;
+  margin-bottom: 10px;
+
+  border: 1px solid rgba(214, 189, 139, 0.22);
+  border-radius: 50%;
+
+  color: var(--admin-gold);
+}
+
+.admin-contactus-empty h4 {
+  margin: 4px 0 6px;
+
+  color: var(--admin-text);
+
+  font-family: "Playfair Display", serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.admin-contactus-empty p {
+  max-width: 380px;
+  margin: 0 0 18px;
+
+  color: var(--admin-muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+/* CONTACT LIST */
+
+.admin-contactus-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-contact-card {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 18px 20px;
+
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+
+  transition: border-color 0.2s ease;
+}
+
+.admin-contact-card:hover {
+  border-color: rgba(214, 189, 139, 0.3);
+}
+
+.admin-contact-card-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+
+.admin-contact-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 40px;
+  height: 40px;
+
+  background: rgba(214, 189, 139, 0.1);
+  border: 1px solid rgba(214, 189, 139, 0.25);
+  border-radius: 50%;
+
+  color: var(--admin-gold);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-contact-top-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-contact-top-row strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-contact-email,
+.admin-contact-phone {
+  color: var(--admin-muted);
+  font-size: 10px;
+}
+
+.admin-contact-message {
+  margin: 6px 0 0;
+
+  color: var(--admin-text);
+  opacity: 0.7;
+  font-size: 11px;
+  line-height: 1.6;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.admin-contact-meta {
+  flex-shrink: 0;
+
+  color: var(--admin-muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.admin-contact-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  padding-left: 14px;
+  border-left: 1px solid var(--admin-border);
+}
+
+.admin-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  background: transparent;
+  border: 1px solid rgba(214, 189, 139, 0.2);
+  border-radius: 6px;
+
+  color: var(--admin-gold);
+  font-size: 11px;
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.admin-icon-btn:hover {
+  background: rgba(214, 189, 139, 0.1);
+}
+
+.admin-icon-btn.is-danger {
+  color: #e58b83;
+  border-color: rgba(229, 139, 131, 0.3);
+}
+
+.admin-icon-btn.is-danger:hover {
+  background: rgba(229, 139, 131, 0.1);
+}
+
+/* STATUS / SOURCE BADGES */
+
+.admin-status-badge {
+  padding: 3px 9px;
+  border-radius: 20px;
+
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.admin-status-badge.status-new {
+  color: #e0a45c;
+  background: rgba(224, 164, 92, 0.12);
+}
+
+.admin-status-badge.status-read {
+  color: #9db6d8;
+  background: rgba(157, 182, 216, 0.12);
+}
+
+.admin-status-badge.status-responded {
+  color: #8fcba1;
+  background: rgba(143, 203, 161, 0.12);
+}
+
+.admin-source-badge {
+  padding: 3px 9px;
+  border-radius: 20px;
+
+  background: rgba(214, 189, 139, 0.08);
+  border: 1px solid rgba(214, 189, 139, 0.2);
+
+  color: var(--admin-gold);
+  font-size: 8px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.admin-email-badge {
+  padding: 3px 9px;
+  border-radius: 20px;
+
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.admin-email-badge.is-sent {
+  color: #8fcba1;
+  background: rgba(143, 203, 161, 0.12);
+}
+
+.admin-email-badge.is-failed {
+  color: #e58b83;
+  background: rgba(229, 139, 131, 0.12);
+}
+
+.admin-email-status-panel {
+  padding: 14px 16px;
+
+  background: #141414;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+}
+
+.admin-email-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 10px;
+}
+
+.admin-email-status-label {
+  color: var(--admin-muted);
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.admin-email-receivers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-email-receivers > span {
+  color: var(--admin-muted);
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.admin-email-receiver-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-receiver-chip {
+  padding: 5px 10px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+
+  font-size: 10px;
+}
+
+.admin-receiver-chip.is-delivered {
+  color: #8fcba1;
+  background: rgba(143, 203, 161, 0.1);
+  border-color: rgba(143, 203, 161, 0.25);
+}
+
+.admin-receiver-chip.is-failed {
+  color: #e58b83;
+  background: rgba(229, 139, 131, 0.1);
+  border-color: rgba(229, 139, 131, 0.25);
+}
+
+/* MODAL — the shared animated-border `.admin-modal` system (incl.
+   `.admin-modal-overlay`, `.admin-form-row`, `.admin-btn-primary`, etc.) now
+   lives entirely in admin-shared.css; it used to be duplicated here with
+   plain (non-animated) styling, which — once both files loaded into the same
+   bundle — silently overrode the shared animated border on every modal and
+   button app-wide. Only the ContactUs-specific class stays here. */
+
+.admin-contact-meta-text {
+  color: var(--admin-muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .admin-contactus-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-contact-card {
+    flex-direction: column;
+  }
+
+  .admin-contact-actions {
+    flex-direction: row;
+    justify-content: flex-start;
+
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: none;
+    border-top: 1px solid var(--admin-border);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-contactus-header {
+    flex-direction: column;
+  }
+
+  .admin-form-row-split {
+    grid-template-columns: 1fr;
+  }
+
+  /* Single column so each neon card keeps full width for its title/text —
+     matches the Dashboard's own mobile behavior, avoids cramped 2-up cards. */
+  .admin-contactus-stats {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,939 @@
+/* ========================================
+   S-DEVWORKS
+   ADMIN · SHARED UI PRIMITIVES
+   (toolbar, stat strip, modal, buttons, badges, empty state)
+   Used by AdminCategories, AdminProjects, AdminMediaLibrary.
+======================================== */
+
+.admin-shared {
+  --admin-gold: #d6bd8b;
+  --admin-text: #f3efe6;
+  --admin-muted: rgba(243, 239, 230, 0.48);
+  --admin-border: rgba(214, 189, 139, 0.13);
+  --admin-card: #1d1d1d;
+
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+
+  color: var(--admin-text);
+}
+
+/* HEADER */
+
+.admin-shared-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+
+  margin-bottom: 25px;
+}
+
+.admin-shared-header h2 {
+  margin: 12px 0 10px;
+
+  font-family: "Playfair Display", serif;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 500;
+}
+
+.admin-shared-header h2 span {
+  color: var(--admin-gold);
+}
+
+.admin-shared-header p {
+  max-width: 560px;
+  margin: 0;
+
+  color: var(--admin-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.admin-shared-add-btn {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  padding: 11px 18px;
+
+  border: 1.5px solid transparent;
+  border-radius: 7px;
+
+  color: #1a1a1a;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+
+  background-image: linear-gradient(var(--admin-gold), var(--admin-gold)),
+    var(--admin-action-border-gradient);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 280% 100%;
+  background-position: 0 0, 0 0;
+
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  animation: admin-action-border-flow 5.5s linear infinite;
+}
+
+.admin-shared-add-btn span:first-child {
+  display: inline-flex;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.admin-shared-add-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+/* STAT STRIP */
+
+.admin-shared-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+
+  margin-bottom: 22px;
+}
+
+.admin-shared-stat {
+  padding: 16px 18px;
+
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+}
+
+.admin-shared-stat span {
+  display: block;
+
+  font-family: "Playfair Display", serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--admin-gold);
+}
+
+.admin-shared-stat small {
+  color: var(--admin-muted);
+  font-size: 10px;
+  letter-spacing: 0.4px;
+}
+
+/* TOOLBAR */
+
+.admin-shared-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+
+  margin-bottom: 20px;
+}
+
+.admin-shared-search {
+  flex: 1;
+  min-width: 220px;
+
+  padding: 12px 16px 12px 40px;
+
+  background: var(--admin-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d6bd8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") no-repeat 14px center;
+  background-size: 15px 15px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+
+  color: var(--admin-text);
+  font-size: 11.5px;
+  letter-spacing: 0.2px;
+
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.admin-shared-search::placeholder {
+  color: var(--admin-muted);
+}
+
+.admin-shared-search:hover {
+  border-color: rgba(214, 189, 139, 0.35);
+}
+
+.admin-shared-search:focus {
+  outline: none;
+  border-color: #d6bd8b;
+  box-shadow: 0 0 0 3px rgba(214, 189, 139, 0.18);
+}
+
+.admin-layout[data-theme="light"] .admin-shared-search {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a6803d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 14px center;
+  background-size: 15px 15px;
+}
+
+.admin-layout[data-theme="light"] .admin-shared-search:focus {
+  border-color: #a6803d;
+  box-shadow: 0 0 0 3px rgba(166, 128, 61, 0.14);
+}
+
+.admin-shared-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-filter-pill {
+  padding: 8px 14px;
+
+  background: transparent;
+  border: 1px solid var(--admin-border);
+  border-radius: 20px;
+
+  color: var(--admin-muted);
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  text-transform: capitalize;
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.admin-filter-pill:hover {
+  border-color: rgba(214, 189, 139, 0.3);
+  color: var(--admin-text);
+}
+
+.admin-filter-pill.active {
+  background: rgba(214, 189, 139, 0.14);
+  border-color: rgba(214, 189, 139, 0.4);
+  color: var(--admin-gold);
+}
+
+/* BANNER / LOADING */
+
+.admin-shared-banner {
+  padding: 13px 16px;
+  margin-bottom: 18px;
+
+  background: rgba(229, 139, 131, 0.1);
+  border: 1px solid rgba(229, 139, 131, 0.3);
+  border-radius: 7px;
+
+  color: #e58b83;
+  font-size: 11px;
+}
+
+.admin-shared-banner.is-success {
+  background: rgba(143, 203, 161, 0.1);
+  border-color: rgba(143, 203, 161, 0.3);
+  color: #8fcba1;
+}
+
+.admin-shared-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  min-height: 260px;
+
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.admin-spinner {
+  width: 28px;
+  height: 28px;
+
+  border: 2px solid rgba(214, 189, 139, 0.18);
+  border-top-color: var(--admin-gold);
+  border-radius: 50%;
+
+  animation: admin-shared-spin 0.8s linear infinite;
+}
+
+@keyframes admin-shared-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* EMPTY STATE */
+
+.admin-shared-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  min-height: 320px;
+  padding: 40px;
+
+  border: 1px dashed rgba(214, 189, 139, 0.2);
+  border-radius: 10px;
+
+  text-align: center;
+}
+
+.admin-shared-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+  margin-bottom: 10px;
+
+  background: rgba(214, 189, 139, 0.08);
+  border: 1px solid rgba(214, 189, 139, 0.2);
+  border-radius: 50%;
+
+  color: var(--admin-gold);
+}
+
+.admin-shared-empty h4 {
+  margin: 0;
+
+  font-family: "Playfair Display", serif;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.admin-shared-empty p {
+  max-width: 360px;
+  margin: 0;
+
+  color: var(--admin-muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+/* ICON BUTTON */
+
+.admin-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  background: transparent;
+  border: 1px solid rgba(214, 189, 139, 0.2);
+  border-radius: 6px;
+
+  color: var(--admin-gold);
+  font-size: 11px;
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.admin-icon-btn:hover {
+  background: rgba(214, 189, 139, 0.1);
+}
+
+.admin-icon-btn.is-danger {
+  color: #e58b83;
+  border-color: rgba(229, 139, 131, 0.3);
+}
+
+.admin-icon-btn.is-danger:hover {
+  background: rgba(229, 139, 131, 0.1);
+}
+
+/* BADGES */
+
+.admin-status-badge {
+  padding: 3px 9px;
+  border-radius: 20px;
+
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.admin-status-badge.status-published {
+  color: #8fcba1;
+  background: rgba(143, 203, 161, 0.12);
+}
+
+.admin-status-badge.status-draft {
+  color: #e0a45c;
+  background: rgba(224, 164, 92, 0.12);
+}
+
+.admin-status-badge.status-featured {
+  color: var(--admin-gold);
+  background: rgba(214, 189, 139, 0.14);
+}
+
+/* MODAL */
+
+.admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(8, 8, 8, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  animation: admin-modal-fade-in 0.2s ease;
+}
+
+@keyframes admin-modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes admin-modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.admin-modal {
+  position: relative;
+
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+
+  padding: 28px 28px 24px;
+  overflow-y: auto;
+
+  /* ANIMATED FRAME — every "Add/Edit" popup (project, category, team member,
+     service, …) gets the same shimmering metallic ring as the rest of the
+     Admin shell. This uses the two-layer `background-clip` technique
+     (background-box = interior fill, border-box = the animated ring)
+     instead of a `::before` + `mask`, because a masked pseudo-element
+     sitting on top of a self-scrolling box (`overflow-y: auto`) does not
+     always repaint correctly while the user scrolls in Chromium, leaving
+     the ring "frozen" partway down the form. Painting the ring as part of
+     the box's own background keeps it locked to the border every frame,
+     scroll or not. */
+  border: 3px solid transparent;
+  border-radius: 16px;
+  background-image:
+    linear-gradient(165deg, #1f1f1f 0%, #171717 100%),
+    linear-gradient(
+      110deg,
+      rgba(214, 189, 139, 0.15) 0%,
+      #d6bd8b 18%,
+      #fbe8c2 32%,
+      #d6bd8b 46%,
+      rgba(214, 189, 139, 0.15) 60%,
+      rgba(214, 189, 139, 0.15) 70%,
+      #d6bd8b 84%,
+      #fbe8c2 92%,
+      rgba(214, 189, 139, 0.15) 100%
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 280% 100%;
+  background-position: 0 0, 0 0;
+  box-shadow:
+    0 24px 60px -16px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(214, 189, 139, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  color: var(--admin-text);
+
+  animation:
+    admin-modal-pop-in 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    admin-modal-border-flow 6s linear infinite;
+}
+
+@keyframes admin-modal-border-flow {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 0, 200% 0; }
+}
+
+.admin-modal::-webkit-scrollbar {
+  width: 8px;
+}
+
+.admin-modal::-webkit-scrollbar-thumb {
+  background: rgba(214, 189, 139, 0.25);
+  border-radius: 20px;
+}
+
+.admin-modal-small {
+  max-width: 400px;
+}
+
+.admin-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-modal-header h3,
+.admin-modal-small h3 {
+  margin: 0;
+
+  font-family: "Playfair Display", serif;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.admin-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 26px;
+  height: 26px;
+
+  background: transparent;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+
+  color: var(--admin-muted);
+  cursor: pointer;
+}
+
+.admin-modal-close:hover {
+  color: var(--admin-text);
+}
+
+.admin-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-form-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.admin-form-row label {
+  color: var(--admin-muted);
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.admin-form-row input,
+.admin-form-row textarea,
+.admin-form-row select {
+  padding: 10px 12px;
+
+  background: #141414;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+
+  color: var(--admin-text);
+  font-size: 11px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.admin-form-row input:focus,
+.admin-form-row textarea:focus,
+.admin-form-row select:focus {
+  outline: none;
+  border-color: rgba(214, 189, 139, 0.4);
+  box-shadow: 0 0 0 3px rgba(214, 189, 139, 0.12);
+}
+
+.admin-form-row input[type="file"] {
+  padding: 8px;
+
+  font-size: 10px;
+}
+
+.admin-form-row input.has-error,
+.admin-form-row textarea.has-error,
+.admin-form-row select.has-error {
+  border-color: rgba(229, 139, 131, 0.55);
+}
+
+.admin-form-hint {
+  color: var(--admin-muted);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.admin-form-error {
+  padding: 10px 12px;
+
+  background: rgba(229, 139, 131, 0.1);
+  border: 1px solid rgba(229, 139, 131, 0.3);
+  border-radius: 6px;
+
+  color: #e58b83;
+  font-size: 10px;
+}
+
+/* Boolean field switches — used for Featured/Published project toggles
+   (and reusable for any other on/off form field). */
+
+.admin-switch-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.admin-switch-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+
+  padding: 12px 14px;
+
+  background: #141414;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.admin-switch-field:hover {
+  border-color: rgba(214, 189, 139, 0.3);
+}
+
+.admin-switch-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-switch-field-label strong {
+  color: var(--admin-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.admin-switch-field-label small {
+  color: var(--admin-muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.admin-switch {
+  position: relative;
+  flex-shrink: 0;
+
+  display: inline-flex;
+  width: 42px;
+  height: 24px;
+}
+
+.admin-switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.admin-switch-track {
+  position: absolute;
+  inset: 0;
+
+  background: #2a2a2a;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.admin-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+
+  width: 18px;
+  height: 18px;
+
+  background: radial-gradient(circle at 32% 30%, #cfcfcf, #8a8a8a 70%);
+  border-radius: 50%;
+
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+}
+
+.admin-switch input:checked ~ .admin-switch-track {
+  background: rgba(214, 189, 139, 0.24);
+  border-color: rgba(214, 189, 139, 0.55);
+}
+
+.admin-switch input:checked ~ .admin-switch-thumb {
+  background: radial-gradient(circle at 32% 30%, #fff6de, var(--admin-gold) 70%);
+  transform: translateX(18px);
+}
+
+.admin-switch input:focus-visible ~ .admin-switch-track {
+  box-shadow: 0 0 0 3px rgba(214, 189, 139, 0.3);
+}
+
+.admin-switch-field.is-locked {
+  cursor: default;
+}
+
+.admin-switch-field.is-locked:hover {
+  border-color: var(--admin-border);
+}
+
+.admin-switch-field.is-locked .admin-switch,
+.admin-switch-field.is-locked input {
+  cursor: default;
+}
+
+/* LIGHT THEME — the track/thumb/card background were hardcoded dark hex
+   values, so only the text (via --admin-text/--admin-muted) flipped under
+   light mode, leaving dark-on-dark near-invisible controls. */
+
+.admin-layout[data-theme="light"] .admin-switch-field {
+  background: #ffffff;
+  border-color: rgba(166, 128, 61, 0.18);
+  box-shadow: 0 4px 14px rgba(34, 29, 18, 0.05);
+}
+
+.admin-layout[data-theme="light"] .admin-switch-field:hover {
+  border-color: rgba(166, 128, 61, 0.35);
+}
+
+.admin-layout[data-theme="light"] .admin-switch-track {
+  background: #e7ded0;
+  border-color: rgba(166, 128, 61, 0.3);
+}
+
+.admin-layout[data-theme="light"] .admin-switch-thumb {
+  background: radial-gradient(circle at 32% 30%, #ffffff, #c9c2b2 70%);
+}
+
+.admin-layout[data-theme="light"] .admin-switch input:checked ~ .admin-switch-track {
+  background: rgba(166, 128, 61, 0.22);
+  border-color: rgba(166, 128, 61, 0.55);
+}
+
+.admin-layout[data-theme="light"] .admin-switch input:checked ~ .admin-switch-thumb {
+  background: radial-gradient(circle at 32% 30%, #fff6de, #a6803d 70%);
+}
+
+.admin-layout[data-theme="light"] .admin-switch input:focus-visible ~ .admin-switch-track {
+  box-shadow: 0 0 0 3px rgba(166, 128, 61, 0.25);
+}
+
+.admin-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  padding-top: 14px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-shared-meta-text {
+  color: var(--admin-muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.admin-modal-footer-actions {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.admin-btn-primary,
+.admin-btn-secondary,
+.admin-btn-danger {
+  position: relative;
+
+  padding: 9px 16px;
+
+  border-radius: 20px;
+  border: 1.5px solid transparent;
+
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.admin-btn-primary {
+  color: #1a1a1a;
+
+  background-image: linear-gradient(var(--admin-gold), var(--admin-gold)),
+    var(--admin-action-border-gradient);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 280% 100%;
+  background-position: 0 0, 0 0;
+
+  animation: admin-action-border-flow 5.5s linear infinite;
+}
+
+.admin-btn-secondary {
+  background: transparent;
+  border-color: var(--admin-border);
+  color: var(--admin-text);
+}
+
+.admin-btn-danger {
+  background: rgba(229, 139, 131, 0.14);
+  border-color: rgba(229, 139, 131, 0.35);
+  color: #e58b83;
+}
+
+.admin-btn-primary:hover,
+.admin-btn-secondary:hover,
+.admin-btn-danger:hover {
+  opacity: 0.85;
+}
+
+.admin-btn-primary:disabled,
+.admin-btn-secondary:disabled,
+.admin-btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Popup header action row — "Save / Cancel" rounded buttons pinned to the
+   top-right corner of the popup, per the category-create requirement. */
+.admin-modal-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 18px;
+}
+
+.admin-modal-top-actions h3 {
+  margin: 0;
+
+  font-family: "Playfair Display", serif;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.admin-modal-top-actions-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* RESPONSIVE — mobile through 8K */
+
+@media (max-width: 1800px) {
+  .admin-shared {
+    max-width: 1400px;
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-shared-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-shared-header {
+    flex-direction: column;
+  }
+
+  .admin-form-row-split {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-switch-group {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-shared-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-modal {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-modal-overlay,
+  .admin-modal {
+    animation: none !important;
+  }
+
+  .admin-switch-thumb,
+  .admin-switch-track {
+    transition: none !important;
+  }
+}
+
+@media (min-width: 2400px) {
+  .admin-shared {
+    max-width: 2200px;
+  }
+
+  .admin-shared-header h2 {
+    font-size: 40px;
+  }
+}
+
+@media (min-width: 3840px) {
+  .admin-shared {
+    max-width: 3200px;
+  }
+
+  .admin-shared-header h2 {
+    font-size: 54px;
+  }
+
+  .admin-shared-search,
+  .admin-form-row input,
+  .admin-form-row textarea,
+  .admin-form-row select {
+    font-size: 15px;
+  }
+
+  .admin-btn-primary,
+  .admin-btn-secondary,
+  .admin-btn-danger {
+    padding: 14px 24px;
+    font-size: 14px;
+  }
+}

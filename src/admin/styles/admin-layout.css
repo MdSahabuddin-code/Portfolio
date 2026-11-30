@@ -1,0 +1,87 @@
+
+/* ========================================
+   S-DEVWORKS
+   ADMIN LAYOUT
+======================================== */
+
+.admin-layout {
+  --admin-bg: #171717;
+  --admin-text: #f3efe6;
+  --admin-gold: #d6bd8b;
+
+  /* Shared shimmering ring for every "Add / Save / Update" call-to-action
+     across the Admin workspace (buttons, logos, avatars) — a single
+     source of truth so the metallic animation stays consistent. */
+  --admin-action-border-gradient: linear-gradient(
+    110deg,
+    rgba(26, 20, 10, 0.45) 0%,
+    #fff6dd 16%,
+    rgba(26, 20, 10, 0.45) 32%,
+    rgba(26, 20, 10, 0.45) 58%,
+    #fff6dd 74%,
+    rgba(26, 20, 10, 0.45) 100%
+  );
+
+  min-height: 100vh;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+
+  font-family: "Inter", sans-serif;
+}
+
+@keyframes admin-action-border-flow {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 0 0, 200% 0;
+  }
+}
+
+/* MAIN CONTENT AREA */
+
+.admin-main {
+  min-height: 100vh;
+  margin-left: 260px;
+
+  display: flex;
+  flex-direction: column;
+
+  transition: margin-left 0.25s ease;
+}
+
+.admin-layout.sidebar-collapsed .admin-main {
+  margin-left: 86px;
+}
+
+/* PAGE CONTENT */
+
+.admin-content {
+  flex: 1;
+  min-width: 0;
+  padding: 38px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .admin-main,
+  .admin-layout.sidebar-collapsed .admin-main {
+    margin-left: 230px;
+  }
+
+  .admin-content {
+    padding: 25px 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-main,
+  .admin-layout.sidebar-collapsed .admin-main {
+    margin-left: 0;
+  }
+
+  .admin-content {
+    padding: 22px 16px;
+  }
+}

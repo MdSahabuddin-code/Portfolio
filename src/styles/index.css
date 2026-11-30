@@ -1,0 +1,117 @@
+
+/* Global Reset */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Dark Theme */
+
+:root {
+  --bg-color: #171717;
+  --text-color: #F3EFE6;
+  --card-color: #222222;
+  --border-color: #3B3935;
+
+  --accent-color: #D6BD8B;
+  --navbar-bg: rgba(34, 34, 34, 0.75);
+  --button-bg: #292929;
+  --active-text: #171717;
+  --hover-bg: rgba(214, 189, 139, 0.15);
+}
+
+/* Light Theme */
+
+:root[data-theme="light"] {
+  --bg-color: #F3EFE6;
+  --text-color: #171717;
+  --card-color: #FFFFFF;
+  --border-color: #D8D0C2;
+
+  --accent-color: #C49A4A;
+  --navbar-bg: rgba(255, 255, 255, 0.75);
+  --button-bg: #FFFFFF;
+  --active-text: #171717;
+  --hover-bg: rgba(196, 154, 74, 0.15);
+}
+
+/* Apply Theme */
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* ========================================
+   GOLDEN PREMIUM SCROLLBAR
+   (applies site-wide, admin + public)
+======================================== */
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-color) var(--bg-color);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #e8cf9c 0%,
+    var(--accent-color) 45%,
+    #9b7942 100%
+  );
+  border-radius: 10px;
+  border: 2px solid var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    #f2dcac 0%,
+    #e8cf9c 45%,
+    var(--accent-color) 100%
+  );
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--bg-color);
+}
+
+/* ========================================
+   GLOBAL LARGE-SCREEN CONTENT CEILING
+   Keeps every public/admin section readable
+   and centered instead of stretching edge
+   to edge on ultra-wide / 8K displays.
+======================================== */
+
+@media (min-width: 1920px) {
+  body {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 2560px) {
+  body {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 3840px) {
+  body {
+    font-size: 20px;
+  }
+}

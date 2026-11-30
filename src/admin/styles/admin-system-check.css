@@ -1,0 +1,384 @@
+/* ========================================
+   S-DEVWORKS
+   ADMIN · SYSTEM CHECK (health monitor)
+======================================== */
+
+.admin-system-check-summary {
+  margin-top: 22px;
+  margin-bottom: 20px;
+}
+
+.admin-system-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 8px 16px;
+  border-radius: 999px;
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.admin-system-check-pill.is-ok {
+  color: #8fcba1;
+  background: rgba(143, 203, 161, 0.12);
+  border: 1px solid rgba(143, 203, 161, 0.3);
+}
+
+.admin-system-check-pill.is-warn {
+  color: #e0a45c;
+  background: rgba(224, 164, 92, 0.12);
+  border: 1px solid rgba(224, 164, 92, 0.3);
+}
+
+.admin-system-check-pill.is-down {
+  color: #e07878;
+  background: rgba(224, 120, 120, 0.12);
+  border: 1px solid rgba(224, 120, 120, 0.32);
+}
+
+/* NEON GRID — reuse dashboard stat grid, slightly denser for 5 cards */
+
+.admin-system-check-grid {
+  margin-bottom: 28px;
+}
+
+.admin-system-check-recheck {
+  padding: 7px 16px;
+  border-radius: 999px;
+
+  background: linear-gradient(135deg, #e9d3a3 0%, #c9a768 100%);
+  border: 1px solid #a6803d;
+
+  color: #2a2110;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+
+  box-shadow: 0 4px 10px rgba(42, 33, 16, 0.25);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.admin-system-check-recheck:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.admin-system-check-recheck:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-system-check-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-system-check-view-details {
+  padding: 7px 14px;
+  border-radius: 999px;
+
+  background: rgba(42, 33, 16, 0.12);
+  border: 1.5px solid #c9a768;
+
+  color: #2a2110;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.admin-system-check-view-details:hover {
+  background: rgba(42, 33, 16, 0.2);
+  transform: translateY(-1px);
+}
+
+/* DETAILS MODAL */
+
+.admin-system-check-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-system-check-detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+
+.admin-system-check-detail-list dt {
+  color: var(--admin-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.admin-system-check-detail-list dd {
+  margin: 4px 0 0;
+  color: var(--admin-text);
+  font-size: 13px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.admin-system-check-detail-message {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* DIAGNOSTIC DETAILS PANEL */
+
+.admin-system-check-subhead {
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.admin-system-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  margin-top: 16px;
+}
+
+.admin-system-check-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 14px;
+
+  padding: 16px 18px;
+
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-left: 3px solid rgba(214, 189, 139, 0.35);
+  border-radius: 9px;
+
+  transition: border-color 0.2s ease;
+}
+
+.admin-system-check-row.is-up {
+  border-left-color: #8fcba1;
+}
+
+.admin-system-check-row.is-degraded {
+  border-left-color: #e0a45c;
+}
+
+.admin-system-check-row.is-down {
+  border-left-color: #e07878;
+}
+
+.admin-system-check-row.is-checking {
+  border-left-color: #7ab8e0;
+}
+
+.admin-system-check-row.is-highlighted {
+  border-color: #d6bd8b;
+  border-left-color: #d6bd8b;
+  box-shadow: 0 0 0 3px rgba(214, 189, 139, 0.25), 0 8px 24px rgba(214, 189, 139, 0.15);
+
+  animation: admin-system-check-row-pulse 1.3s ease-in-out 2;
+}
+
+@keyframes admin-system-check-row-pulse {
+  0%, 100% {
+    background: var(--admin-card);
+  }
+  50% {
+    background: rgba(214, 189, 139, 0.14);
+  }
+}
+
+.admin-system-check-row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.admin-system-check-badge {
+  flex-shrink: 0;
+
+  padding: 4px 10px;
+  border-radius: 20px;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-system-check-badge.is-up {
+  color: #8fcba1;
+  background: rgba(143, 203, 161, 0.14);
+}
+
+.admin-system-check-badge.is-degraded {
+  color: #e0a45c;
+  background: rgba(224, 164, 92, 0.14);
+}
+
+.admin-system-check-badge.is-down {
+  color: #e07878;
+  background: rgba(224, 120, 120, 0.14);
+}
+
+.admin-system-check-badge.is-checking {
+  color: #7ab8e0;
+  background: rgba(122, 184, 224, 0.14);
+}
+
+.admin-system-check-badge.is-idle {
+  color: var(--admin-muted);
+  background: rgba(154, 154, 170, 0.1);
+}
+
+.admin-system-check-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-system-check-row-text strong {
+  overflow: hidden;
+
+  color: var(--admin-text);
+  font-size: 12.5px;
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-system-check-row-text span {
+  overflow: hidden;
+
+  color: var(--admin-muted);
+  font-size: 10.5px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-system-check-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: end;
+
+  color: var(--admin-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-system-check-latency {
+  padding: 2px 8px;
+  border-radius: 20px;
+
+  background: rgba(214, 189, 139, 0.1);
+  color: var(--admin-gold);
+  font-weight: 600;
+}
+
+.admin-system-check-message {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+
+  color: var(--admin-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.admin-system-check-db {
+  grid-column: 1 / -1;
+  margin: 0;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-system-check-db.is-ok {
+  color: #8fcba1;
+}
+
+.admin-system-check-db.is-down {
+  color: #e07878;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .admin-system-check-row {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-system-check-row-meta {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 2400px) {
+  .admin-system-check-row {
+    padding: 20px 24px;
+  }
+
+  .admin-system-check-row-text strong {
+    font-size: 15px;
+  }
+
+  .admin-system-check-row-text span,
+  .admin-system-check-message {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 3840px) {
+  .admin-system-check-row {
+    padding: 28px 32px;
+    border-radius: 12px;
+  }
+
+  .admin-system-check-badge {
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+
+  .admin-system-check-row-text strong {
+    font-size: 19px;
+  }
+
+  .admin-system-check-row-text span,
+  .admin-system-check-message {
+    font-size: 16px;
+  }
+
+  .admin-system-check-latency,
+  .admin-system-check-time {
+    font-size: 13px;
+  }
+
+  .admin-system-check-pill {
+    padding: 12px 22px;
+    font-size: 14px;
+  }
+}
