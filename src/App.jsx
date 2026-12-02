@@ -24,6 +24,7 @@ import AdminProjects from "./admin/pages/AdminProjects";
 import AdminCategories from "./admin/pages/AdminCategories";
 import AdminTeamMembers from "./admin/pages/AdminTeam";
 import AdminMedia from "./admin/pages/AdminMedia";
+import AdminEmails from "./admin/pages/AdminEmails";
 
 function App() {
   return (
@@ -67,6 +68,9 @@ function App() {
 
             {/* Media Library */}
             <Route path="media" element={<AdminMedia />} />
+
+            {/* Emails Management */}
+            <Route path="emails" element={<AdminEmails />} />
           </Route>
         </Route>
       </Routes>

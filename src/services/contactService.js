@@ -1,5 +1,6 @@
+
 const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000"
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5001"
 ).replace(/\/$/, "");
 
 export async function submitContactForm(formData) {
@@ -26,10 +27,14 @@ export async function submitContactForm(formData) {
 
   if (!response.ok) {
     if (response.status === 400 && Array.isArray(result.errors)) {
-      const validationError = new Error("Please check the information you entered.");
+      const validationError = new Error(
+        "Please check the information you entered."
+      );
+
       validationError.fieldErrors = Object.fromEntries(
         result.errors.map((item) => [item.field, item.message])
       );
+
       throw validationError;
     }
 

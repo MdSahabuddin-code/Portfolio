@@ -1,25 +1,31 @@
-/**
- * Builds the HTML and plain-text notification sent for a new contact
- * submission. The HTML intentionally uses inline styles and tables so it
- * renders consistently across Gmail, Outlook, and mobile mail clients.
- */
-function escapeHtml(str = '') {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+
+interface ContactEmailData {
+  name: string;
+  email: string;
+  phone?: string | null;
+  message: string;
+  ipAddress?: string | null;
+  submittedAt: Date;
+  logoCid?: string | null;
 }
 
-function formatSubmittedDate(submittedAt) {
-  return new Date(submittedAt).toLocaleString('en-IN', {
-    dateStyle: 'full',
-    timeStyle: 'medium',
+function escapeHtml(value: string = ""): string {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatSubmittedDate(submittedAt: Date): string {
+  return new Date(submittedAt).toLocaleString("en-IN", {
+    dateStyle: "full",
+    timeStyle: "medium",
   });
 }
 
-function buildContactEmailHtml({
+export function buildContactEmailHtml({
   name,
   email,
   phone,
@@ -27,10 +33,11 @@ function buildContactEmailHtml({
   ipAddress,
   submittedAt,
   logoCid,
-}) {
+}: ContactEmailData): string {
   const formattedDate = formatSubmittedDate(submittedAt);
   const safeEmail = escapeHtml(email);
   const safeName = escapeHtml(name);
+
   const logo = logoCid
     ? `<img src="cid:${escapeHtml(logoCid)}" alt="S-DevWorks" width="270" style="display:block;width:270px;max-width:100%;height:auto;border:0;" />`
     : `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
@@ -77,7 +84,7 @@ function buildContactEmailHtml({
                         <tr>
                           <td width="50%" valign="top">
                             <div style="color:#9b7942;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;">PHONE</div>
-                            <div style="padding-top:6px;color:#25231f;font-family:Arial,Helvetica,sans-serif;font-size:13px;">${phone ? escapeHtml(phone) : 'Not provided'}</div>
+                            <div style="padding-top:6px;color:#25231f;font-family:Arial,Helvetica,sans-serif;font-size:13px;">${phone ? escapeHtml(phone) : "Not provided"}</div>
                           </td>
                           <td width="50%" valign="top">
                             <div style="color:#9b7942;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;">RECEIVED</div>
@@ -105,7 +112,7 @@ function buildContactEmailHtml({
               <td style="padding:20px 34px;background:#171717;">
                 <div style="color:#d6bd8b;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;">S—DEVWORKS</div>
                 <div style="padding-top:7px;color:#a8a398;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;">Design with intention. Develop with purpose.</div>
-                <div style="padding-top:12px;color:#706d66;font-family:Arial,Helvetica,sans-serif;font-size:10px;">Automated notification · IP: ${ipAddress ? escapeHtml(ipAddress) : 'Unknown'}</div>
+                <div style="padding-top:12px;color:#706d66;font-family:Arial,Helvetica,sans-serif;font-size:10px;">Automated notification · IP: ${ipAddress ? escapeHtml(ipAddress) : "Unknown"}</div>
               </td>
             </tr>
           </table>
@@ -116,23 +123,28 @@ function buildContactEmailHtml({
 </html>`;
 }
 
-function buildContactEmailText({ name, email, phone, message, ipAddress, submittedAt }) {
+export function buildContactEmailText({
+  name,
+  email,
+  phone,
+  message,
+  ipAddress,
+  submittedAt,
+}: ContactEmailData): string {
   return [
-    'S—DevWorks | New Contact Enquiry',
-    '================================',
+    "S—DevWorks | New Contact Enquiry",
+    "================================",
     `Name: ${name}`,
     `Email: ${email}`,
-    `Phone: ${phone || 'Not provided'}`,
+    `Phone: ${phone || "Not provided"}`,
     `Received: ${formatSubmittedDate(submittedAt)}`,
-    '',
-    'Message',
-    '-------',
+    "",
+    "Message",
+    "-------",
     message,
-    '',
-    `IP Address: ${ipAddress || 'Unknown'}`,
-    '',
-    'Reply directly to this email to respond to the sender.',
-  ].join('\n');
+    "",
+    `IP Address: ${ipAddress || "Unknown"}`,
+    "",
+    "Reply directly to this email to respond to the sender.",
+  ].join("\n");
 }
-
-module.exports = { buildContactEmailHtml, buildContactEmailText };

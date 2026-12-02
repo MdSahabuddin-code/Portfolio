@@ -1,0 +1,1100 @@
+
+/* ========================================
+   ADMIN EMAILS
+======================================== */
+
+.admin-emails {
+  width: 100%;
+  color: #eee9df;
+  animation: adminEmailsFadeIn 0.45s ease;
+}
+
+@keyframes adminEmailsFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========================================
+   PAGE HEADING
+======================================== */
+
+.admin-emails-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.admin-emails-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-emails-eyebrow {
+  display: block;
+  margin-bottom: 11px;
+  color: #b69a69;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.admin-emails-heading h1 {
+  margin: 0;
+  color: #f3efe6;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(30px, 3vw, 38px);
+  font-weight: 500;
+}
+
+.admin-emails-heading p {
+  margin: 10px 0 0;
+  color: #92908b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.admin-emails-refresh-btn,
+.admin-emails-add-btn {
+  min-height: 43px;
+  padding: 0 17px;
+  border: 1px solid rgba(214, 189, 139, 0.3);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.admin-emails-refresh-btn {
+  background: rgba(214, 189, 139, 0.06);
+  color: #d6bd8b;
+}
+
+.admin-emails-refresh-btn:hover:not(:disabled) {
+  border-color: #d6bd8b;
+  background: rgba(214, 189, 139, 0.12);
+}
+
+.admin-emails-add-btn {
+  border-color: #d6bd8b;
+  background: #d6bd8b;
+  color: #211f1a;
+}
+
+.admin-emails-add-btn:hover:not(:disabled) {
+  border-color: #e5d1a9;
+  background: #e5d1a9;
+}
+
+.admin-emails-refresh-btn:disabled,
+.admin-emails-add-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   ALERTS
+======================================== */
+
+.admin-emails-alert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 16px;
+  margin-bottom: 20px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-emails-alert.success {
+  border-color: rgba(104, 175, 130, 0.25);
+  background: rgba(104, 175, 130, 0.07);
+  color: #9bd3aa;
+}
+
+.admin-emails-alert.error {
+  border-color: rgba(211, 104, 104, 0.25);
+  background: rgba(211, 104, 104, 0.07);
+  color: #e59b9b;
+}
+
+.admin-emails-alert button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+/* ========================================
+   STATISTICS
+======================================== */
+
+.admin-emails-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.admin-emails-stat {
+  min-height: 126px;
+  padding: 21px 22px;
+  border: 1px solid rgba(214, 189, 139, 0.12);
+  border-radius: 6px;
+  background: #20201f;
+}
+
+.admin-emails-stat > span {
+  display: block;
+  color: #9d988e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.admin-emails-stat strong {
+  display: block;
+  margin-top: 13px;
+  color: #e2c99a;
+  font-family: "Playfair Display", serif;
+  font-size: 29px;
+  font-weight: 500;
+}
+
+.admin-emails-stat small {
+  display: block;
+  margin-top: 6px;
+  color: #85817a;
+  font-size: 11px;
+}
+
+/* ========================================
+   WORKSPACE
+======================================== */
+
+.admin-emails-workspace {
+  overflow: hidden;
+  border: 1px solid rgba(214, 189, 139, 0.12);
+  border-radius: 6px;
+  background: #20201f;
+}
+
+.admin-emails-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  border-bottom: 1px solid rgba(214, 189, 139, 0.1);
+}
+
+.admin-emails-toolbar .admin-emails-eyebrow {
+  margin-bottom: 7px;
+}
+
+.admin-emails-toolbar h2 {
+  margin: 0;
+  color: #f0ece4;
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.admin-emails-toolbar p {
+  margin: 7px 0 0;
+  color: #89867f;
+  font-size: 11px;
+}
+
+.admin-emails-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(350px, 100%);
+  height: 43px;
+  padding: 0 13px;
+  border: 1px solid rgba(214, 189, 139, 0.16);
+  border-radius: 4px;
+  background: #191918;
+}
+
+.admin-emails-search > span {
+  color: #b69a69;
+  font-size: 23px;
+}
+
+.admin-emails-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #eee9df;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.admin-emails-search input::placeholder {
+  color: #77736c;
+}
+
+/* ========================================
+   FILTERS
+======================================== */
+
+.admin-emails-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 15px 24px;
+  border-bottom: 1px solid rgba(214, 189, 139, 0.1);
+}
+
+.admin-emails-filters button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: #969189;
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-emails-filters button:hover {
+  color: #d6bd8b;
+}
+
+.admin-emails-filters button.active {
+  border-color: rgba(214, 189, 139, 0.24);
+  background: rgba(214, 189, 139, 0.08);
+  color: #d6bd8b;
+}
+
+.admin-emails-result-count {
+  margin-left: auto;
+  color: #85817a;
+  font-size: 10px;
+}
+
+/* ========================================
+   TABLE
+======================================== */
+
+.admin-emails-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-emails-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-emails-table th {
+  padding: 15px 17px;
+  border-bottom: 1px solid rgba(214, 189, 139, 0.12);
+  background: rgba(255, 255, 255, 0.015);
+  color: #8f8a80;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+}
+
+.admin-emails-table td {
+  padding: 17px;
+  border-bottom: 1px solid rgba(214, 189, 139, 0.07);
+  color: #d3cec4;
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.admin-emails-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.admin-emails-table tbody tr:hover {
+  background: rgba(214, 189, 139, 0.035);
+}
+
+.admin-emails-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* SENDER */
+
+.admin-email-sender {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 175px;
+}
+
+.admin-email-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(214, 189, 139, 0.25);
+  border-radius: 50%;
+  background: rgba(214, 189, 139, 0.08);
+  color: #d6bd8b;
+  font-family: "Playfair Display", serif;
+  font-size: 15px;
+}
+
+.admin-email-sender > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.admin-email-sender strong {
+  color: #eee9df;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-email-sender small {
+  overflow: hidden;
+  max-width: 180px;
+  color: #8d8981;
+  font-size: 10px;
+  text-overflow: ellipsis;
+}
+
+/* MESSAGE */
+
+.admin-email-message-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 290px;
+  color: #a7a198;
+  font-size: 11px;
+  line-height: 1.7;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.admin-email-date {
+  min-width: 105px;
+  color: #aaa49a !important;
+  white-space: nowrap;
+}
+
+/* ========================================
+   ENQUIRY STATUS
+======================================== */
+
+.admin-email-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-email-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.admin-email-status.new {
+  color: #e2bd79;
+}
+
+.admin-email-status.read {
+  color: #91b8d5;
+}
+
+.admin-email-status.responded {
+  color: #91c49e;
+}
+
+/* Notification delivery is separate from enquiry status */
+
+.admin-email-status.sent {
+  color: #91c49e;
+}
+
+.admin-email-status.failed {
+  color: #d99a8e;
+}
+
+/* ========================================
+   ROW ACTIONS
+======================================== */
+
+.admin-email-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-email-view-btn,
+.admin-email-delete-btn {
+  min-height: 31px;
+  padding: 0 10px;
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-email-view-btn {
+  border: 1px solid rgba(214, 189, 139, 0.23);
+  background: transparent;
+  color: #d6bd8b;
+}
+
+.admin-email-view-btn:hover:not(:disabled) {
+  border-color: #d6bd8b;
+  background: rgba(214, 189, 139, 0.09);
+}
+
+.admin-email-delete-btn {
+  border: 1px solid rgba(211, 104, 104, 0.25);
+  background: rgba(211, 104, 104, 0.05);
+  color: #d99a8e;
+}
+
+.admin-email-delete-btn:hover:not(:disabled) {
+  border-color: #d99a8e;
+  background: rgba(211, 104, 104, 0.12);
+}
+
+.admin-email-view-btn:disabled,
+.admin-email-delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   LOADING / EMPTY STATES
+======================================== */
+
+.admin-emails-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.admin-emails-loader {
+  width: 27px;
+  height: 27px;
+  border: 2px solid rgba(214, 189, 139, 0.17);
+  border-top-color: #d6bd8b;
+  border-radius: 50%;
+  animation: adminEmailsSpin 0.8s linear infinite;
+}
+
+@keyframes adminEmailsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.admin-emails-state p {
+  margin: 13px 0 0;
+  color: #89867f;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.admin-emails-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 55px;
+  height: 55px;
+  border: 1px solid rgba(214, 189, 139, 0.2);
+  border-radius: 50%;
+  color: #d6bd8b;
+  font-size: 23px;
+}
+
+.admin-emails-state h3 {
+  margin: 19px 0 0;
+  color: #e8e2d8;
+  font-family: "Playfair Display", serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.admin-emails-state p {
+  max-width: 350px;
+}
+
+/* ========================================
+   PAGINATION
+======================================== */
+
+.admin-emails-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 17px 24px;
+  border-top: 1px solid rgba(214, 189, 139, 0.1);
+}
+
+.admin-emails-pagination > span {
+  color: #89867f;
+  font-size: 10px;
+}
+
+.admin-emails-pagination > div {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-emails-pagination button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(214, 189, 139, 0.2);
+  border-radius: 3px;
+  background: transparent;
+  color: #d6bd8b;
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-emails-pagination button:hover:not(:disabled) {
+  background: rgba(214, 189, 139, 0.08);
+}
+
+.admin-emails-pagination button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   MODALS
+======================================== */
+
+.admin-email-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.76);
+  backdrop-filter: blur(5px);
+}
+
+.admin-email-modal {
+  width: min(100%, 620px);
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid rgba(214, 189, 139, 0.22);
+  border-radius: 6px;
+  background: #20201f;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+  animation: adminEmailModalIn 0.25s ease;
+}
+
+@keyframes adminEmailModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-email-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 25px;
+  border-bottom: 1px solid rgba(214, 189, 139, 0.12);
+}
+
+.admin-email-modal-header h2 {
+  margin: 0;
+  color: #f3efe6;
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.admin-email-modal-header p {
+  margin: 9px 0 0;
+  color: #8e8980;
+  font-size: 11px;
+}
+
+.admin-email-modal-header > button {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid rgba(214, 189, 139, 0.2);
+  border-radius: 3px;
+  background: transparent;
+  color: #d6bd8b;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.admin-email-modal-header > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-email-modal-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 23px 25px;
+  border-bottom: 1px solid rgba(214, 189, 139, 0.1);
+}
+
+.admin-email-modal-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.admin-email-modal-details > div > span:first-child {
+  color: #928b80;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.admin-email-modal-details strong {
+  overflow-wrap: anywhere;
+  color: #e3ddd2;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* CUSTOMER MESSAGE */
+
+.admin-email-modal-message {
+  padding: 24px 25px;
+}
+
+.admin-email-modal-message > span {
+  color: #b69a69;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.admin-email-modal-message p {
+  margin: 15px 0 0;
+  padding: 17px;
+  border: 1px solid rgba(214, 189, 139, 0.12);
+  border-radius: 4px;
+  background: #191918;
+  color: #d6d0c5;
+  font-size: 12px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   STATUS MANAGEMENT
+======================================== */
+
+.admin-email-management {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 22px 25px;
+  border-top: 1px solid rgba(214, 189, 139, 0.1);
+}
+
+.admin-email-management label,
+.admin-email-note > label {
+  color: #b69a69;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.admin-email-management select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(214, 189, 139, 0.2);
+  border-radius: 4px;
+  outline: none;
+  background: #191918;
+  color: #eee9df;
+  font-family: inherit;
+  font-size: 12px;
+  color-scheme: dark;
+}
+
+.admin-email-management select:focus {
+  border-color: #b69a69;
+}
+
+.admin-email-management select:disabled {
+  opacity: 0.55;
+}
+
+.admin-email-status-help {
+  margin: 0;
+  color: #89867f;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* ========================================
+   PRIVATE ADMIN NOTE
+======================================== */
+
+.admin-email-note {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 25px;
+  border-top: 1px solid rgba(214, 189, 139, 0.1);
+}
+
+.admin-email-note textarea {
+  width: 100%;
+  min-height: 105px;
+  padding: 13px;
+  resize: vertical;
+  border: 1px solid rgba(214, 189, 139, 0.15);
+  border-radius: 4px;
+  outline: none;
+  background: #191918;
+  color: #eee9df;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.admin-email-note textarea::placeholder {
+  color: #77736c;
+}
+
+.admin-email-note textarea:focus {
+  border-color: rgba(214, 189, 139, 0.5);
+}
+
+.admin-email-note textarea:disabled {
+  opacity: 0.55;
+}
+
+.admin-email-note-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-email-note-footer small {
+  color: #85817a;
+  font-size: 10px;
+}
+
+.admin-email-save-note-btn {
+  min-height: 37px;
+  padding: 0 15px;
+  border: 1px solid #d6bd8b;
+  border-radius: 3px;
+  background: #d6bd8b;
+  color: #211f1a;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-email-save-note-btn:hover:not(:disabled) {
+  border-color: #e5d1a9;
+  background: #e5d1a9;
+}
+
+.admin-email-save-note-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   MODAL FOOTER
+======================================== */
+
+.admin-email-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 18px 25px 24px;
+  border-top: 1px solid rgba(214, 189, 139, 0.1);
+}
+
+.admin-email-close-btn {
+  min-height: 39px;
+  padding: 0 16px;
+  border: 1px solid rgba(214, 189, 139, 0.2);
+  border-radius: 3px;
+  background: transparent;
+  color: #bcb5a9;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-email-close-btn:hover:not(:disabled) {
+  border-color: #d6bd8b;
+  color: #d6bd8b;
+}
+
+.admin-email-close-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-email-modal-footer .admin-email-delete-btn {
+  min-height: 39px;
+  padding: 0 16px;
+  font-size: 11px;
+}
+
+.admin-email-modal-footer .admin-email-save-note-btn {
+  min-height: 39px;
+}
+
+/* ========================================
+   MANUAL ENQUIRY FORM
+======================================== */
+
+.admin-email-manual-modal {
+  width: min(100%, 560px);
+}
+
+.admin-email-manual-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 24px 25px;
+}
+
+.admin-email-manual-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  color: #b69a69;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.admin-email-manual-fields label:last-child {
+  grid-column: 1 / -1;
+}
+
+.admin-email-manual-fields input,
+.admin-email-manual-fields textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(214, 189, 139, 0.15);
+  border-radius: 4px;
+  outline: none;
+  background: #191918;
+  color: #eee9df;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.admin-email-manual-fields input {
+  min-height: 42px;
+}
+
+.admin-email-manual-fields textarea {
+  min-height: 115px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.admin-email-manual-fields input::placeholder,
+.admin-email-manual-fields textarea::placeholder {
+  color: #77736c;
+}
+
+.admin-email-manual-fields input:focus,
+.admin-email-manual-fields textarea:focus {
+  border-color: rgba(214, 189, 139, 0.5);
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 1100px) {
+  .admin-emails-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-emails-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-emails-search {
+    width: 100%;
+  }
+
+  .admin-emails-table {
+    min-width: 900px;
+  }
+}
+
+@media (max-width: 650px) {
+  .admin-emails-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-emails-heading-actions {
+    width: 100%;
+  }
+
+  .admin-emails-heading-actions button {
+    flex: 1;
+  }
+
+  .admin-emails-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .admin-emails-stat {
+    min-height: 105px;
+    padding: 17px;
+  }
+
+  .admin-emails-stat strong {
+    margin-top: 9px;
+    font-size: 25px;
+  }
+
+  .admin-emails-toolbar {
+    padding: 19px;
+  }
+
+  .admin-emails-filters {
+    padding: 13px 16px;
+  }
+
+  .admin-emails-result-count {
+    width: 100%;
+    margin: 5px 0 0;
+  }
+
+  .admin-emails-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .admin-email-modal-details {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-email-modal-header,
+  .admin-email-modal-details,
+  .admin-email-modal-message,
+  .admin-email-management,
+  .admin-email-note {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .admin-email-modal-footer {
+    padding: 16px 18px 20px;
+  }
+
+  .admin-email-manual-fields {
+    grid-template-columns: 1fr;
+    padding: 20px 18px;
+  }
+
+  .admin-email-manual-fields label:last-child {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-email-modal-backdrop {
+    padding: 10px;
+  }
+
+  .admin-email-modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .admin-email-close-btn,
+  .admin-email-modal-footer .admin-email-delete-btn,
+  .admin-email-modal-footer .admin-email-save-note-btn {
+    width: 100%;
+  }
+
+  .admin-email-note-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-email-note-footer button {
+    width: 100%;
+  }
+}
