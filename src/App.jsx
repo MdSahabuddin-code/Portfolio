@@ -23,12 +23,12 @@ import AdminDashboard from "./admin/pages/AdminDashboard";
 import AdminProjects from "./admin/pages/AdminProjects";
 import AdminCategories from "./admin/pages/AdminCategories";
 import AdminTeamMembers from "./admin/pages/AdminTeam";
+import AdminMedia from "./admin/pages/AdminMedia";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-
         {/* ==============================
             PUBLIC WEBSITE ROUTES
         ============================== */}
@@ -53,30 +53,22 @@ function App() {
 
         <Route element={<ProtectedAdminRoute />}>
           <Route path="/admin" element={<AdminLayout />}>
-
             {/* Dashboard */}
             <Route index element={<AdminDashboard />} />
 
             {/* Projects Management */}
-            <Route
-              path="projects"
-              element={<AdminProjects />}
-            />
+            <Route path="projects" element={<AdminProjects />} />
 
             {/* Categories Management */}
-            <Route
-              path="categories"
-              element={<AdminCategories />}
-            />
-            {/* Team Members Management */}
-            <Route
-              path="team"
-              element={<AdminTeamMembers />}
-            />
+            <Route path="categories" element={<AdminCategories />} />
 
+            {/* Team Members Management */}
+            <Route path="team" element={<AdminTeamMembers />} />
+
+            {/* Media Library */}
+            <Route path="media" element={<AdminMedia />} />
           </Route>
         </Route>
-
       </Routes>
     </BrowserRouter>
   );

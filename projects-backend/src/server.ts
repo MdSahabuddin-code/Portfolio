@@ -10,6 +10,8 @@ import projectRoutes from "./routes/projectRoutes";
 import authRoutes from "./routes/authRoutes";
 import categoryRoutes from "./routes/categoryRoutes";
 import teamMemberRoutes from "./routes/teamMemberRoutes";
+import mediaRoutes from "./routes/mediaRoutes";
+import path from "path";
 
 dotenv.config();
 
@@ -17,7 +19,13 @@ const app = express();
 const PORT = process.env.PORT || 5001;
 
 // Middleware
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: {
+      policy: "same-site",
+    },
+  })
+);
 
 app.use(
   cors({
@@ -26,14 +34,22 @@ app.use(
   })
 );
 
+// Serve uploaded media files
+app.use(
+  "/uploads",
+  express.static(path.join(process.cwd(), "uploads"))
+);
+
 app.use(express.json());
 app.use(cookieParser());
+
 
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/team-members", teamMemberRoutes);
+app.use("/api/media", mediaRoutes);
 
 // Health Check
 app.get("/health", (_req, res) => {
