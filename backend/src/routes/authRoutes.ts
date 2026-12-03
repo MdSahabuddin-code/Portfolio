@@ -5,19 +5,23 @@ import {
   loginAdmin,
   logoutAdmin,
   getCurrentAdmin,
+  updateAdminProfile,
+  changeAdminPassword,
 } from "../controllers/authController";
 
 import { protectAdmin } from "../middleware/authMiddleware";
 
 const router = Router();
 
-// Admin login
+// Authentication
 router.post("/login", loginAdmin);
-
-// Admin logout
 router.post("/logout", logoutAdmin);
 
-// Get currently authenticated admin
+// Current admin profile
 router.get("/me", protectAdmin, getCurrentAdmin);
+router.put("/profile", protectAdmin, updateAdminProfile);
+
+// Security
+router.put("/change-password", protectAdmin, changeAdminPassword);
 
 export default router;

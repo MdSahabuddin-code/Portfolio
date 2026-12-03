@@ -5,7 +5,7 @@ export type ContactStatus = "new" | "read" | "responded";
 
 export interface IContactMessage extends Document {
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   message: string;
   ipAddress: string | null;
@@ -30,9 +30,9 @@ const contactMessageSchema = new Schema<IContactMessage>(
 
     email: {
       type: String,
-      required: [true, "Email is required"],
       trim: true,
       lowercase: true,
+      default: null,
       maxlength: [254, "Email cannot exceed 254 characters"],
     },
 

@@ -12,6 +12,7 @@ import categoryRoutes from "./routes/categoryRoutes";
 import teamMemberRoutes from "./routes/teamMemberRoutes";
 import mediaRoutes from "./routes/mediaRoutes";
 import contactRoutes from "./routes/contactRoutes";
+import systemRoutes from "./routes/systemRoutes";
 import path from "path";
 
 dotenv.config();
@@ -52,6 +53,7 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/team-members", teamMemberRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/contact", contactRoutes);
+app.use("/api/system", systemRoutes);
 
 // Health Check
 app.get("/health", (_req, res) => {

@@ -1,6 +1,6 @@
 
 import { Request, Response, NextFunction } from "express";
-import jwt, { JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 
 import Admin from "../models/Admin";
 
@@ -30,35 +30,47 @@ export const protectAdmin = async (
       throw new Error("JWT_SECRET is missing");
     }
 
-    const decoded = jwt.verify(
-      token,
-      jwtSecret
-    );
+    const decoded = jwt.verify(token, jwtSecret);
 
     // Validate token payload
     if (
       typeof decoded === "string" ||
       !decoded.adminId ||
       typeof decoded.adminId !== "string" ||
-      decoded.role !== "admin"
+      decoded.role !== "admin" ||
+      typeof decoded.iat !== "number"
     ) {
       res.status(401).json({
         success: false,
-        message: "Invalid authentication token",
+        message: "Invalid authentication token.",
       });
       return;
     }
 
     // Confirm the admin still exists and is active
     const admin = await Admin.findById(decoded.adminId)
-      .select("_id name email role isActive");
+      .select("_id name email role isActive passwordChangedAt");
 
     if (!admin || !admin.isActive) {
       res.status(401).json({
         success: false,
-        message: "Admin account is unavailable",
+        message: "Admin account is unavailable.",
       });
       return;
+    }
+
+    // Reject sessions created before the password was changed
+    if (admin.passwordChangedAt) {
+      if (
+        decoded.iat * 1000 <
+        admin.passwordChangedAt.getTime()
+      ) {
+        res.status(401).json({
+          success: false,
+          message: "Your password has changed. Please log in again.",
+        });
+        return;
+      }
     }
 
     // Make admin details available to the next handler
@@ -87,7 +99,7 @@ export const protectAdmin = async (
 
     res.status(500).json({
       success: false,
-      message: "Authentication failed",
+      message: "Authentication failed.",
     });
   }
 };

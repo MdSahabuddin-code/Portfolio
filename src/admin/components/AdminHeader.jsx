@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import "../styles/admin-header.css";
@@ -12,6 +12,10 @@ function AdminHeader() {
   const navigate = useNavigate();
 
   const [loggingOut, setLoggingOut] = useState(false);
+  const [admin, setAdmin] = useState({
+    name: "Administrator",
+    email: "",
+  });
 
   const pageTitles = {
     "/admin": "Dashboard",
@@ -24,6 +28,67 @@ function AdminHeader() {
   };
 
   const currentTitle = pageTitles[location.pathname] || "Admin";
+
+  // ========================================
+  // FETCH CURRENT ADMIN PROFILE
+  // ========================================
+
+  useEffect(() => {
+    let active = true;
+
+    const fetchAdminProfile = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/auth/me`, {
+          method: "GET",
+          credentials: "include",
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          return;
+        }
+
+        if (active) {
+          setAdmin({
+            name: result.data.name || "Administrator",
+            email: result.data.email || "",
+          });
+        }
+      } catch (error) {
+        console.error("Unable to load admin profile:", error);
+      }
+    };
+
+    fetchAdminProfile();
+
+    const handleProfileUpdate = (event) => {
+      if (event.detail) {
+        setAdmin({
+          name: event.detail.name || "Administrator",
+          email: event.detail.email || "",
+        });
+      }
+    };
+
+    window.addEventListener(
+      "admin-profile-updated",
+      handleProfileUpdate
+    );
+
+    return () => {
+      active = false;
+
+      window.removeEventListener(
+        "admin-profile-updated",
+        handleProfileUpdate
+      );
+    };
+  }, []);
+
+  // ========================================
+  // LOGOUT
+  // ========================================
 
   async function handleLogout() {
     const confirmLogout = window.confirm(
@@ -85,15 +150,17 @@ function AdminHeader() {
         <div className="admin-header-divider" />
 
         <div className="admin-header-profile">
-          <div className="admin-profile-avatar">S</div>
+          <div className="admin-profile-avatar">
+            {admin.name.charAt(0).toUpperCase() || "A"}
+          </div>
 
           <div className="admin-profile-info">
             <span className="admin-profile-name">
-              Administrator
+              {admin.name}
             </span>
 
             <span className="admin-profile-role">
-              SUPER ADMIN
+              {admin.email || "SUPER ADMIN"}
             </span>
           </div>
         </div>

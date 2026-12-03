@@ -25,6 +25,7 @@ import AdminCategories from "./admin/pages/AdminCategories";
 import AdminTeamMembers from "./admin/pages/AdminTeam";
 import AdminMedia from "./admin/pages/AdminMedia";
 import AdminEmails from "./admin/pages/AdminEmails";
+import AdminSettings from "./admin/pages/AdminSettings";
 
 function App() {
   return (
@@ -71,6 +72,10 @@ function App() {
 
             {/* Emails Management */}
             <Route path="emails" element={<AdminEmails />} />
+
+            {/* Admin Settings */}
+            <Route path="settings" element={<AdminSettings />} />
+            
           </Route>
         </Route>
       </Routes>

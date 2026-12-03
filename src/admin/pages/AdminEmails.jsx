@@ -137,7 +137,6 @@ function AdminEmails() {
 
   // ========================================
   // STATISTICS
-  // Counts are for the currently loaded page.
   // ========================================
 
   const statistics = useMemo(() => {
@@ -151,7 +150,6 @@ function AdminEmails() {
 
   // ========================================
   // OPEN ENQUIRY
-  // Automatically mark new enquiries as read.
   // ========================================
 
   async function openMessage(message) {
@@ -300,12 +298,26 @@ function AdminEmails() {
 
     if (saving) return;
 
+    const email = manualForm.email.trim();
+    const phone = manualForm.phone.trim();
+
+    if (!email && !phone) {
+      setError("Please provide at least an email address or phone number.");
+      return;
+    }
+
     try {
       setSaving(true);
       setError("");
       setSuccess("");
 
-      await createContactMessage(manualForm);
+      await createContactMessage({
+        ...manualForm,
+        name: manualForm.name.trim(),
+        email: email || null,
+        phone: phone || null,
+        message: manualForm.message.trim(),
+      });
 
       setManualForm({
         name: "",
@@ -426,7 +438,10 @@ function AdminEmails() {
           <button
             type="button"
             className="admin-emails-add-btn"
-            onClick={() => setShowManualForm(true)}
+            onClick={() => {
+              setError("");
+              setShowManualForm(true);
+            }}
           >
             + Add Enquiry
           </button>
@@ -580,7 +595,7 @@ function AdminEmails() {
 
                         <div>
                           <strong>{item.name}</strong>
-                          <small>{item.email}</small>
+                          <small>{item.email || item.phone || "No contact details"}</small>
                         </div>
                       </div>
                     </td>
@@ -711,7 +726,7 @@ function AdminEmails() {
             <div className="admin-email-modal-details">
               <div>
                 <span>EMAIL ADDRESS</span>
-                <strong>{selectedMessage.email}</strong>
+                <strong>{selectedMessage.email || "Not provided"}</strong>
               </div>
 
               <div>
@@ -884,7 +899,7 @@ function AdminEmails() {
                 </label>
 
                 <label>
-                  EMAIL ADDRESS
+                  EMAIL ADDRESS (OPTIONAL)
                   <input
                     type="email"
                     name="email"
@@ -892,12 +907,11 @@ function AdminEmails() {
                     onChange={handleManualFormChange}
                     placeholder="customer@example.com"
                     maxLength="254"
-                    required
                   />
                 </label>
 
                 <label>
-                  PHONE NUMBER
+                  PHONE NUMBER (OPTIONAL)
                   <input
                     type="tel"
                     name="phone"
@@ -908,6 +922,10 @@ function AdminEmails() {
                   />
                 </label>
 
+                <p className="admin-email-status-help">
+                  Provide at least one contact method: email address or phone number.
+                </p>
+
                 <label>
                   ENQUIRY MESSAGE
                   <textarea
@@ -916,7 +934,7 @@ function AdminEmails() {
                     onChange={handleManualFormChange}
                     placeholder="Enter the customer's enquiry..."
                     rows="5"
-                    maxLength="5000"
+                    maxLength="1000"
                     required
                   />
                 </label>

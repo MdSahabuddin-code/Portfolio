@@ -14,6 +14,7 @@ const getContactMessageId = (req: Request): string | undefined => {
   return Array.isArray(id) ? id[0] : id;
 };
 
+// Website enquiries: email is mandatory.
 const isValidContactDetails = (
   name: unknown,
   email: unknown,
@@ -40,6 +41,52 @@ const isValidContactDetails = (
   );
 };
 
+// Manual enquiries: email or phone is required.
+const isValidManualContactDetails = (
+  name: unknown,
+  email: unknown,
+  phone: unknown,
+  message: unknown
+): boolean => {
+  const validName =
+    typeof name === "string" &&
+    !!name.trim() &&
+    name.trim().length <= 100;
+
+  const validEmail =
+    email === undefined ||
+    email === null ||
+    email === "" ||
+    (typeof email === "string" &&
+      email.trim().length <= 254 &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()));
+
+  const validPhone =
+    phone === undefined ||
+    phone === null ||
+    phone === "" ||
+    (typeof phone === "string" &&
+      phone.trim().length <= 20 &&
+      /^[0-9+\-\s()]+$/.test(phone.trim()));
+
+  const hasContactMethod =
+    (typeof email === "string" && !!email.trim()) ||
+    (typeof phone === "string" && !!phone.trim());
+
+  const validMessage =
+    typeof message === "string" &&
+    message.trim().length >= 5 &&
+    message.trim().length <= 1000;
+
+  return (
+    validName &&
+    validEmail &&
+    validPhone &&
+    hasContactMethod &&
+    validMessage
+  );
+};
+
 // ========================================
 // POST: SUBMIT CONTACT MESSAGE (PUBLIC)
 // POST /api/contact
@@ -55,7 +102,8 @@ export const submitContactMessage = async (
     if (!isValidContactDetails(name, email, phone, message)) {
       res.status(400).json({
         success: false,
-        message: "Please provide valid contact details and a message between 5 and 1000 characters.",
+        message:
+          "Please provide valid contact details and a message between 5 and 1000 characters.",
       });
       return;
     }
@@ -230,17 +278,19 @@ export const createContactMessage = async (
   try {
     const { name, email, phone, message, adminNote } = req.body;
 
-    if (!isValidContactDetails(name, email, phone, message)) {
+    if (!isValidManualContactDetails(name, email, phone, message)) {
       res.status(400).json({
         success: false,
-        message: "Please provide valid contact details and a message between 5 and 1000 characters.",
+        message:
+          "Please provide a valid name, message, and at least one valid contact method (email or phone).",
       });
       return;
     }
 
     if (
       adminNote !== undefined &&
-      (typeof adminNote !== "string" || adminNote.trim().length > 2000)
+      (typeof adminNote !== "string" ||
+        adminNote.trim().length > 2000)
     ) {
       res.status(400).json({
         success: false,
@@ -251,13 +301,17 @@ export const createContactMessage = async (
 
     const contactMessage = await ContactMessage.create({
       name: name.trim(),
-      email: email.trim().toLowerCase(),
+      email:
+        typeof email === "string" && email.trim()
+          ? email.trim().toLowerCase()
+          : null,
       phone:
         typeof phone === "string" && phone.trim()
           ? phone.trim()
           : null,
       message: message.trim(),
-      adminNote: adminNote?.trim() || "",
+      adminNote:
+        typeof adminNote === "string" ? adminNote.trim() : "",
       source: "manual",
       status: "new",
       submittedAt: new Date(),
@@ -334,6 +388,8 @@ export const updateContactMessage = async (
 
     if (
       email !== undefined &&
+      email !== null &&
+      email !== "" &&
       (typeof email !== "string" ||
         !email.trim() ||
         email.trim().length > 254 ||
@@ -397,10 +453,15 @@ export const updateContactMessage = async (
       return;
     }
 
-    if (name !== undefined) contactMessage.name = name.trim();
+    if (name !== undefined) {
+      contactMessage.name = name.trim();
+    }
 
     if (email !== undefined) {
-      contactMessage.email = email.trim().toLowerCase();
+      contactMessage.email =
+        typeof email === "string" && email.trim()
+          ? email.trim().toLowerCase()
+          : null;
     }
 
     if (phone !== undefined) {
@@ -425,6 +486,23 @@ export const updateContactMessage = async (
         status === "responded"
           ? contactMessage.respondedAt || new Date()
           : null;
+    }
+
+    // An enquiry must retain at least one contact method.
+    const hasEmail =
+      typeof contactMessage.email === "string" &&
+      !!contactMessage.email.trim();
+
+    const hasPhone =
+      typeof contactMessage.phone === "string" &&
+      !!contactMessage.phone.trim();
+
+    if (!hasEmail && !hasPhone) {
+      res.status(400).json({
+        success: false,
+        message: "At least one contact method (email or phone) is required.",
+      });
+      return;
     }
 
     await contactMessage.save();

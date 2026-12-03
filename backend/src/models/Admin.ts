@@ -1,16 +1,15 @@
 
 import mongoose, { Document, Schema } from "mongoose";
 
-// Admin document structure
 export interface IAdmin extends Document {
   name: string;
   email: string;
   passwordHash: string;
   role: "admin";
   isActive: boolean;
+  passwordChangedAt?: Date;
 }
 
-// Admin schema
 const adminSchema = new Schema<IAdmin>(
   {
     name: {
@@ -43,13 +42,15 @@ const adminSchema = new Schema<IAdmin>(
       type: Boolean,
       default: true,
     },
+
+    passwordChangedAt: {
+      type: Date,
+      default: null,
+    },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-// Create Admin model
 const Admin = mongoose.model<IAdmin>("Admin", adminSchema);
 
 export default Admin;
