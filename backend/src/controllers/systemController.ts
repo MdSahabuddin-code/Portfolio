@@ -62,3 +62,59 @@ export const getSystemInformation = (
     });
   }
 };
+
+// ========================================
+// CHECK DATABASE HEALTH
+// ========================================
+
+export const checkDatabaseHealth = async (
+  _req: Request,
+  res: Response
+) => {
+  const startTime = Date.now();
+
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      throw new Error("MongoDB is not connected.");
+    }
+
+    const database = mongoose.connection.db;
+
+    if (!database) {
+      throw new Error("MongoDB database instance is unavailable.");
+    }
+
+    // Execute an actual MongoDB ping command
+    await database.admin().ping();
+
+    const responseTime = Date.now() - startTime;
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        service: "MongoDB",
+        status: "Operational",
+        connected: true,
+        responseTime,
+        database: mongoose.connection.name,
+        checkedAt: new Date().toISOString(),
+      },
+    });
+  } catch (error) {
+    const responseTime = Date.now() - startTime;
+
+    console.error("Database health check failed:", error);
+
+    return res.status(503).json({
+      success: false,
+      data: {
+        service: "MongoDB",
+        status: "Unavailable",
+        connected: false,
+        responseTime,
+        checkedAt: new Date().toISOString(),
+      },
+      message: "Database health check failed.",
+    });
+  }
+};

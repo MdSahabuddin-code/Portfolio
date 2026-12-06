@@ -48,6 +48,16 @@ function AdminSidebar() {
       ],
     },
     {
+      title: "SYSTEM",
+      items: [
+        {
+          name: "System Health",
+          path: "/admin/system-health",
+          icon: "⌁",
+        },
+      ],
+    },
+    {
       title: "PREFERENCES",
       items: [
         {

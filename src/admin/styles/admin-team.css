@@ -584,3 +584,486 @@
     width: 100%;
   }
 }
+
+/* ========================================
+   TEAM MEMBER CLICKABLE PROFILE TRIGGER
+======================================== */
+
+.admin-team-member-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-team-member-trigger .admin-team-member-cell {
+  transition: opacity 0.25s ease;
+}
+
+.admin-team-member-trigger:hover .admin-team-member-cell {
+  opacity: 0.78;
+}
+
+.admin-team-member-trigger:hover .admin-team-member-cell strong {
+  color: var(--team-gold);
+}
+
+.admin-team-member-trigger:focus-visible {
+  outline: 1px solid var(--team-gold);
+  outline-offset: 5px;
+}
+
+
+/* ========================================
+   TEAM MEMBER PROFILE OVERLAY
+======================================== */
+
+.admin-team-profile-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+
+  animation: teamProfileOverlayIn 0.25s ease;
+}
+
+
+/* ========================================
+   PROFILE CARD
+======================================== */
+
+.admin-team-profile-modal {
+  position: relative;
+
+  width: 100%;
+  max-width: 620px;
+  max-height: 90vh;
+
+  overflow-y: auto;
+
+  padding: 38px;
+
+  background:
+    radial-gradient(
+      circle at 90% 0%,
+      rgba(214, 189, 139, 0.075),
+      transparent 35%
+    ),
+    #1b1b1b;
+
+  border: 1px solid rgba(214, 189, 139, 0.2);
+
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.65),
+    0 0 40px rgba(214, 189, 139, 0.035);
+
+  animation: teamProfileCardIn 0.3s ease;
+}
+
+
+/* SCROLLBAR */
+
+.admin-team-profile-modal::-webkit-scrollbar {
+  width: 5px;
+}
+
+.admin-team-profile-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-team-profile-modal::-webkit-scrollbar-thumb {
+  background: rgba(214, 189, 139, 0.3);
+}
+
+.admin-team-profile-modal {
+  scrollbar-color: rgba(214, 189, 139, 0.3) transparent;
+  scrollbar-width: thin;
+}
+
+
+/* ========================================
+   PROFILE CLOSE BUTTON
+======================================== */
+
+.admin-team-profile-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  border: 1px solid var(--team-border);
+  background: rgba(255, 255, 255, 0.025);
+
+  color: var(--team-muted);
+  font-size: 23px;
+  font-weight: 300;
+
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.admin-team-profile-close:hover {
+  color: var(--team-gold);
+  border-color: var(--team-gold);
+  background: rgba(214, 189, 139, 0.07);
+}
+
+
+/* ========================================
+   PROFILE HEADER
+======================================== */
+
+.admin-team-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--team-border);
+}
+
+
+/* PROFILE IMAGE */
+
+.admin-team-profile-image {
+  position: relative;
+
+  width: 125px;
+  height: 145px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  background: rgba(214, 189, 139, 0.08);
+  border: 1px solid rgba(214, 189, 139, 0.3);
+
+  color: var(--team-gold);
+
+  font-family: "Playfair Display", serif;
+  font-size: 48px;
+}
+
+.admin-team-profile-image::after {
+  content: "";
+
+  position: absolute;
+  inset: 6px;
+
+  border: 1px solid rgba(214, 189, 139, 0.15);
+  pointer-events: none;
+}
+
+.admin-team-profile-image img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+
+/* PROFILE HEADING */
+
+.admin-team-profile-heading {
+  min-width: 0;
+  padding-right: 25px;
+}
+
+.admin-team-profile-heading .admin-team-eyebrow {
+  margin-bottom: 12px;
+  font-size: 9px;
+}
+
+.admin-team-profile-heading h2 {
+  margin: 0;
+
+  color: var(--team-text);
+
+  font-family: "Playfair Display", serif;
+  font-size: clamp(23px, 4vw, 31px);
+  font-weight: 500;
+  line-height: 1.2;
+
+  overflow-wrap: anywhere;
+}
+
+.admin-team-profile-heading > p {
+  margin: 9px 0 14px;
+
+  color: var(--team-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* ========================================
+   PROFILE SECTIONS
+======================================== */
+
+.admin-team-profile-section {
+  padding: 23px 0;
+
+  border-bottom: 1px solid rgba(214, 189, 139, 0.09);
+}
+
+.admin-team-profile-section h3 {
+  margin: 0 0 13px;
+
+  color: var(--team-gold);
+
+  font-family: "Playfair Display", serif;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.admin-team-profile-section > p {
+  margin: 0;
+
+  color: rgba(243, 239, 230, 0.65);
+
+  font-size: 12px;
+  line-height: 1.9;
+
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   PROFILE SKILLS
+======================================== */
+
+.admin-team-profile-skills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.admin-team-profile-skills span {
+  padding: 8px 12px;
+
+  color: var(--team-gold);
+
+  background: rgba(214, 189, 139, 0.07);
+  border: 1px solid rgba(214, 189, 139, 0.17);
+
+  font-size: 10px;
+  letter-spacing: 0.2px;
+
+  transition: 0.25s ease;
+}
+
+.admin-team-profile-skills span:hover {
+  background: rgba(214, 189, 139, 0.13);
+  border-color: rgba(214, 189, 139, 0.35);
+}
+
+.admin-team-profile-skills > p {
+  margin: 0;
+  color: var(--team-muted);
+  font-size: 11px;
+}
+
+
+/* ========================================
+   PROFILE SOCIAL LINKS
+======================================== */
+
+.admin-team-profile-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-team-profile-socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px 14px;
+
+  color: var(--team-text);
+
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--team-border);
+
+  font-size: 11px;
+  text-decoration: none;
+
+  transition: 0.25s ease;
+}
+
+.admin-team-profile-socials a span {
+  color: var(--team-gold);
+  font-size: 13px;
+}
+
+.admin-team-profile-socials a:hover {
+  color: var(--team-gold);
+  border-color: var(--team-gold);
+  background: rgba(214, 189, 139, 0.06);
+}
+
+.admin-team-profile-socials > p {
+  margin: 0;
+  color: var(--team-muted);
+  font-size: 11px;
+}
+
+
+/* ========================================
+   PROFILE ACTIONS
+======================================== */
+
+.admin-team-profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+
+  padding-top: 25px;
+}
+
+.admin-team-profile-actions button {
+  min-width: 115px;
+}
+
+
+/* ========================================
+   PROFILE ANIMATIONS
+======================================== */
+
+@keyframes teamProfileOverlayIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes teamProfileCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* ========================================
+   PROFILE RESPONSIVE
+======================================== */
+
+@media (max-width: 650px) {
+  .admin-team-profile-overlay {
+    padding: 12px;
+  }
+
+  .admin-team-profile-modal {
+    max-height: 94vh;
+    padding: 25px 20px;
+  }
+
+  .admin-team-profile-close {
+    top: 13px;
+    right: 13px;
+  }
+
+  .admin-team-profile-header {
+    align-items: flex-start;
+    gap: 17px;
+    padding-bottom: 23px;
+  }
+
+  .admin-team-profile-image {
+    width: 95px;
+    height: 115px;
+    font-size: 38px;
+  }
+
+  .admin-team-profile-heading {
+    padding-right: 20px;
+  }
+
+  .admin-team-profile-heading h2 {
+    font-size: 23px;
+  }
+
+  .admin-team-profile-section {
+    padding: 19px 0;
+  }
+
+  .admin-team-profile-actions {
+    flex-direction: column-reverse;
+  }
+
+  .admin-team-profile-actions button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .admin-team-profile-header {
+    flex-direction: column;
+  }
+
+  .admin-team-profile-image {
+    width: 105px;
+    height: 120px;
+  }
+
+  .admin-team-profile-heading {
+    padding-right: 0;
+  }
+
+  .admin-team-profile-close {
+    z-index: 2;
+  }
+}
+
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-team-profile-overlay,
+  .admin-team-profile-modal {
+    animation: none;
+  }
+
+  .admin-team-profile-modal *,
+  .admin-team-member-trigger * {
+    transition: none !important;
+  }
+}

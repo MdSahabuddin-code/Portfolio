@@ -32,9 +32,17 @@ function AdminTeam() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  // ADD / EDIT MODAL
   const [showModal, setShowModal] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
+
+  // VIEW PROFILE POPUP
+  const [selectedMember, setSelectedMember] = useState(null);
+
+  // ========================================
+  // FETCH TEAM MEMBERS
+  // ========================================
 
   const fetchMembers = useCallback(async () => {
     try {
@@ -74,8 +82,14 @@ function AdminTeam() {
     fetchMembers();
   }, [fetchMembers]);
 
+  // ========================================
+  // TEAM STATISTICS
+  // ========================================
+
   const stats = useMemo(() => {
-    const active = members.filter((member) => member.isActive).length;
+    const active = members.filter(
+      (member) => member.isActive
+    ).length;
 
     return {
       total: members.length,
@@ -83,6 +97,10 @@ function AdminTeam() {
       inactive: members.length - active,
     };
   }, [members]);
+
+  // ========================================
+  // SEARCH AND FILTER
+  // ========================================
 
   const filteredMembers = useMemo(() => {
     return members.filter((member) => {
@@ -105,6 +123,10 @@ function AdminTeam() {
     });
   }, [members, search, statusFilter]);
 
+  // ========================================
+  // CREATE MEMBER
+  // ========================================
+
   const openCreateModal = () => {
     setEditingMember(null);
     setFormData({ ...EMPTY_FORM });
@@ -112,6 +134,10 @@ function AdminTeam() {
     setSuccess("");
     setShowModal(true);
   };
+
+  // ========================================
+  // EDIT MEMBER
+  // ========================================
 
   const openEditModal = (member) => {
     setEditingMember(member);
@@ -134,6 +160,31 @@ function AdminTeam() {
     setShowModal(true);
   };
 
+  // ========================================
+  // VIEW TEAM MEMBER PROFILE
+  // ========================================
+
+  const openProfileModal = (member) => {
+    setSelectedMember(member);
+  };
+
+  const closeProfileModal = () => {
+    setSelectedMember(null);
+  };
+
+  const handleProfileEdit = () => {
+    if (!selectedMember) return;
+
+    const member = selectedMember;
+
+    setSelectedMember(null);
+    openEditModal(member);
+  };
+
+  // ========================================
+  // CLOSE ADD / EDIT MODAL
+  // ========================================
+
   const closeModal = () => {
     if (saving) return;
 
@@ -141,6 +192,10 @@ function AdminTeam() {
     setEditingMember(null);
     setFormData({ ...EMPTY_FORM });
   };
+
+  // ========================================
+  // FORM INPUT
+  // ========================================
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
@@ -150,6 +205,10 @@ function AdminTeam() {
       [name]: type === "checkbox" ? checked : value,
     }));
   };
+
+  // ========================================
+  // CREATE / UPDATE MEMBER
+  // ========================================
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -223,6 +282,10 @@ function AdminTeam() {
     }
   };
 
+  // ========================================
+  // DELETE MEMBER
+  // ========================================
+
   const handleDelete = async (member) => {
     const confirmed = window.confirm(
       `Are you sure you want to delete ${member.name}? This action cannot be undone.`
@@ -255,6 +318,10 @@ function AdminTeam() {
         );
       }
 
+      if (selectedMember?._id === member._id) {
+        closeProfileModal();
+      }
+
       setSuccess("Team member deleted successfully.");
       await fetchMembers();
     } catch (err) {
@@ -262,8 +329,28 @@ function AdminTeam() {
     }
   };
 
+  // ========================================
+  // PROFILE SOCIAL LINKS
+  // ========================================
+
+  const socialLinks = selectedMember?.socialLinks || {};
+
+  const hasSocialLinks =
+    socialLinks.github ||
+    socialLinks.linkedin ||
+    socialLinks.website;
+
+  // ========================================
+  // RENDER
+  // ========================================
+
   return (
     <div className="admin-team">
+
+      {/* ========================================
+          PAGE HEADER
+      ======================================== */}
+
       <div className="admin-team-header">
         <div>
           <span className="admin-team-eyebrow">
@@ -285,6 +372,8 @@ function AdminTeam() {
         </button>
       </div>
 
+      {/* PAGE ALERTS */}
+
       {error && !showModal && (
         <div className="admin-team-alert error">
           {error}
@@ -296,6 +385,10 @@ function AdminTeam() {
           {success}
         </div>
       )}
+
+      {/* ========================================
+          STATISTICS
+      ======================================== */}
 
       <div className="admin-team-stats">
         <div className="admin-team-stat-card">
@@ -313,6 +406,10 @@ function AdminTeam() {
           <strong>{stats.inactive}</strong>
         </div>
       </div>
+
+      {/* ========================================
+          SEARCH AND FILTER
+      ======================================== */}
 
       <div className="admin-team-toolbar">
         <div className="admin-team-search">
@@ -338,9 +435,13 @@ function AdminTeam() {
           onClick={fetchMembers}
           disabled={loading}
         >
-          Refresh
+          {loading ? "Refreshing..." : "Refresh"}
         </button>
       </div>
+
+      {/* ========================================
+          TEAM MEMBERS TABLE
+      ======================================== */}
 
       <div className="admin-team-table-wrapper">
         <table className="admin-team-table">
@@ -372,38 +473,47 @@ function AdminTeam() {
               filteredMembers.map((member) => (
                 <tr key={member._id}>
                   <td>
-                    <div className="admin-team-member-cell">
-                      <div className="admin-team-avatar">
-                        {member.image ? (
-                          <img
-                            src={member.image}
-                            alt={member.name}
-                          />
-                        ) : (
-                          <span>
-                            {member.name?.charAt(0)?.toUpperCase()}
-                          </span>
-                        )}
-                      </div>
+                    <button
+                      type="button"
+                      className="admin-team-member-trigger"
+                      onClick={() => openProfileModal(member)}
+                      aria-label={`View ${member.name}'s profile`}
+                    >
+                      <div className="admin-team-member-cell">
+                        <div className="admin-team-avatar">
+                          {member.image ? (
+                            <img
+                              src={member.image}
+                              alt={member.name}
+                            />
+                          ) : (
+                            <span>
+                              {member.name?.charAt(0)?.toUpperCase()}
+                            </span>
+                          )}
+                        </div>
 
-                      <div>
-                        <strong>{member.name}</strong>
-                        <small>
-                          {member.socialLinks?.github
-                            ? "GitHub profile added"
-                            : "No GitHub profile"}
-                        </small>
+                        <div>
+                          <strong>{member.name}</strong>
+                          <small>
+                            {member.socialLinks?.github
+                              ? "GitHub profile added"
+                              : "No GitHub profile"}
+                          </small>
+                        </div>
                       </div>
-                    </div>
+                    </button>
                   </td>
 
                   <td>{member.role}</td>
 
                   <td>
                     <div className="admin-team-skills">
-                      {(member.skills || []).slice(0, 3).map((skill) => (
-                        <span key={skill}>{skill}</span>
-                      ))}
+                      {(member.skills || [])
+                        .slice(0, 3)
+                        .map((skill) => (
+                          <span key={skill}>{skill}</span>
+                        ))}
 
                       {member.skills?.length > 3 && (
                         <small>
@@ -411,7 +521,8 @@ function AdminTeam() {
                         </small>
                       )}
 
-                      {(!member.skills || member.skills.length === 0) && (
+                      {(!member.skills ||
+                        member.skills.length === 0) && (
                         <span className="admin-team-muted">
                           No skills
                         </span>
@@ -454,9 +565,15 @@ function AdminTeam() {
         </table>
       </div>
 
+      {/* TABLE FOOTER */}
+
       <div className="admin-team-footer">
         Showing {filteredMembers.length} of {members.length} team members
       </div>
+
+      {/* ========================================
+          ADD / EDIT TEAM MEMBER MODAL
+      ======================================== */}
 
       {showModal && (
         <div
@@ -468,6 +585,7 @@ function AdminTeam() {
           }}
         >
           <div className="admin-team-modal">
+
             <div className="admin-team-modal-header">
               <div>
                 <span className="admin-team-eyebrow">
@@ -499,8 +617,12 @@ function AdminTeam() {
 
             <form onSubmit={handleSubmit}>
               <div className="admin-team-form-grid">
+
                 <div className="admin-team-form-group">
-                  <label htmlFor="team-name">Full Name *</label>
+                  <label htmlFor="team-name">
+                    Full Name *
+                  </label>
+
                   <input
                     id="team-name"
                     name="name"
@@ -512,7 +634,10 @@ function AdminTeam() {
                 </div>
 
                 <div className="admin-team-form-group">
-                  <label htmlFor="team-role">Role *</label>
+                  <label htmlFor="team-role">
+                    Role *
+                  </label>
+
                   <input
                     id="team-role"
                     name="role"
@@ -524,7 +649,10 @@ function AdminTeam() {
                 </div>
 
                 <div className="admin-team-form-group full">
-                  <label htmlFor="team-bio">Biography</label>
+                  <label htmlFor="team-bio">
+                    Biography
+                  </label>
+
                   <textarea
                     id="team-bio"
                     name="bio"
@@ -536,7 +664,10 @@ function AdminTeam() {
                 </div>
 
                 <div className="admin-team-form-group full">
-                  <label htmlFor="team-image">Profile Image URL</label>
+                  <label htmlFor="team-image">
+                    Profile Image URL
+                  </label>
+
                   <input
                     id="team-image"
                     name="image"
@@ -550,6 +681,7 @@ function AdminTeam() {
                   <label htmlFor="team-skills">
                     Skills (comma separated)
                   </label>
+
                   <input
                     id="team-skills"
                     name="skills"
@@ -560,7 +692,10 @@ function AdminTeam() {
                 </div>
 
                 <div className="admin-team-form-group">
-                  <label htmlFor="team-github">GitHub URL</label>
+                  <label htmlFor="team-github">
+                    GitHub URL
+                  </label>
+
                   <input
                     id="team-github"
                     name="github"
@@ -572,7 +707,10 @@ function AdminTeam() {
                 </div>
 
                 <div className="admin-team-form-group">
-                  <label htmlFor="team-linkedin">LinkedIn URL</label>
+                  <label htmlFor="team-linkedin">
+                    LinkedIn URL
+                  </label>
+
                   <input
                     id="team-linkedin"
                     name="linkedin"
@@ -584,7 +722,10 @@ function AdminTeam() {
                 </div>
 
                 <div className="admin-team-form-group full">
-                  <label htmlFor="team-website">Personal Website</label>
+                  <label htmlFor="team-website">
+                    Personal Website
+                  </label>
+
                   <input
                     id="team-website"
                     name="website"
@@ -596,7 +737,10 @@ function AdminTeam() {
                 </div>
 
                 <div className="admin-team-form-group">
-                  <label htmlFor="team-order">Display Order</label>
+                  <label htmlFor="team-order">
+                    Display Order
+                  </label>
+
                   <input
                     id="team-order"
                     name="displayOrder"
@@ -619,6 +763,7 @@ function AdminTeam() {
                     Active profile
                   </label>
                 </div>
+
               </div>
 
               <div className="admin-team-modal-actions">
@@ -639,14 +784,185 @@ function AdminTeam() {
                   {saving
                     ? "Saving..."
                     : editingMember
-                    ? "Save Changes"
-                    : "Create Member"}
+                      ? "Save Changes"
+                      : "Create Member"}
                 </button>
               </div>
             </form>
+
           </div>
         </div>
       )}
+
+      {/* ========================================
+          TEAM MEMBER PROFILE CARD POPUP
+      ======================================== */}
+
+      {selectedMember && (
+        <div
+          className="admin-team-profile-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeProfileModal();
+            }
+          }}
+        >
+          <div
+            className="admin-team-profile-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="team-profile-name"
+          >
+
+            {/* CLOSE BUTTON */}
+
+            <button
+              type="button"
+              className="admin-team-profile-close"
+              onClick={closeProfileModal}
+              aria-label="Close profile"
+            >
+              ×
+            </button>
+
+            {/* PROFILE HEADER */}
+
+            <div className="admin-team-profile-header">
+
+              <div className="admin-team-profile-image">
+                {selectedMember.image ? (
+                  <img
+                    src={selectedMember.image}
+                    alt={selectedMember.name}
+                  />
+                ) : (
+                  <span>
+                    {selectedMember.name?.charAt(0)?.toUpperCase()}
+                  </span>
+                )}
+              </div>
+
+              <div className="admin-team-profile-heading">
+                <span className="admin-team-eyebrow">
+                  TEAM MEMBER PROFILE
+                </span>
+
+                <h2 id="team-profile-name">
+                  {selectedMember.name}
+                </h2>
+
+                <p>{selectedMember.role}</p>
+
+                <span
+                  className={`admin-team-status ${
+                    selectedMember.isActive ? "active" : "inactive"
+                  }`}
+                >
+                  {selectedMember.isActive
+                    ? "Active Member"
+                    : "Inactive Member"}
+                </span>
+              </div>
+
+            </div>
+
+            {/* BIOGRAPHY */}
+
+            <div className="admin-team-profile-section">
+              <h3>About</h3>
+
+              <p>
+                {selectedMember.bio ||
+                  "No biography has been added yet."}
+              </p>
+            </div>
+
+            {/* SKILLS */}
+
+            <div className="admin-team-profile-section">
+              <h3>Skills & Expertise</h3>
+
+              <div className="admin-team-profile-skills">
+                {selectedMember.skills?.length > 0 ? (
+                  selectedMember.skills.map((skill, index) => (
+                    <span key={`${skill}-${index}`}>
+                      {skill}
+                    </span>
+                  ))
+                ) : (
+                  <p>No skills added.</p>
+                )}
+              </div>
+            </div>
+
+            {/* SOCIAL PROFILES */}
+
+            <div className="admin-team-profile-section">
+              <h3>Social Profiles</h3>
+
+              <div className="admin-team-profile-socials">
+
+                {socialLinks.github && (
+                  <a
+                    href={socialLinks.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub <span>↗</span>
+                  </a>
+                )}
+
+                {socialLinks.linkedin && (
+                  <a
+                    href={socialLinks.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn <span>↗</span>
+                  </a>
+                )}
+
+                {socialLinks.website && (
+                  <a
+                    href={socialLinks.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Website <span>↗</span>
+                  </a>
+                )}
+
+                {!hasSocialLinks && (
+                  <p>No social profiles added.</p>
+                )}
+
+              </div>
+            </div>
+
+            {/* PROFILE ACTIONS */}
+
+            <div className="admin-team-profile-actions">
+              <button
+                type="button"
+                className="admin-team-cancel-btn"
+                onClick={closeProfileModal}
+              >
+                Close
+              </button>
+
+              <button
+                type="button"
+                className="admin-team-primary-btn"
+                onClick={handleProfileEdit}
+              >
+                Edit Profile
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
