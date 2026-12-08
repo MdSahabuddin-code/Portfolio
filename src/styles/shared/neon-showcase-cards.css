@@ -1,0 +1,370 @@
+/* ========================================
+   SHARED 3D COLORFUL NEON SHOWCASE CARDS
+   Mirrors Admin Dashboard DepthFold (`.ux-parent` / `.ux-card`)
+   gradient themes, inner frosted glass layer, 3D tilt,
+   and 5 concentric orbiting glass circles — adapted cleanly
+   for existing rectangular cards up to 16K (15360px).
+======================================== */
+
+.neon-card-slot {
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  perspective: clamp(1200px, 83.3333vw, 12800px);
+  perspective-origin: 50% 50%;
+  filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.34));
+}
+
+:root[data-theme="light"] .neon-card-slot {
+  filter: drop-shadow(0 18px 36px rgba(60, 48, 30, 0.16));
+}
+
+/* Exact Admin Dashboard gradient themes */
+
+.neon-card-slot--mint {
+  --ux-grad: linear-gradient(135deg, rgb(0, 255, 214) 0%, rgb(8, 226, 96) 100%);
+  --ux-title: #006638;
+  --ux-body: rgba(0, 82, 45, 0.9);
+  --ux-orbit: rgba(0, 249, 203, 0.24);
+  --ux-shadow: rgba(0, 255, 214, 0.22);
+}
+
+.neon-card-slot--violet {
+  --ux-grad: linear-gradient(145deg, #a855f7 0%, #6366f1 40%, #ec4899 100%);
+  --ux-title: #2f0654;
+  --ux-body: rgba(47, 6, 84, 0.9);
+  --ux-orbit: rgba(216, 180, 254, 0.36);
+  --ux-shadow: rgba(168, 85, 247, 0.25);
+}
+
+.neon-card-slot--solar {
+  --ux-grad: linear-gradient(135deg, #fbbf24 0%, #f97316 45%, #dc2626 100%);
+  --ux-title: #69220b;
+  --ux-body: rgba(94, 30, 10, 0.92);
+  --ux-orbit: rgba(254, 243, 199, 0.42);
+  --ux-shadow: rgba(249, 115, 22, 0.25);
+}
+
+.neon-card-slot--ocean {
+  --ux-grad: linear-gradient(155deg, #22d3ee 0%, #0284c7 50%, #1e3a8a 100%);
+  --ux-title: #073854;
+  --ux-body: rgba(7, 56, 84, 0.92);
+  --ux-orbit: rgba(125, 211, 252, 0.36);
+  --ux-shadow: rgba(34, 211, 238, 0.24);
+}
+
+/* Rectangular 3D Card Surface */
+
+.neon-card-body {
+  position: relative;
+  height: 100%;
+  border-radius: 24px;
+  background: var(--ux-grad);
+  transform-style: preserve-3d;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.55s ease;
+  box-shadow:
+    rgba(5, 71, 17, 0) 40px 50px 25px -40px,
+    rgba(0, 0, 0, 0.28) 0 22px 28px -6px;
+}
+
+.neon-card-slot:hover .neon-card-body {
+  transform: rotate3d(1, 1, 0, 16deg);
+  box-shadow:
+    rgba(0, 0, 0, 0.36) 24px 42px 28px -32px,
+    var(--ux-shadow) 0 0 60px -8px,
+    rgba(0, 0, 0, 0.16) 0 25px 35px 0;
+}
+
+.neon-card-slot--wide {
+  perspective: clamp(1600px, 111.1111vw, 17067px);
+}
+
+.neon-card-slot--wide:hover .neon-card-body {
+  transform: rotate3d(1, 1, 0, 10deg);
+}
+
+/* Inner Frosted Glass Depth-Fold Sheen */
+
+.neon-card-glass {
+  transform-style: preserve-3d;
+  position: absolute;
+  inset: 8px;
+  border-radius: 18px;
+  border-top-right-radius: 140px;
+  background: linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.85) 100%
+  );
+  transform: translate3d(0, 0, 20px);
+  border-inline-start: 1px solid var(--glass-edge);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.78);
+  transition: all 0.5s ease-in-out;
+  pointer-events: none;
+}
+
+/* 5 Concentric Orbiting Circles (top-right corner) */
+
+.neon-card-orbits {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.neon-card-circle {
+  display: block;
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  top: 0;
+  inset-inline-end: 0;
+  background: var(--ux-orbit);
+  box-shadow: rgba(100, 100, 111, 0.24) -10px 10px 24px 0;
+  transition: all 0.5s ease-in-out;
+}
+
+.neon-card-circle:nth-child(1) {
+  width: 158px;
+  transform: translate3d(0, 0, 18px);
+  top: 8px;
+  inset-inline-end: 8px;
+}
+
+.neon-card-circle:nth-child(2) {
+  width: 130px;
+  transform: translate3d(0, 0, 36px);
+  top: 11px;
+  inset-inline-end: 11px;
+  transition-delay: 0.05s;
+}
+
+.neon-card-circle:nth-child(3) {
+  width: 102px;
+  transform: translate3d(0, 0, 54px);
+  top: 16px;
+  inset-inline-end: 16px;
+  transition-delay: 0.1s;
+}
+
+.neon-card-circle:nth-child(4) {
+  width: 74px;
+  transform: translate3d(0, 0, 72px);
+  top: 22px;
+  inset-inline-end: 22px;
+  transition-delay: 0.15s;
+}
+
+.neon-card-circle:nth-child(5) {
+  width: 46px;
+  transform: translate3d(0, 0, 90px);
+  top: 28px;
+  inset-inline-end: 28px;
+  display: grid;
+  place-content: center;
+  color: #ffffff;
+  font-size: 20px;
+  transition-delay: 0.2s;
+}
+
+.neon-card-slot:hover .neon-card-circle:nth-child(2) {
+  transform: translate3d(0, 0, 54px);
+}
+
+.neon-card-slot:hover .neon-card-circle:nth-child(3) {
+  transform: translate3d(0, 0, 72px);
+}
+
+.neon-card-slot:hover .neon-card-circle:nth-child(4) {
+  transform: translate3d(0, 0, 90px);
+}
+
+.neon-card-slot:hover .neon-card-circle:nth-child(5) {
+  transform: translate3d(0, 0, 108px);
+}
+
+/* Lifted Foreground Content */
+
+.neon-card-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  transform: translate3d(0, 0, 26px);
+  transform-style: preserve-3d;
+}
+
+/* ========================================
+   RESPONSIVE - TABLET & MOBILE
+======================================== */
+
+@media (max-width: 900px) {
+  .neon-card-body {
+    border-radius: 20px;
+  }
+
+  .neon-card-glass {
+    border-radius: 15px;
+    border-top-right-radius: 110px;
+  }
+
+  .neon-card-circle:nth-child(1) {
+    width: 132px;
+  }
+  .neon-card-circle:nth-child(2) {
+    width: 108px;
+  }
+  .neon-card-circle:nth-child(3) {
+    width: 84px;
+  }
+  .neon-card-circle:nth-child(4) {
+    width: 62px;
+  }
+  .neon-card-circle:nth-child(5) {
+    width: 40px;
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 600px) {
+  .neon-card-body {
+    border-radius: 18px;
+  }
+
+  .neon-card-slot:hover .neon-card-body,
+  .neon-card-slot--wide:hover .neon-card-body {
+    transform: rotate3d(1, 1, 0, 8deg);
+  }
+
+  .neon-card-glass {
+    inset: 6px;
+    border-radius: 14px;
+    border-top-right-radius: 82px;
+  }
+
+  .neon-card-circle:nth-child(1) {
+    width: 104px;
+    top: 6px;
+    inset-inline-end: 6px;
+  }
+  .neon-card-circle:nth-child(2) {
+    width: 86px;
+    top: 8px;
+    inset-inline-end: 8px;
+  }
+  .neon-card-circle:nth-child(3) {
+    width: 68px;
+    top: 12px;
+    inset-inline-end: 12px;
+  }
+  .neon-card-circle:nth-child(4) {
+    width: 50px;
+    top: 16px;
+    inset-inline-end: 16px;
+  }
+  .neon-card-circle:nth-child(5) {
+    width: 34px;
+    top: 20px;
+    inset-inline-end: 20px;
+    font-size: 15px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-card-body,
+  .neon-card-glass,
+  .neon-card-circle {
+    transition: none !important;
+  }
+
+  .neon-card-slot:hover .neon-card-body,
+  .neon-card-slot--wide:hover .neon-card-body {
+    transform: none;
+  }
+
+  .neon-card-slot:hover .neon-card-circle:nth-child(2),
+  .neon-card-slot:hover .neon-card-circle:nth-child(3),
+  .neon-card-slot:hover .neon-card-circle:nth-child(4),
+  .neon-card-slot:hover .neon-card-circle:nth-child(5) {
+    transform: inherit;
+  }
+}
+
+/* ========================================
+   ULTRA-WIDE / LARGE SCREEN SCALING
+   Anchored to 1440px -> 16K (15360px)
+======================================== */
+
+@media (min-width: 1441px) {
+  .neon-card-body {
+    border-radius: clamp(24px, 1.6667vw, 256px);
+  }
+
+  .neon-card-glass {
+    inset: clamp(8px, 0.5556vw, 85px);
+    border-radius: clamp(18px, 1.25vw, 192px);
+    border-top-right-radius: clamp(140px, 9.7222vw, 1493px);
+    transform: translate3d(0, 0, clamp(20px, 1.3889vw, 213px));
+  }
+
+  .neon-card-circle:nth-child(1) {
+    width: clamp(158px, 10.9722vw, 1685px);
+    top: clamp(8px, 0.5556vw, 85px);
+    inset-inline-end: clamp(8px, 0.5556vw, 85px);
+    transform: translate3d(0, 0, clamp(18px, 1.25vw, 192px));
+  }
+
+  .neon-card-circle:nth-child(2) {
+    width: clamp(130px, 9.0278vw, 1387px);
+    top: clamp(11px, 0.7639vw, 117px);
+    inset-inline-end: clamp(11px, 0.7639vw, 117px);
+    transform: translate3d(0, 0, clamp(36px, 2.5vw, 384px));
+  }
+
+  .neon-card-circle:nth-child(3) {
+    width: clamp(102px, 7.0833vw, 1088px);
+    top: clamp(16px, 1.1111vw, 171px);
+    inset-inline-end: clamp(16px, 1.1111vw, 171px);
+    transform: translate3d(0, 0, clamp(54px, 3.75vw, 576px));
+  }
+
+  .neon-card-circle:nth-child(4) {
+    width: clamp(74px, 5.1389vw, 789px);
+    top: clamp(22px, 1.5278vw, 235px);
+    inset-inline-end: clamp(22px, 1.5278vw, 235px);
+    transform: translate3d(0, 0, clamp(72px, 5vw, 768px));
+  }
+
+  .neon-card-circle:nth-child(5) {
+    width: clamp(46px, 3.1944vw, 491px);
+    top: clamp(28px, 1.9444vw, 299px);
+    inset-inline-end: clamp(28px, 1.9444vw, 299px);
+    font-size: clamp(20px, 1.3889vw, 213px);
+    transform: translate3d(0, 0, clamp(90px, 6.25vw, 960px));
+  }
+
+  .neon-card-slot:hover .neon-card-circle:nth-child(2) {
+    transform: translate3d(0, 0, clamp(54px, 3.75vw, 576px));
+  }
+
+  .neon-card-slot:hover .neon-card-circle:nth-child(3) {
+    transform: translate3d(0, 0, clamp(72px, 5vw, 768px));
+  }
+
+  .neon-card-slot:hover .neon-card-circle:nth-child(4) {
+    transform: translate3d(0, 0, clamp(90px, 6.25vw, 960px));
+  }
+
+  .neon-card-slot:hover .neon-card-circle:nth-child(5) {
+    transform: translate3d(0, 0, clamp(108px, 7.5vw, 1152px));
+  }
+
+  .neon-card-content {
+    transform: translate3d(0, 0, clamp(26px, 1.8056vw, 277px));
+  }
+}

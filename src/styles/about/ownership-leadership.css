@@ -1,0 +1,1157 @@
+﻿
+/* ==========================================
+   S-DEVWORKS
+   OWNERSHIP & LEADERSHIP
+   PREMIUM EDITORIAL THEME
+   DARK + LIGHT MODE
+   SHARED ABOUT BACKGROUND
+========================================== */
+
+.ownership-leadership {
+  --ownership-bg: #171717;
+  --ownership-panel: #20201e;
+  --ownership-panel-soft: #25231f;
+
+  --ownership-text: #f3efe6;
+  --ownership-muted: #bdb5a7;
+  --ownership-subtle: #8f887c;
+
+  --ownership-gold: #d6bd8b;
+  --ownership-gold-dark: #9b7942;
+
+  --ownership-border: #3b3935;
+  --ownership-border-soft: rgba(214, 189, 139, 0.16);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+
+  padding:
+    clamp(110px, 12vw, 180px)
+    7vw
+    clamp(90px, 10vw, 140px);
+
+  overflow: hidden;
+
+  color: var(--ownership-text);
+
+  /* Shared AboutBackground remains visible */
+  background: transparent;
+
+  transition: color 0.5s ease;
+}
+
+/* ==========================================
+   SECTION CONTAINER
+========================================== */
+
+.ownership-leadership-container {
+  position: relative;
+  z-index: 2;
+
+  width: min(1440px, 100%);
+  margin: 0 auto;
+}
+
+/* ==========================================
+   SECTION HEADER
+========================================== */
+
+.ownership-leadership-header {
+  max-width: 800px;
+  margin-bottom: clamp(45px, 7vw, 85px);
+}
+
+.ownership-leadership-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 8px 18px;
+  margin-bottom: 30px;
+
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 230, 0.35);
+  background: rgba(243, 239, 230, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  color: var(--ownership-gold);
+
+  font-family: "Inter", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+html[data-theme="light"] .ownership-leadership-eyebrow {
+  border-color: rgba(23, 23, 23, 0.18);
+  background: rgba(23, 23, 23, 0.06);
+}
+
+.ownership-leadership-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: var(--ownership-gold);
+  box-shadow: 0 0 10px 2px rgba(214, 189, 139, 0.35);
+
+  animation: ownershipEyebrowDotPulse 2s ease-in-out infinite;
+}
+
+html[data-theme="light"] .ownership-leadership-eyebrow-dot {
+  box-shadow: 0 0 10px 2px rgba(155, 121, 66, 0.3);
+}
+
+@keyframes ownershipEyebrowDotPulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.ownership-leadership-header h2 {
+  margin: 0;
+
+  color: var(--ownership-text);
+
+  font-family: "Playfair Display", serif;
+  font-size: clamp(44px, 6vw, 86px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -2px;
+}
+
+.ownership-leadership-header h2 em {
+  color: var(--ownership-gold);
+  font-style: italic;
+}
+
+.ownership-leadership-header p {
+  max-width: 650px;
+  margin: 28px 0 0;
+
+  color: var(--ownership-muted);
+
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.9;
+}
+
+/* ==========================================
+   FOUNDER GRID
+========================================== */
+
+.founder-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: clamp(25px, 4vw, 48px);
+  align-items: start;
+}
+
+/* ==========================================
+   FOUNDER CARD STAGE
+========================================== */
+
+.ownership-card-stage {
+  min-width: 0;
+  perspective: 1400px;
+}
+
+/* ==========================================
+   FOUNDER CARD
+========================================== */
+
+.ownership-card {
+  --ownership-rotate-x: 0deg;
+  --ownership-rotate-y: 0deg;
+  --ownership-glare-x: 50%;
+  --ownership-glare-y: 50%;
+
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  min-height: 590px;
+  overflow: hidden;
+
+  border: 1px solid var(--ownership-border);
+  border-radius: 5px;
+
+  background: var(--ownership-panel);
+
+  box-shadow:
+    0 25px 65px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+  transform:
+    rotateX(var(--ownership-rotate-x))
+    rotateY(var(--ownership-rotate-y));
+
+  transform-style: preserve-3d;
+
+  transition:
+    transform 0.3s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    background 0.4s ease;
+}
+
+.ownership-card:hover {
+  border-color: rgba(214, 189, 139, 0.48);
+
+  box-shadow:
+    0 35px 85px rgba(0, 0, 0, 0.35),
+    0 0 35px rgba(214, 189, 139, 0.045);
+}
+
+/* ==========================================
+   CARD LIGHTING
+========================================== */
+
+.ownership-card-glow,
+.ownership-card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ownership-card-glow {
+  z-index: 0;
+
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(214, 189, 139, 0.12),
+      transparent 42%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(214, 189, 139, 0.045),
+      transparent 45%
+    );
+}
+
+.ownership-card-glare {
+  z-index: 4;
+  opacity: 0;
+
+  background: radial-gradient(
+    circle at var(--ownership-glare-x) var(--ownership-glare-y),
+    rgba(255, 255, 255, 0.09),
+    transparent 38%
+  );
+
+  transition: opacity 0.35s ease;
+}
+
+.ownership-card:hover .ownership-card-glare {
+  opacity: 1;
+}
+
+/* ==========================================
+   CARD LAYERS
+========================================== */
+
+.ownership-card-header,
+.ownership-card-body,
+.ownership-card-tabs {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================
+   CARD HEADER
+========================================== */
+
+.ownership-card-header {
+  min-height: 310px;
+
+  padding: 22px 26px 25px;
+
+  text-align: center;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(214, 189, 139, 0.12),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      var(--ownership-panel-soft),
+      var(--ownership-panel)
+    );
+
+  border-bottom: 1px solid var(--ownership-border-soft);
+}
+
+.ownership-card-topline {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* ==========================================
+   STATUS & BADGE
+========================================== */
+
+.ownership-card-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 30px;
+  max-width: 100%;
+  padding: 5px 13px;
+  border-radius: 999px;
+
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  color: var(--ownership-gold);
+  border: 1px solid rgba(214, 189, 139, 0.42);
+  background: rgba(214, 189, 139, 0.08);
+}
+
+/* ==========================================
+   FOUNDER PORTRAIT
+========================================== */
+
+.ownership-card-portrait {
+  width: 142px;
+  height: 142px;
+
+  margin: 28px auto 17px;
+  overflow: hidden;
+
+  border: 2px solid rgba(214, 189, 139, 0.55);
+  border-radius: 50%;
+
+  background: var(--ownership-panel-soft);
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.3),
+    0 0 0 7px rgba(214, 189, 139, 0.045);
+}
+
+.ownership-card-portrait img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center 12%;
+
+  transition: transform 0.6s ease;
+}
+
+.ownership-card:hover .ownership-card-portrait img {
+  transform: scale(1.07);
+}
+
+/* ==========================================
+   FOUNDER NAME & ROLE
+========================================== */
+
+.ownership-card-name {
+  margin: 0;
+
+  color: var(--ownership-text);
+
+  font-family: "Playfair Display", serif;
+  font-size: clamp(25px, 3vw, 38px);
+  font-weight: 400;
+  letter-spacing: -0.5px;
+}
+
+.ownership-card-role {
+  margin: 10px 0 0;
+
+  color: var(--ownership-gold);
+
+  font-family: "Inter", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.ownership-card-accent {
+  width: 100px;
+  height: 1px;
+
+  margin: 18px auto 0;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--ownership-gold),
+    transparent
+  );
+}
+
+/* ==========================================
+   CARD BODY
+========================================== */
+
+.ownership-card-body {
+  flex: 0 0 auto;
+  height: 280px;
+  min-height: 250px;
+  max-height: 280px;
+
+  padding: 28px 30px 20px;
+
+  overflow-y: auto;
+
+  scrollbar-color: var(--ownership-gold-dark) transparent;
+  scrollbar-width: thin;
+}
+
+.ownership-card-label {
+  display: block;
+  margin-bottom: 16px;
+
+  color: var(--ownership-gold);
+
+  font-family: "Inter", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.ownership-card-description,
+.ownership-card-panel > p,
+.ownership-card-timeline-item p {
+  margin: 0;
+
+  color: var(--ownership-muted);
+
+  font-family: "Inter", sans-serif;
+  font-size: clamp(12px, 1.3vw, 15px);
+  line-height: 1.9;
+}
+
+.ownership-card-focus {
+  display: none;
+}
+
+/* ==========================================
+   SOCIAL LINKS
+========================================== */
+
+.ownership-card-socials {
+  display: flex;
+  gap: 12px;
+
+  margin-top: 24px;
+}
+
+.ownership-card-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  border: 1px solid var(--ownership-border);
+  border-radius: 50%;
+
+  color: var(--ownership-gold);
+  background: rgba(214, 189, 139, 0.035);
+
+  font-family: "Inter", sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.ownership-card-socials a:hover {
+  color: var(--ownership-bg);
+  background: var(--ownership-gold);
+  border-color: var(--ownership-gold);
+
+  transform: translateY(-3px);
+}
+
+/* ==========================================
+   EXPERIENCE TIMELINE
+========================================== */
+
+.ownership-card-timeline {
+  display: grid;
+  gap: 17px;
+}
+
+.ownership-card-timeline-item {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+
+  padding: 0 0 16px 13px;
+
+  border-left: 1px solid rgba(214, 189, 139, 0.45);
+  border-bottom: 1px solid var(--ownership-border-soft);
+}
+
+.ownership-card-timeline-item:last-child {
+  border-bottom: 0;
+}
+
+.ownership-card-timeline-item > span {
+  color: var(--ownership-gold);
+
+  font-family: "Playfair Display", serif;
+  font-size: 15px;
+}
+
+.ownership-card-timeline-item strong {
+  display: block;
+  margin-bottom: 6px;
+
+  color: var(--ownership-text);
+
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ownership-card-timeline-item p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ==========================================
+   CONTACT DETAILS
+========================================== */
+
+.ownership-card-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.ownership-card-contact-details {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  color: var(--ownership-muted);
+
+  font-family: "Inter", sans-serif;
+  font-size: 13.5px;
+}
+
+.ownership-card-contact-details > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 189, 139, 0.24);
+  background: rgba(214, 189, 139, 0.08);
+
+  color: var(--ownership-gold);
+  font-size: 14.5px;
+}
+
+.ownership-card-contact-details a {
+  color: var(--ownership-text);
+  text-decoration: none;
+
+  transition: color 0.3s ease;
+}
+
+.ownership-card-contact-details a:hover {
+  color: var(--ownership-gold);
+}
+
+.ownership-card-contact-link,
+.ownership-card-contact-link:visited,
+.ownership-card-contact-link:hover,
+.ownership-card-contact-link:focus,
+.ownership-card-contact-link:active {
+  text-decoration: none;
+}
+
+.ownership-card-contact-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 6px 8px 6px 22px;
+
+  border: 1px solid var(--ownership-gold);
+  border-radius: 999px;
+
+  color: var(--ownership-bg);
+  background: var(--ownership-gold);
+  box-shadow: 0 10px 26px rgba(214, 189, 139, 0.22);
+
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-decoration: none;
+  text-transform: uppercase;
+
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+}
+
+.ownership-card-contact-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(23, 23, 23, 0.14);
+  font-size: 16px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+}
+
+.ownership-card-contact-link:hover {
+  color: var(--ownership-gold);
+  background: rgba(214, 189, 139, 0.08);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(214, 189, 139, 0.26);
+}
+
+.ownership-card-contact-link:hover .ownership-card-contact-arrow {
+  transform: translate3d(2px, -2px, 0);
+  background: rgba(214, 189, 139, 0.16);
+}
+
+/* ==========================================
+   CARD TABS
+========================================== */
+
+.ownership-card-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  min-height: 65px;
+
+  border-top: 1px solid var(--ownership-border);
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.ownership-card-tabs button {
+  position: relative;
+
+  min-width: 0;
+  padding: 10px 5px;
+
+  border: 0;
+  border-right: 1px solid var(--ownership-border-soft);
+
+  color: var(--ownership-subtle);
+  background: transparent;
+
+  font-family: "Inter", sans-serif;
+  font-size: clamp(9px, 1vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+
+  cursor: pointer;
+
+  transition:
+    color 0.3s ease,
+    background 0.3s ease;
+}
+
+.ownership-card-tabs button:last-child {
+  border-right: 0;
+}
+
+.ownership-card-tabs button:hover,
+.ownership-card-tabs button.is-active {
+  color: var(--ownership-gold);
+  background: rgba(214, 189, 139, 0.055);
+}
+
+.ownership-card-tabs button.is-active::after {
+  content: "";
+
+  position: absolute;
+  right: 20%;
+  bottom: 0;
+  left: 20%;
+
+  height: 2px;
+
+  background: var(--ownership-gold);
+}
+
+/* ==========================================
+   BACKGROUND SECTION NUMBER
+========================================== */
+
+.ownership-leadership-number {
+  position: absolute;
+  right: 4%;
+  bottom: 1%;
+
+  color: rgba(214, 189, 139, 0.035);
+
+  font-family: "Playfair Display", serif;
+  font-size: clamp(180px, 28vw, 400px);
+  line-height: 1;
+
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ==========================================
+   LIGHT THEME
+========================================== */
+
+html[data-theme="light"] .ownership-leadership {
+  --ownership-bg: #f3efe6;
+  --ownership-panel: #faf7f0;
+  --ownership-panel-soft: #eee8dc;
+
+  --ownership-text: #24211c;
+  --ownership-muted: #756d61;
+  --ownership-subtle: #928777;
+
+  --ownership-gold: #9b7942;
+  --ownership-gold-dark: #9b7942;
+
+  --ownership-border: #d8d0c2;
+  --ownership-border-soft: rgba(155, 121, 66, 0.18);
+
+  /* Let the shared light About background show through */
+  background: transparent;
+}
+
+html[data-theme="light"] .ownership-card {
+  box-shadow:
+    0 22px 55px rgba(49, 39, 24, 0.075),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme="light"] .ownership-card:hover {
+  box-shadow:
+    0 30px 65px rgba(49, 39, 24, 0.12),
+    0 0 25px rgba(155, 121, 66, 0.07);
+}
+
+html[data-theme="light"] .ownership-card-glow {
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(155, 121, 66, 0.11),
+      transparent 42%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(155, 121, 66, 0.045),
+      transparent 45%
+    );
+}
+
+html[data-theme="light"] .ownership-card-glare {
+  background: radial-gradient(
+    circle at var(--ownership-glare-x) var(--ownership-glare-y),
+    rgba(255, 255, 255, 0.55),
+    transparent 38%
+  );
+}
+
+html[data-theme="light"] .ownership-card-status {
+  background: rgba(155, 121, 66, 0.055);
+}
+
+html[data-theme="light"] .ownership-card-contact-details > span:first-child {
+  border-color: rgba(155, 121, 66, 0.28);
+  background: rgba(155, 121, 66, 0.08);
+}
+
+html[data-theme="light"] .ownership-card-contact-link {
+  color: #f3efe6;
+  background: #9b7942;
+  border-color: #9b7942;
+  box-shadow: 0 10px 24px rgba(155, 121, 66, 0.22);
+}
+
+html[data-theme="light"] .ownership-card-contact-link:hover {
+  color: #7c5d2d;
+  background: rgba(155, 121, 66, 0.08);
+  box-shadow: 0 14px 30px rgba(155, 121, 66, 0.24);
+}
+
+html[data-theme="light"] .ownership-card-tabs {
+  background: rgba(155, 121, 66, 0.035);
+}
+
+html[data-theme="light"] .ownership-card-socials a:hover {
+  color: #f3efe6;
+  background: #9b7942;
+  border-color: #9b7942;
+}
+
+/* ==========================================
+   RESPONSIVE - TABLET
+========================================== */
+
+@media (max-width: 900px) {
+  .ownership-leadership {
+    padding-inline: 5vw;
+  }
+
+  .founder-card-grid {
+    gap: 25px;
+  }
+
+  .ownership-card-header {
+    padding-inline: 18px;
+  }
+
+  .ownership-card-body {
+    padding-inline: 22px;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE - MOBILE
+========================================== */
+
+@media (max-width: 760px) {
+  .founder-card-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .ownership-card {
+    min-height: 560px;
+  }
+
+  .ownership-card-header {
+    min-height: 285px;
+  }
+
+  .ownership-leadership-header {
+    margin-bottom: 45px;
+  }
+
+  .ownership-leadership-header h2 {
+    letter-spacing: -1px;
+  }
+
+  .ownership-card-name {
+    font-size: clamp(27px, 6vw, 36px);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE - SMALL MOBILE
+========================================== */
+
+@media (max-width: 420px) {
+  .ownership-leadership {
+    padding:
+      100px
+      6vw
+      80px;
+  }
+
+  .ownership-leadership-eyebrow {
+    gap: 9px;
+    padding: 7px 14px;
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .ownership-leadership-header h2 {
+    font-size: clamp(38px, 11vw, 48px);
+  }
+
+  .ownership-leadership-header p {
+    font-size: 12px;
+  }
+
+  .ownership-card {
+    min-height: 540px;
+    border-radius: 4px;
+  }
+
+  .ownership-card-header {
+    padding-inline: 16px;
+  }
+
+  .ownership-card-body {
+    padding-inline: 18px;
+    height: 290px;
+    max-height: 290px;
+  }
+
+  .ownership-card-badge {
+    font-size: 9.5px;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+  }
+
+  .ownership-card-portrait {
+    width: 118px;
+    height: 118px;
+  }
+
+  .ownership-card-status,
+  .ownership-card-badge {
+    min-height: 29px;
+    font-size: 9px;
+  }
+
+  .ownership-card-name {
+    font-size: 27px;
+  }
+
+  .ownership-card-role {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+
+  .ownership-card-tabs button {
+    font-size: 9px;
+  }
+
+  .ownership-card-description,
+  .ownership-card-panel > p {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ownership-leadership-eyebrow-dot {
+    animation: none !important;
+  }
+
+  .ownership-card,
+  .ownership-card-portrait img,
+  .ownership-card-socials a,
+  .ownership-card-tabs button {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ========================================
+   ULTRA-WIDE / LARGE SCREEN RESPONSIVE
+   Ratio-preserving: anchored to match the
+   existing design exactly at 1920px, then
+   keeps that proportion out to 8K instead of
+   freezing.
+======================================== */
+@media (min-width: 1441px) {
+  .ownership-leadership {
+    padding: clamp(180px, 12.5vw, 1920px) 7vw clamp(140px, 9.7222vw, 1493px);
+  }
+
+  .ownership-leadership-container {
+    width: min(clamp(1440px, 86vw, 13210px), 100%);
+  }
+
+  .ownership-leadership-header {
+    max-width: clamp(800px, 55.5556vw, 8533px);
+    margin-bottom: clamp(85px, 5.9028vw, 907px);
+  }
+
+  .ownership-leadership-header h2 {
+    font-size: clamp(86px, 5.9722vw, 917px);
+  }
+
+  .ownership-leadership-header p {
+    max-width: clamp(650px, 45.1389vw, 6933px);
+    margin-top: clamp(28px, 1.9444vw, 299px);
+    font-size: clamp(16px, 1.1111vw, 171px);
+  }
+
+  .ownership-leadership-eyebrow {
+    gap: clamp(9px, 0.625vw, 96px);
+    padding: clamp(8px, 0.5556vw, 85px) clamp(18px, 1.25vw, 192px);
+    margin-bottom: clamp(30px, 2.0833vw, 320px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .ownership-leadership-eyebrow-dot {
+    width: clamp(7px, 0.4861vw, 75px);
+    height: clamp(7px, 0.4861vw, 75px);
+  }
+
+  .founder-card-grid {
+    gap: clamp(48px, 3.3333vw, 512px);
+  }
+
+  .ownership-card {
+    min-height: clamp(590px, 40.9722vw, 6293px);
+    border-radius: clamp(5px, 0.3472vw, 53px);
+  }
+
+  .ownership-card-header {
+    min-height: clamp(310px, 21.5278vw, 3307px);
+    padding: clamp(22px, 1.5278vw, 235px) clamp(26px, 1.8056vw, 277px) clamp(25px, 1.7361vw, 267px);
+  }
+
+  .ownership-card-badge {
+    min-height: clamp(30px, 2.0833vw, 320px);
+    padding: clamp(5px, 0.3472vw, 53px) clamp(13px, 0.9028vw, 139px);
+    font-size: clamp(11.5px, 0.7986vw, 123px);
+  }
+
+  .ownership-card-portrait {
+    width: clamp(142px, 9.8611vw, 1515px);
+    height: clamp(142px, 9.8611vw, 1515px);
+    margin: clamp(28px, 1.9444vw, 299px) auto clamp(17px, 1.1806vw, 181px);
+  }
+
+  .ownership-card-name {
+    font-size: clamp(38px, 2.6389vw, 405px);
+  }
+
+  .ownership-card-role {
+    margin-top: clamp(10px, 0.6944vw, 107px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .ownership-card-accent {
+    width: clamp(100px, 6.9444vw, 1067px);
+    margin-top: clamp(18px, 1.25vw, 192px);
+  }
+
+  .ownership-card-body {
+    flex: 0 0 auto;
+    height: clamp(280px, 19.4444vw, 2987px);
+    min-height: clamp(250px, 17.3611vw, 2667px);
+    max-height: clamp(280px, 19.4444vw, 2987px);
+    padding: clamp(28px, 1.9444vw, 299px) clamp(30px, 2.0833vw, 320px) clamp(20px, 1.3889vw, 213px);
+  }
+
+  .ownership-card-label {
+    margin-bottom: clamp(16px, 1.1111vw, 171px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .ownership-card-description,
+  .ownership-card-panel > p,
+  .ownership-card-timeline-item p {
+    font-size: clamp(16px, 1.1111vw, 171px);
+  }
+
+  .ownership-card-socials {
+    gap: clamp(12px, 0.8333vw, 128px);
+    margin-top: clamp(24px, 1.6667vw, 256px);
+  }
+
+  .ownership-card-socials a {
+    width: clamp(40px, 2.7778vw, 427px);
+    height: clamp(40px, 2.7778vw, 427px);
+    font-size: clamp(17px, 1.1806vw, 181px);
+  }
+
+  .ownership-card-socials a svg {
+    width: clamp(18px, 1.25vw, 192px);
+    height: clamp(18px, 1.25vw, 192px);
+  }
+
+  .ownership-card-timeline {
+    gap: clamp(17px, 1.1806vw, 181px);
+  }
+
+  .ownership-card-timeline-item {
+    grid-template-columns: clamp(34px, 2.3611vw, 363px) 1fr;
+    gap: clamp(12px, 0.8333vw, 128px);
+    padding: 0 0 clamp(16px, 1.1111vw, 171px) clamp(13px, 0.9028vw, 139px);
+  }
+
+  .ownership-card-timeline-item > span {
+    font-size: clamp(15px, 1.0417vw, 160px);
+  }
+
+  .ownership-card-timeline-item strong {
+    margin-bottom: clamp(6px, 0.4167vw, 64px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .ownership-card-timeline-item p {
+    font-size: clamp(16px, 1.1111vw, 171px);
+  }
+
+  .ownership-card-contact {
+    gap: clamp(15px, 1.0417vw, 160px);
+  }
+
+  .ownership-card-contact-details {
+    gap: clamp(14px, 0.9722vw, 149px);
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .ownership-card-contact-details > span:first-child {
+    width: clamp(30px, 2.0833vw, 320px);
+    height: clamp(30px, 2.0833vw, 320px);
+    font-size: clamp(14.5px, 1.0069vw, 155px);
+  }
+
+  .ownership-card-contact-link {
+    gap: clamp(12px, 0.8333vw, 128px);
+    min-height: clamp(48px, 3.3333vw, 512px);
+    margin-top: clamp(8px, 0.5556vw, 85px);
+    padding: clamp(6px, 0.4167vw, 64px) clamp(8px, 0.5556vw, 85px) clamp(6px, 0.4167vw, 64px) clamp(22px, 1.5278vw, 235px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .ownership-card-contact-arrow {
+    width: clamp(32px, 2.2222vw, 341px);
+    height: clamp(32px, 2.2222vw, 341px);
+    font-size: clamp(16px, 1.1111vw, 171px);
+  }
+
+  .ownership-card-tabs {
+    min-height: clamp(65px, 4.5139vw, 693px);
+  }
+
+  .ownership-card-tabs button {
+    padding: clamp(10px, 0.6944vw, 107px) clamp(5px, 0.3472vw, 53px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .ownership-leadership-number {
+    font-size: clamp(400px, 27.7778vw, 4267px);
+  }
+}

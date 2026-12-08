@@ -1,0 +1,494 @@
+/* ========================================
+   SHARED HERO CONSTELLATION VISUAL
+   Animated right-side studio icon showcase
+   used by AboutHero and ProjectsHero.
+   Responsive from 320px mobile to 16K.
+======================================== */
+
+.hero-stage {
+  --stage-surface: rgba(25, 24, 22, 0.72);
+  --stage-core-bg: radial-gradient(
+    circle at 30% 25%,
+    rgba(214, 189, 139, 0.22),
+    rgba(26, 25, 23, 0.88) 72%
+  );
+  --stage-border: rgba(214, 189, 139, 0.28);
+  --stage-ring: rgba(214, 189, 139, 0.22);
+  --stage-text: #F3EFE6;
+  --stage-muted: #BDB5A7;
+  --stage-gold: #D6BD8B;
+  --stage-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+
+  position: relative;
+  width: 390px;
+  max-width: 100%;
+  height: 360px;
+  margin-left: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:root[data-theme="light"] .hero-stage {
+  --stage-surface: rgba(255, 252, 245, 0.84);
+  --stage-core-bg: radial-gradient(
+    circle at 30% 25%,
+    rgba(196, 154, 74, 0.22),
+    rgba(255, 252, 245, 0.94) 74%
+  );
+  --stage-border: rgba(155, 121, 66, 0.34);
+  --stage-ring: rgba(155, 121, 66, 0.28);
+  --stage-text: #1F1C18;
+  --stage-muted: #665F55;
+  --stage-gold: #9B7942;
+  --stage-shadow: 0 18px 40px rgba(85, 68, 42, 0.14);
+}
+
+/* ========================================
+   ORBITAL RINGS BEHIND NODES
+======================================== */
+
+.hero-stage-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-stage-ring--outer {
+  width: 310px;
+  height: 310px;
+
+  border: 1px dashed var(--stage-ring);
+  animation: heroStageOrbit 34s linear infinite;
+}
+
+.hero-stage-ring--outer::after {
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 16%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+
+  background: var(--stage-gold);
+  box-shadow: 0 0 14px 3px rgba(214, 189, 139, 0.55);
+}
+
+.hero-stage-ring--inner {
+  width: 224px;
+  height: 224px;
+
+  border: 1px solid var(--stage-ring);
+  opacity: 0.72;
+  animation: heroStageOrbitReverse 24s linear infinite;
+}
+
+.hero-stage-ring--inner::after {
+  content: "";
+  position: absolute;
+  right: 12%;
+  bottom: 14%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: #5BA4F5;
+  box-shadow: 0 0 14px 3px rgba(91, 164, 245, 0.45);
+}
+
+:root[data-theme="light"] .hero-stage-ring--inner::after {
+  background: #1D5EA8;
+  box-shadow: 0 0 12px 2px rgba(29, 94, 168, 0.35);
+}
+
+@keyframes heroStageOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes heroStageOrbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+/* ========================================
+   CENTER CORE EMBLEM
+======================================== */
+
+.hero-stage-core {
+  position: relative;
+  z-index: 2;
+
+  width: 158px;
+  height: 158px;
+  padding: 16px;
+
+  border-radius: 50%;
+  border: 1px solid var(--stage-border);
+  background: var(--stage-core-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    var(--stage-shadow),
+    0 0 50px rgba(214, 189, 139, 0.14);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+
+  animation: heroStageCorePulse 5s ease-in-out infinite alternate;
+}
+
+@keyframes heroStageCorePulse {
+  0% {
+    transform: scale(0.98) translate3d(0, 0, 0);
+    box-shadow:
+      var(--stage-shadow),
+      0 0 36px rgba(214, 189, 139, 0.12);
+  }
+  100% {
+    transform: scale(1.03) translate3d(0, -4px, 0);
+    box-shadow:
+      var(--stage-shadow),
+      0 0 64px rgba(214, 189, 139, 0.24);
+  }
+}
+
+.hero-stage-core-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+
+  border: 1px solid var(--stage-border);
+  background: rgba(214, 189, 139, 0.12);
+  color: var(--stage-gold);
+  font-size: 18px;
+}
+
+.hero-stage-core-eyebrow {
+  font-family: "Inter", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--stage-gold);
+}
+
+.hero-stage-core-title {
+  font-family: "Playfair Display", serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--stage-text);
+}
+
+/* ========================================
+   4 FLOATING ICON NODES
+======================================== */
+
+.hero-stage-node {
+  --node-color: #D6BD8B;
+  --node-light: #9B7942;
+
+  position: absolute;
+  z-index: 3;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--node-color) 34%, var(--stage-border));
+  background: var(--stage-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--stage-shadow);
+
+  animation: heroStageFloat 5.6s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+:root[data-theme="light"] .hero-stage-node {
+  border-color: color-mix(in srgb, var(--node-light) 34%, var(--stage-border));
+}
+
+.hero-stage-node--one {
+  --node-color: #D6BD8B;
+  --node-light: #9B7942;
+  top: 6px;
+  left: 0;
+  animation-duration: 5.4s;
+}
+
+.hero-stage-node--two {
+  --node-color: #5BA4F5;
+  --node-light: #1D5EA8;
+  top: 20px;
+  right: 0;
+  animation-duration: 6.2s;
+  animation-delay: -1.6s;
+}
+
+.hero-stage-node--three {
+  --node-color: #4FD1C5;
+  --node-light: #0F766E;
+  bottom: 20px;
+  left: 0;
+  animation-duration: 6.6s;
+  animation-delay: -3.1s;
+}
+
+.hero-stage-node--four {
+  --node-color: #F5B84C;
+  --node-light: #B45309;
+  bottom: 6px;
+  right: 0;
+  animation-duration: 5.8s;
+  animation-delay: -4.2s;
+}
+
+@keyframes heroStageFloat {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.hero-stage-node-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+
+  background: color-mix(in srgb, var(--node-color) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--node-color) 36%, transparent);
+  color: var(--node-color);
+  font-size: 16px;
+}
+
+:root[data-theme="light"] .hero-stage-node-icon {
+  background: color-mix(in srgb, var(--node-light) 13%, transparent);
+  border-color: color-mix(in srgb, var(--node-light) 32%, transparent);
+  color: var(--node-light);
+}
+
+.hero-stage-node-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-stage-node-copy strong {
+  font-family: "Inter", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--stage-text);
+  white-space: nowrap;
+}
+
+.hero-stage-node-copy span {
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--stage-muted);
+  white-space: nowrap;
+}
+
+/* ========================================
+   TABLET & MOBILE RESPONSIVE
+======================================== */
+
+@media (max-width: 900px) {
+  .hero-stage {
+    margin: 10px auto 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-stage {
+    width: 100%;
+    height: auto;
+    margin: 22px 0 0;
+    padding: 4px 0;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .hero-stage-ring,
+  .hero-stage-core {
+    display: none;
+  }
+
+  .hero-stage-node {
+    position: static;
+    width: 100%;
+    padding: 10px 11px;
+    border-radius: 13px;
+    gap: 9px;
+    animation-name: heroStageFloatCompact;
+  }
+
+  .hero-stage-node-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+
+  .hero-stage-node-copy {
+    min-width: 0;
+  }
+
+  .hero-stage-node-copy strong {
+    font-size: 11.5px;
+    white-space: normal;
+  }
+
+  .hero-stage-node-copy span {
+    font-size: 10px;
+    white-space: normal;
+  }
+}
+
+@keyframes heroStageFloatCompact {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage-ring,
+  .hero-stage-core,
+  .hero-stage-node {
+    animation: none !important;
+  }
+}
+
+/* ========================================
+   ULTRA-WIDE / LARGE SCREEN SCALING
+   Anchored to 1440px -> 16K (15360px)
+======================================== */
+
+@media (min-width: 1441px) {
+  .hero-stage {
+    width: clamp(390px, 27.0833vw, 4160px);
+    height: clamp(360px, 25vw, 3840px);
+  }
+
+  .hero-stage-ring--outer {
+    width: clamp(310px, 21.5278vw, 3307px);
+    height: clamp(310px, 21.5278vw, 3307px);
+  }
+
+  .hero-stage-ring--outer::after {
+    width: clamp(8px, 0.5556vw, 85px);
+    height: clamp(8px, 0.5556vw, 85px);
+  }
+
+  .hero-stage-ring--inner {
+    width: clamp(224px, 15.5556vw, 2389px);
+    height: clamp(224px, 15.5556vw, 2389px);
+  }
+
+  .hero-stage-ring--inner::after {
+    width: clamp(7px, 0.4861vw, 75px);
+    height: clamp(7px, 0.4861vw, 75px);
+  }
+
+  .hero-stage-core {
+    width: clamp(158px, 10.9722vw, 1685px);
+    height: clamp(158px, 10.9722vw, 1685px);
+    padding: clamp(16px, 1.1111vw, 171px);
+    gap: clamp(5px, 0.3472vw, 53px);
+  }
+
+  .hero-stage-core-icon {
+    width: clamp(38px, 2.6389vw, 405px);
+    height: clamp(38px, 2.6389vw, 405px);
+    font-size: clamp(18px, 1.25vw, 192px);
+  }
+
+  .hero-stage-core-eyebrow {
+    font-size: clamp(10px, 0.6944vw, 107px);
+    letter-spacing: clamp(2px, 0.1389vw, 21px);
+  }
+
+  .hero-stage-core-title {
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .hero-stage-node {
+    gap: clamp(11px, 0.7639vw, 117px);
+    padding: clamp(10px, 0.6944vw, 107px) clamp(14px, 0.9722vw, 149px);
+    border-radius: clamp(16px, 1.1111vw, 171px);
+  }
+
+  .hero-stage-node--one {
+    top: clamp(6px, 0.4167vw, 64px);
+  }
+
+  .hero-stage-node--two {
+    top: clamp(20px, 1.3889vw, 213px);
+  }
+
+  .hero-stage-node--three {
+    bottom: clamp(20px, 1.3889vw, 213px);
+  }
+
+  .hero-stage-node--four {
+    bottom: clamp(6px, 0.4167vw, 64px);
+  }
+
+  .hero-stage-node-icon {
+    width: clamp(34px, 2.3611vw, 363px);
+    height: clamp(34px, 2.3611vw, 363px);
+    border-radius: clamp(10px, 0.6944vw, 107px);
+    font-size: clamp(16px, 1.1111vw, 171px);
+  }
+
+  .hero-stage-node-copy {
+    gap: clamp(2px, 0.1389vw, 21px);
+  }
+
+  .hero-stage-node-copy strong {
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .hero-stage-node-copy span {
+    font-size: clamp(12px, 0.8333vw, 128px);
+  }
+}

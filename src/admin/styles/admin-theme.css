@@ -1,0 +1,238 @@
+/* ========================================
+   S-DEVWORKS
+   ADMIN THEME — DARK / LIGHT
+   Scoped entirely under .admin-layout so the public site is untouched.
+   Dark is the default brand look (unchanged values); the [data-theme="light"]
+   block re-declares the same custom properties + handful of hardcoded
+   surfaces so every admin screen (sidebar, header, dashboard, shared
+   primitives, projects/categories/media/contact-us/email settings) flips
+   to a clean light surface without touching each page's own CSS.
+======================================== */
+
+.admin-layout[data-theme="light"] {
+  --admin-bg: #f4f1ea;
+  --admin-text: #221d12;
+  color-scheme: light;
+}
+
+/* SIDEBAR */
+.admin-layout[data-theme="light"] .admin-sidebar {
+  --admin-text: #221d12;
+  --admin-muted: rgba(34, 29, 18, 0.55);
+  --admin-border: rgba(166, 128, 61, 0.18);
+
+  background: #ffffff;
+  border-right-color: rgba(166, 128, 61, 0.16);
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.02);
+}
+
+.admin-layout[data-theme="light"] .admin-sidebar-collapse-toggle {
+  background: #ffffff;
+  border-color: rgba(166, 128, 61, 0.35);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.admin-layout[data-theme="light"] .admin-nav-link {
+  color: rgba(34, 29, 18, 0.62);
+}
+
+.admin-layout[data-theme="light"] .admin-nav-link:hover {
+  color: var(--admin-text);
+  background: rgba(166, 128, 61, 0.06);
+}
+
+.admin-layout[data-theme="light"] .admin-nav-link.active {
+  background: rgba(166, 128, 61, 0.12);
+  border-color: rgba(166, 128, 61, 0.28);
+}
+
+.admin-layout[data-theme="light"] .admin-nav-link.active::before {
+  background: linear-gradient(
+    110deg,
+    rgba(166, 128, 61, 0.18) 0%,
+    #a6803d 18%,
+    #e9cf9e 32%,
+    #a6803d 46%,
+    rgba(166, 128, 61, 0.18) 60%,
+    rgba(166, 128, 61, 0.18) 70%,
+    #a6803d 84%,
+    #e9cf9e 92%,
+    rgba(166, 128, 61, 0.18) 100%
+  );
+  background-size: 280% 100%;
+}
+
+.admin-layout[data-theme="light"] .admin-sidebar-logout {
+  color: rgba(34, 29, 18, 0.72);
+}
+
+.admin-layout[data-theme="light"] .admin-sidebar-logout::before {
+  background: linear-gradient(
+    110deg,
+    rgba(166, 128, 61, 0.18) 0%,
+    #a6803d 18%,
+    #e9cf9e 32%,
+    #a6803d 46%,
+    rgba(166, 128, 61, 0.18) 60%,
+    rgba(166, 128, 61, 0.18) 70%,
+    #a6803d 84%,
+    #e9cf9e 92%,
+    rgba(166, 128, 61, 0.18) 100%
+  );
+  background-size: 280% 100%;
+}
+
+.admin-layout[data-theme="light"] .admin-sidebar-status {
+  color: rgba(34, 29, 18, 0.55);
+}
+
+.admin-layout[data-theme="light"] .admin-sidebar-version {
+  color: rgba(34, 29, 18, 0.32);
+}
+
+/* HEADER */
+.admin-layout[data-theme="light"] .admin-header {
+  --admin-text: #221d12;
+  --admin-muted: rgba(34, 29, 18, 0.55);
+  --admin-border: rgba(166, 128, 61, 0.16);
+
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+.admin-layout[data-theme="light"] .admin-logout-button {
+  color: rgba(34, 29, 18, 0.72);
+  background: rgba(166, 128, 61, 0.05);
+  border-color: rgba(166, 128, 61, 0.3);
+}
+
+.admin-layout[data-theme="light"] .admin-logout-button::before {
+  background: linear-gradient(
+    110deg,
+    rgba(166, 128, 61, 0.18) 0%,
+    #a6803d 18%,
+    #e9cf9e 32%,
+    #a6803d 46%,
+    rgba(166, 128, 61, 0.18) 60%,
+    rgba(166, 128, 61, 0.18) 70%,
+    #a6803d 84%,
+    #e9cf9e 92%,
+    rgba(166, 128, 61, 0.18) 100%
+  );
+  background-size: 280% 100%;
+}
+
+.admin-layout[data-theme="light"] .admin-logout-button:hover {
+  border-color: #a6803d;
+  background: rgba(166, 128, 61, 0.1);
+  color: #a6803d;
+  box-shadow: 0 6px 16px rgba(166, 128, 61, 0.15);
+}
+
+/* SHARED PRIMITIVES (toolbar, stat strip, modal, badges, empty state) */
+.admin-layout[data-theme="light"] .admin-shared,
+.admin-layout[data-theme="light"] .admin-dashboard,
+.admin-layout[data-theme="light"] .admin-contactus {
+  --admin-text: #221d12;
+  --admin-muted: rgba(34, 29, 18, 0.56);
+  --admin-border: rgba(166, 128, 61, 0.18);
+  --admin-card: #ffffff;
+}
+
+.admin-layout[data-theme="light"] .admin-email-status-panel {
+  background: #f7f2e7;
+  border-color: rgba(166, 128, 61, 0.18);
+}
+
+.admin-layout[data-theme="light"] .admin-shared-stat,
+.admin-layout[data-theme="light"] .admin-dashboard-panel,
+.admin-layout[data-theme="light"] .admin-project-card,
+.admin-layout[data-theme="light"] .admin-category-card,
+.admin-layout[data-theme="light"] .admin-media-card,
+.admin-layout[data-theme="light"] .admin-emails-card {
+  box-shadow: 0 1px 3px rgba(34, 29, 18, 0.06);
+}
+
+.admin-layout[data-theme="light"] .admin-welcome {
+  background:
+    radial-gradient(circle at 85% 50%, rgba(166, 128, 61, 0.14), transparent 35%),
+    linear-gradient(120deg, #fffdf8 0%, #f3ead9 100%);
+}
+
+.admin-layout[data-theme="light"] .admin-welcome::before,
+.admin-layout[data-theme="light"] .admin-dashboard-panel::before {
+  background: linear-gradient(
+    110deg,
+    rgba(166, 128, 61, 0.18) 0%,
+    #a6803d 18%,
+    #e9cf9e 32%,
+    #a6803d 46%,
+    rgba(166, 128, 61, 0.18) 60%,
+    rgba(166, 128, 61, 0.18) 70%,
+    #a6803d 84%,
+    #e9cf9e 92%,
+    rgba(166, 128, 61, 0.18) 100%
+  );
+  background-size: 280% 100%;
+}
+
+.admin-layout[data-theme="light"] .admin-shared-search,
+.admin-layout[data-theme="light"] .admin-form-row input,
+.admin-layout[data-theme="light"] .admin-form-row textarea,
+.admin-layout[data-theme="light"] .admin-form-row select {
+  background-color: #faf8f3;
+  color: var(--admin-text);
+}
+
+.admin-layout[data-theme="light"] .admin-modal {
+  background-image:
+    linear-gradient(165deg, #ffffff 0%, #ffffff 100%),
+    linear-gradient(
+      110deg,
+      rgba(166, 128, 61, 0.18) 0%,
+      #a6803d 18%,
+      #e9cf9e 32%,
+      #a6803d 46%,
+      rgba(166, 128, 61, 0.18) 60%,
+      rgba(166, 128, 61, 0.18) 70%,
+      #a6803d 84%,
+      #e9cf9e 92%,
+      rgba(166, 128, 61, 0.18) 100%
+    );
+  box-shadow: 0 20px 60px rgba(34, 29, 18, 0.18);
+}
+
+.admin-layout[data-theme="light"] .admin-modal-overlay {
+  background: rgba(60, 50, 30, 0.35);
+}
+
+.admin-layout[data-theme="light"] .admin-project-thumb,
+.admin-layout[data-theme="light"] .admin-media-thumb {
+  background: #efe9dc;
+}
+
+.admin-layout[data-theme="light"] .admin-project-card-actions .admin-icon-btn,
+.admin-layout[data-theme="light"] .admin-media-card-actions .admin-icon-btn {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.admin-layout[data-theme="light"] .admin-icon-btn {
+  border-color: rgba(166, 128, 61, 0.28);
+}
+
+.admin-layout[data-theme="light"] .admin-panel-link:hover {
+  color: #221d12;
+}
+
+/* SCROLLBAR — matches the active theme instead of a jarring white track */
+.admin-layout[data-theme="light"] .admin-sidebar-navigation {
+  scrollbar-color: var(--admin-gold) transparent;
+}
+
+.admin-layout[data-theme="light"] .admin-sidebar-navigation::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-layout[data-theme="light"] .admin-sidebar-navigation::-webkit-scrollbar-thumb {
+  border-color: #ffffff;
+}

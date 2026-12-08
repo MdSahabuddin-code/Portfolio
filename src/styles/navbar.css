@@ -1,0 +1,485 @@
+
+/* ========================================
+   MAIN NAVBAR - FLOATING OVER HERO
+======================================== */
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+
+  margin: 0;
+  padding: 20px 30px 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  z-index: 1000;
+}
+
+.navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background: linear-gradient(
+    to bottom,
+    var(--navbar-bg) 0%,
+    rgba(23, 23, 23, 0.25) 70%,
+    transparent 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+:root[data-theme="light"] .navbar::before {
+  background: linear-gradient(
+    to bottom,
+    var(--navbar-bg) 0%,
+    rgba(243, 239, 230, 0.2) 70%,
+    transparent 100%
+  );
+}
+
+/* Keep the floating content readable/centered on ultra-wide displays,
+   while the glass backdrop above stays full-bleed. */
+@media (min-width: 1441px) {
+  .navbar {
+    /* Ratio-preserving up to 16K (15360px). */
+    max-width: clamp(1440px, 95vw, 14592px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: clamp(20px, 1.3889vw, 213px) clamp(30px, 2.0833vw, 320px) clamp(14px, 0.9722vw, 149px);
+    gap: clamp(24px, 1.6667vw, 256px);
+  }
+
+  .navbar::before {
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+  }
+
+  .navbar-logo img {
+    width: clamp(150px, 10.4167vw, 1600px);
+    height: clamp(50px, 3.4722vw, 533px);
+  }
+
+  .nav-menu {
+    gap: clamp(6px, 0.4167vw, 64px);
+    padding: clamp(7px, 0.4861vw, 75px);
+  }
+
+  .nav-link {
+    padding: clamp(11px, 0.7639vw, 117px) clamp(17px, 1.1806vw, 181px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .nav-link-icon {
+    width: clamp(18px, 1.25vw, 192px);
+    height: clamp(18px, 1.25vw, 192px);
+  }
+
+  .switch {
+    font-size: clamp(17px, 1.1806vw, 181px);
+  }
+}
+
+/* ========================================
+   LOGO
+======================================== */
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  text-decoration: none;
+}
+
+.navbar-logo img {
+  /* Flat 150x50px up to ~1440px (a normal desktop/laptop) — grows
+     continuously with the viewport instead, capping out at 16K. */
+  width: clamp(150px, 10.4167vw, 1600px);
+  height: clamp(50px, 3.4722vw, 533px);
+
+  object-fit: contain;
+  display: block;
+
+  transition: opacity 0.3s ease;
+}
+
+/* ========================================
+   NAVIGATION GLASS EFFECT
+======================================== */
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 0.4167vw, 64px);
+
+  padding: clamp(7px, 0.4861vw, 75px);
+
+  background: var(--navbar-bg);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+/* ========================================
+   NAVIGATION LINKS
+======================================== */
+
+.nav-link,
+.nav-link:visited,
+.nav-link:hover,
+.nav-link:focus,
+.nav-link:active {
+  text-decoration: none;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-color);
+
+  padding: clamp(11px, 0.7639vw, 117px) clamp(17px, 1.1806vw, 181px);
+  border-radius: 999px;
+
+  font-family: inherit;
+  font-size: clamp(14px, 0.9722vw, 149px);
+  font-weight: 500;
+
+  cursor: pointer;
+  white-space: nowrap;
+
+  transition: all 0.3s ease;
+  outline-offset: 3px;
+}
+
+/* Header-only: light theme nav text uses the same blue as the
+   "Dev" wordmark, distinct from the rest of the site which stays
+   black. The .active rule (defined after this) still wins for the
+   current page's solid-gold pill, keeping its own contrast color. */
+:root[data-theme="light"] .nav-link {
+  color: #1d5ea8;
+}
+
+/* Hover */
+
+.nav-link:hover {
+  border-color: var(--accent-color);
+  background: var(--hover-bg);
+}
+
+/* Active */
+
+.nav-link.active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--active-text);
+}
+
+/* Home link keeps its own bordered "identity pill" look (brand mark +
+   colored wordmark) rather than the solid gold-fill treatment the other
+   nav links use for hover/active — on hover AND when Home is the current
+   page, it shows the same outlined pill, in both themes. */
+.nav-link-brand:hover,
+.nav-link-brand.active {
+  background: var(--hover-bg);
+  border-color: var(--accent-color);
+  color: var(--text-color);
+}
+
+/* Home link shows the brand mark + wordmark instead of plain text */
+.nav-link-brand {
+  gap: 2px;
+  font-weight: 600;
+}
+
+.nav-link-brand .nav-link-icon {
+  margin-right: -1px;
+}
+
+.nav-link-icon {
+  width: clamp(18px, 1.25vw, 192px);
+  height: clamp(18px, 1.25vw, 192px);
+  object-fit: contain;
+  display: block;
+}
+
+/* Brand wordmark colors mirror the full S-DevWorks logo mark:
+   "Dev" in blue, "Works" in gold, so the nav pill reads as a
+   miniature version of the real brand logo. */
+.nav-brand-text {
+  letter-spacing: 0.2px;
+}
+
+.nav-brand-dev {
+  color: #2f7fd6;
+}
+
+:root[data-theme="light"] .nav-brand-dev {
+  color: #1d5ea8;
+}
+
+.nav-brand-works {
+  color: #d6ad55;
+}
+
+:root[data-theme="light"] .nav-brand-works {
+  color: #9b7942;
+}
+
+/* ========================================
+   THEME BUTTON
+======================================== */
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+
+  background: var(--button-bg);
+  color: var(--accent-color);
+
+  font-size: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  transition: 0.3s ease;
+}
+
+.theme-toggle:hover {
+  transform: rotate(15deg);
+}
+
+/* ========================================
+   ANIMATED DAY / NIGHT SWITCH
+======================================== */
+
+.switch {
+  font-size: clamp(17px, 1.1806vw, 181px);
+  position: relative;
+  display: inline-block;
+
+  width: 4em;
+  height: 2.2em;
+
+  /* em-based so the capsule stays a perfect pill at any scaled size
+     instead of a fixed 30px radius shrinking to a rounded rectangle
+     on big screens. */
+  border-radius: 2.2em;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+  flex-shrink: 0;
+}
+
+/* Hide Checkbox */
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* Switch Background */
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  background-color: #2a2a2a;
+  transition: 0.4s;
+
+  border-radius: 2.2em;
+  overflow: hidden;
+}
+
+/* Moon / Sun */
+
+.slider:before {
+  position: absolute;
+  content: "";
+
+  height: 1.2em;
+  width: 1.2em;
+
+  border-radius: 50%;
+
+  left: 0.5em;
+  bottom: 0.5em;
+
+  transition: 0.4s;
+  transition-timing-function: cubic-bezier(0.81, -0.04, 0.38, 1.5);
+
+  box-shadow: inset 8px -4px 0px 0px #fff;
+}
+
+/* Light Mode */
+
+.switch input:checked + .slider {
+  background-color: #00a6ff;
+}
+
+.switch input:checked + .slider:before {
+  transform: translateX(1.8em);
+  box-shadow: inset 15px -4px 0px 15px #ffcf48;
+}
+
+/* ========================================
+   STARS
+======================================== */
+
+.star {
+  background-color: #fff;
+  border-radius: 50%;
+
+  position: absolute;
+
+  width: 5px;
+  height: 5px;
+
+  transition: all 0.4s;
+}
+
+.star_1 {
+  left: 2.5em;
+  top: 0.5em;
+}
+
+.star_2 {
+  left: 2.2em;
+  top: 1.2em;
+}
+
+.star_3 {
+  left: 3em;
+  top: 0.9em;
+}
+
+/* Hide Stars in Light Mode */
+
+.switch input:checked ~ .slider .star {
+  opacity: 0;
+}
+
+/* ========================================
+   CLOUDS
+======================================== */
+
+.cloud {
+  width: 3.5em;
+
+  position: absolute;
+
+  bottom: -1.4em;
+  left: -1.1em;
+
+  opacity: 0;
+  transition: all 0.4s;
+}
+
+/* Show Clouds in Light Mode */
+
+.switch input:checked ~ .slider .cloud {
+  opacity: 1;
+}
+
+/* ========================================
+   MOBILE RESPONSIVE
+======================================== */
+
+@media (max-width: 700px) {
+  .navbar {
+    top: 10px;
+    margin: 0;
+    padding: 8px 8px;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .navbar-logo img {
+    width: 100px;
+    height: 36px;
+  }
+
+  .switch {
+    font-size: 13px;
+  }
+
+  .nav-menu {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    display: flex;
+    justify-content: space-between;
+    gap: 2px;
+
+    padding: 5px 5px;
+    border-radius: 999px;
+  }
+
+  .nav-menu::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-link {
+    padding: 8px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 390px) {
+  .navbar {
+    top: 6px;
+    padding: 6px 8px;
+  }
+
+  .nav-menu {
+    padding: 4px 4px;
+    gap: 1px;
+  }
+
+  .nav-link {
+    padding: 7px 5px;
+    font-size: 10px;
+  }
+
+  .nav-link-icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (max-width: 340px) {
+  .nav-link {
+    padding: 6px 4px;
+    font-size: 9.25px;
+  }
+}

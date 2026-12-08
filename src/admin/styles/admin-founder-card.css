@@ -1,0 +1,428 @@
+/* ========================================
+   S-DEVWORKS
+   ADMIN · FOUNDER CARD (reuses the public
+   "ownership-leadership" founder card design 1:1)
+   ======================================== */
+
+/* Grid wrapper — mirrors `.founder-card-grid` from the public site, but
+   auto-fills instead of a fixed 2-column layout so it scales from a
+   single founder up to any number of future team members. */
+.admin-founder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: clamp(22px, 2.6vw, 40px);
+  align-items: start;
+
+  margin-top: 6px;
+}
+
+.admin-founder-card-wrap {
+  position: relative;
+}
+
+/* Edit / delete overlay — floats above the public card's own header
+   without interfering with its pointer-move tilt handler or tab clicks. */
+.admin-founder-card-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  margin-bottom: 10px;
+}
+
+.admin-founder-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  color: var(--ownership-gold, #d6bd8b);
+  background: rgba(20, 19, 17, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(214, 189, 139, 0.35);
+  border-radius: 50%;
+
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-founder-card-btn:hover {
+  background: var(--ownership-gold, #d6bd8b);
+  color: #171717;
+  transform: translateY(-2px);
+}
+
+.admin-founder-card-btn.is-danger:hover {
+  background: #c0564f;
+  color: #fff;
+  border-color: #c0564f;
+}
+
+/* The public section sizes `.ownership-leadership` as a full hero section
+   (100svh min-height, large hero padding). Inside the admin workspace it
+   must behave like a normal content block instead. */
+.admin-team .ownership-leadership {
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.admin-team .ownership-leadership-container {
+  width: 100%;
+}
+
+/* The public card has no theme-sync with the admin shell's own
+   `.admin-layout[data-theme]` attribute (it listens to `html[data-theme]`
+   instead). Mirror the same light-theme variable swap here so the card
+   still matches the rest of the Admin UI when switched to light mode. */
+.admin-layout[data-theme="light"] .ownership-leadership {
+  --ownership-bg: #f3efe6;
+  --ownership-panel: #faf7f0;
+  --ownership-panel-soft: #eee8dc;
+
+  --ownership-text: #24211c;
+  --ownership-muted: #756d61;
+  --ownership-subtle: #928777;
+
+  --ownership-gold: #9b7942;
+  --ownership-gold-dark: #9b7942;
+
+  --ownership-border: #d8d0c2;
+  --ownership-border-soft: rgba(155, 121, 66, 0.18);
+}
+
+.admin-layout[data-theme="light"] .ownership-card {
+  box-shadow:
+    0 22px 55px rgba(49, 39, 24, 0.075),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.admin-layout[data-theme="light"] .ownership-card:hover {
+  box-shadow:
+    0 30px 65px rgba(49, 39, 24, 0.12),
+    0 0 25px rgba(155, 121, 66, 0.07);
+}
+
+.admin-layout[data-theme="light"] .ownership-card-glow {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(155, 121, 66, 0.11), transparent 42%),
+    linear-gradient(145deg, rgba(155, 121, 66, 0.045), transparent 45%);
+}
+
+.admin-layout[data-theme="light"] .ownership-card-glare {
+  background: radial-gradient(
+    circle at var(--ownership-glare-x) var(--ownership-glare-y),
+    rgba(255, 255, 255, 0.55),
+    transparent 38%
+  );
+}
+
+.admin-layout[data-theme="light"] .ownership-card-status {
+  background: rgba(155, 121, 66, 0.055);
+}
+
+.admin-layout[data-theme="light"] .ownership-card-tabs {
+  background: rgba(155, 121, 66, 0.035);
+}
+
+.admin-layout[data-theme="light"] .ownership-card-contact-link {
+  color: #f3efe6;
+  background: #9b7942;
+  border-color: #9b7942;
+}
+
+.admin-layout[data-theme="light"] .ownership-card-contact-link:hover {
+  color: #9b7942;
+  background: transparent;
+}
+
+.admin-layout[data-theme="light"] .ownership-card-socials a:hover {
+  color: #f3efe6;
+  background: #9b7942;
+  border-color: #9b7942;
+}
+
+.admin-layout[data-theme="light"] .admin-founder-card-btn {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(155, 121, 66, 0.35);
+}
+
+.admin-layout[data-theme="light"] .admin-founder-card-btn:hover {
+  background: #9b7942;
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .admin-founder-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Large-display scaling, consistent with the rest of the Admin shared
+   breakpoints (up to 16K / 15360px). */
+@media (min-width: 1441px) {
+  .admin-founder-grid {
+    grid-template-columns: repeat(auto-fill, minmax(clamp(300px, 20.8333vw, 3200px), 1fr));
+    gap: clamp(40px, 2.7778vw, 427px);
+  }
+
+  .admin-founder-card-toolbar {
+    gap: clamp(8px, 0.5556vw, 85px);
+    margin-bottom: clamp(10px, 0.6944vw, 107px);
+  }
+
+  .admin-founder-card-btn {
+    width: clamp(32px, 2.2222vw, 341px);
+    height: clamp(32px, 2.2222vw, 341px);
+  }
+
+  .admin-founder-card-btn svg {
+    width: clamp(15px, 1.0417vw, 160px);
+    height: clamp(15px, 1.0417vw, 160px);
+  }
+}
+
+/* ========================================
+   ANIMATED FRAMES — admin-only upgrades layered on top of the shared
+   public "ownership" card design. Everything below is scoped under
+   `.admin-founder-card-wrap` so the public FounderCard is never touched.
+   ======================================== */
+
+/* Individual team member card gets the same shimmering metallic ring used
+   across the rest of the Admin shell. */
+.admin-founder-card-wrap .ownership-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+
+  padding: 1.5px;
+  border-radius: inherit;
+
+  background: linear-gradient(
+    110deg,
+    rgba(214, 189, 139, 0.15) 0%,
+    #d6bd8b 18%,
+    #fbe8c2 32%,
+    #d6bd8b 46%,
+    rgba(214, 189, 139, 0.15) 60%,
+    rgba(214, 189, 139, 0.15) 70%,
+    #d6bd8b 84%,
+    #fbe8c2 92%,
+    rgba(214, 189, 139, 0.15) 100%
+  );
+  background-size: 280% 100%;
+
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+
+  pointer-events: none;
+  animation: admin-nav-active-border-flow 6.5s linear infinite;
+}
+
+.admin-layout[data-theme="light"] .admin-founder-card-wrap .ownership-card::before {
+  background: linear-gradient(
+    110deg,
+    rgba(166, 128, 61, 0.18) 0%,
+    #a6803d 18%,
+    #e9cf9e 32%,
+    #a6803d 46%,
+    rgba(166, 128, 61, 0.18) 60%,
+    rgba(166, 128, 61, 0.18) 70%,
+    #a6803d 84%,
+    #e9cf9e 92%,
+    rgba(166, 128, 61, 0.18) 100%
+  );
+  background-size: 280% 100%;
+}
+
+/* Social media icons (LinkedIn / GitHub) — animated ring around each circle. */
+.admin-founder-card-wrap .ownership-card-socials a {
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-founder-card-wrap .ownership-card-socials a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  padding: 1.5px;
+  border-radius: 50%;
+
+  background: linear-gradient(
+    110deg,
+    rgba(214, 189, 139, 0.15) 0%,
+    #d6bd8b 18%,
+    #fbe8c2 32%,
+    #d6bd8b 46%,
+    rgba(214, 189, 139, 0.15) 60%,
+    rgba(214, 189, 139, 0.15) 70%,
+    #d6bd8b 84%,
+    #fbe8c2 92%,
+    rgba(214, 189, 139, 0.15) 100%
+  );
+  background-size: 280% 100%;
+
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+
+  pointer-events: none;
+  animation: admin-nav-active-border-flow 5s linear infinite;
+}
+
+.admin-layout[data-theme="light"] .admin-founder-card-wrap .ownership-card-socials a::before {
+  background: linear-gradient(
+    110deg,
+    rgba(166, 128, 61, 0.18) 0%,
+    #a6803d 18%,
+    #e9cf9e 32%,
+    #a6803d 46%,
+    rgba(166, 128, 61, 0.18) 60%,
+    rgba(166, 128, 61, 0.18) 70%,
+    #a6803d 84%,
+    #e9cf9e 92%,
+    rgba(166, 128, 61, 0.18) 100%
+  );
+  background-size: 280% 100%;
+}
+
+/* Profile picture — animated ring around the portrait circle, admin-only. */
+.admin-founder-card-wrap .ownership-card-portrait {
+  position: relative;
+}
+
+.admin-founder-card-wrap .ownership-card-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  padding: 1.5px;
+  border-radius: 50%;
+
+  background: linear-gradient(
+    110deg,
+    rgba(214, 189, 139, 0.15) 0%,
+    #d6bd8b 18%,
+    #fbe8c2 32%,
+    #d6bd8b 46%,
+    rgba(214, 189, 139, 0.15) 60%,
+    rgba(214, 189, 139, 0.15) 70%,
+    #d6bd8b 84%,
+    #fbe8c2 92%,
+    rgba(214, 189, 139, 0.15) 100%
+  );
+  background-size: 280% 100%;
+
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+
+  pointer-events: none;
+  animation: admin-nav-active-border-flow 5.5s linear infinite;
+}
+
+.admin-layout[data-theme="light"] .admin-founder-card-wrap .ownership-card-portrait::before {
+  background: linear-gradient(
+    110deg,
+    rgba(166, 128, 61, 0.18) 0%,
+    #a6803d 18%,
+    #e9cf9e 32%,
+    #a6803d 46%,
+    rgba(166, 128, 61, 0.18) 60%,
+    rgba(166, 128, 61, 0.18) 70%,
+    #a6803d 84%,
+    #e9cf9e 92%,
+    rgba(166, 128, 61, 0.18) 100%
+  );
+  background-size: 280% 100%;
+}
+
+/* "START A CONVERSATION" — rounded pill with its own animated ring and a
+   proper chat-bubble icon instead of the public site's flat rectangle + arrow. */
+.admin-founder-card-wrap .ownership-card-contact-link {
+  position: relative;
+  overflow: hidden;
+
+  gap: 10px;
+  padding: 0 22px;
+
+  border-radius: 999px;
+}
+
+.admin-founder-card-wrap .ownership-card-contact-link svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.admin-founder-card-wrap .ownership-card-contact-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  padding: 1.5px;
+  border-radius: inherit;
+
+  background: linear-gradient(
+    110deg,
+    rgba(214, 189, 139, 0.2) 0%,
+    #fff8e8 18%,
+    #d6bd8b 36%,
+    rgba(214, 189, 139, 0.2) 60%,
+    rgba(214, 189, 139, 0.2) 70%,
+    #d6bd8b 84%,
+    #fff8e8 92%,
+    rgba(214, 189, 139, 0.2) 100%
+  );
+  background-size: 280% 100%;
+
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+
+  pointer-events: none;
+  animation: admin-nav-active-border-flow 4.5s linear infinite;
+}
+
+.admin-layout[data-theme="light"] .admin-founder-card-wrap .ownership-card-contact-link::before {
+  background: linear-gradient(
+    110deg,
+    rgba(166, 128, 61, 0.22) 0%,
+    #fffaf0 18%,
+    #a6803d 36%,
+    rgba(166, 128, 61, 0.22) 60%,
+    rgba(166, 128, 61, 0.22) 70%,
+    #a6803d 84%,
+    #fffaf0 92%,
+    rgba(166, 128, 61, 0.22) 100%
+  );
+  background-size: 280% 100%;
+}

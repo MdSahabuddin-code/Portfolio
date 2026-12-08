@@ -1,0 +1,823 @@
+﻿
+/* ========================================
+   CONTACT HERO
+   EDITORIAL CONTACT INTRODUCTION
+   GLOBAL LIGHT / DARK THEME
+======================================== */
+
+.contact-hero {
+  --ch-text: #F3EFE6;
+  --ch-muted: #BDB5A7;
+  --ch-gold: #D6BD8B;
+  --ch-border: rgba(214, 189, 139, 0.25);
+
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-height: 88vh;
+
+  padding: 125px 7% 45px;
+
+  color: var(--ch-text);
+
+  overflow: hidden;
+}
+
+:root[data-theme="light"] .contact-hero {
+  --ch-text: #1d5ea8;
+  --ch-muted: #716B60;
+  --ch-gold: #9B7942;
+  --ch-border: rgba(155, 121, 66, 0.25);
+}
+
+.contact-hero-container {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  max-width: 1440px;
+
+  margin: 0 auto;
+}
+
+/* ========================================
+   EYEBROW
+======================================== */
+
+.contact-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 8px 18px;
+  margin-bottom: 35px;
+
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 230, 0.35);
+  background: rgba(243, 239, 230, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  color: var(--ch-gold);
+
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 3px;
+
+  opacity: 0;
+  transform: translateY(20px);
+
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+:root[data-theme="light"] .contact-hero-eyebrow {
+  border-color: rgba(23, 23, 23, 0.18);
+  background: rgba(23, 23, 23, 0.06);
+}
+
+.contact-hero-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: var(--ch-gold);
+  box-shadow: 0 0 10px 2px var(--ch-border);
+
+  animation: contactHeroEyebrowDotPulse 2s ease-in-out infinite;
+}
+
+@keyframes contactHeroEyebrowDotPulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ========================================
+   TAGLINE BADGE
+   Matches the Home hero pill treatment,
+   recolored with the page's own gold.
+======================================== */
+
+.contact-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 9px 20px;
+  margin-bottom: 30px;
+
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 230, 0.35);
+  background: rgba(243, 239, 230, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  color: var(--ch-text);
+
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+
+  opacity: 0;
+  transform: translateY(20px);
+
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+:root[data-theme="light"] .contact-hero-badge {
+  border-color: rgba(23, 23, 23, 0.18);
+  background: rgba(23, 23, 23, 0.06);
+  box-shadow: 0 2px 14px -6px rgba(23, 23, 23, 0.25);
+}
+
+.contact-hero-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: var(--ch-gold);
+  box-shadow: 0 0 10px 2px var(--ch-border);
+
+  animation: contactHeroBadgePulse 2s ease-in-out infinite;
+}
+
+@keyframes contactHeroBadgePulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ========================================
+   MAIN LAYOUT
+======================================== */
+
+.contact-hero-main {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1.44fr) minmax(0, 0.76fr);
+
+  align-items: center;
+  gap: 48px;
+}
+
+/* ========================================
+   HEADING
+======================================== */
+
+.contact-hero-heading {
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(35px);
+
+  transition:
+    opacity 0.9s ease 0.15s,
+    transform 0.9s ease 0.15s;
+}
+
+.contact-hero-visual {
+  display: flex;
+  justify-content: flex-end;
+  align-self: start;
+  margin-top: 50px;
+  opacity: 0;
+  transform: translateY(25px);
+  transition:
+    opacity 0.9s ease 0.3s,
+    transform 0.9s ease 0.3s;
+}
+
+.contact-hero-overline {
+  display: block;
+
+  margin-bottom: 28px;
+
+  color: var(--ch-gold);
+
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+.contact-hero-heading h1 {
+  margin: 0;
+
+  font-family: "Playfair Display", serif;
+
+  font-size: clamp(58px, 7.4vw, 108px);
+  font-weight: 400;
+
+  line-height: 1.16;
+  letter-spacing: -3px;
+}
+
+.contact-hero-heading h1 em {
+  color: var(--ch-gold);
+  font-weight: 400;
+}
+
+/* ========================================
+   HEADLINE â€” TYPEWRITER REVEAL
+   Same mask-and-type mechanism as the Home hero.
+======================================== */
+
+.contact-hero-title-line {
+  display: block;
+  overflow: hidden;
+
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+}
+
+.contact-hero-title-line-inner {
+  display: inline-block;
+
+  overflow: hidden;
+  white-space: nowrap;
+
+  width: max-content;
+  max-width: 100%;
+
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  /* Extra right-hand buffer so italic glyphs (whose ink slants past their
+     logical advance width) aren't clipped by this element's own
+     overflow:hidden once the width:max-content box is measured. */
+  padding-right: 0.15em;
+
+  vertical-align: bottom;
+
+  /* Reveal is driven by clip-path (a % of this element's own content box),
+     so it always matches the real rendered text width at any breakpoint,
+     font-size, or letter-spacing instead of guessing a fixed "ch" width. */
+  clip-path: inset(0 100% 0 0);
+}
+
+.contact-hero-title-line:nth-child(1) .contact-hero-title-line-inner {
+  animation: contactTypeLine 0.8s steps(12, end) 0.2s 1 forwards;
+}
+
+.contact-hero-title-line:nth-child(2) .contact-hero-title-line-inner {
+  animation: contactTypeLine 0.95s steps(16, end) 0.95s 1 forwards;
+}
+
+@keyframes contactTypeLine {
+  0% { clip-path: inset(0 100% 0 0); }
+  100% { clip-path: inset(0 0% 0 0); }
+}
+
+/* HEADING FOOTER */
+
+.contact-hero-heading-bottom {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+
+  margin-top: 55px;
+  padding-top: 22px;
+
+  border-top: 1px solid var(--ch-border);
+
+  color: var(--ch-muted);
+
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  line-height: 1.8;
+}
+
+.contact-hero-heading-mark {
+  color: var(--ch-gold);
+
+  font-family: "Playfair Display", serif;
+  font-size: 29px;
+  font-weight: 400;
+
+  letter-spacing: -2px;
+}
+
+/* ========================================
+   INTRODUCTION
+======================================== */
+
+.contact-hero-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: 55px;
+
+  margin-top: 52px;
+  padding-top: 32px;
+  border-top: 1px solid var(--ch-border);
+
+  opacity: 0;
+  transform: translateY(35px);
+
+  transition:
+    opacity 0.9s ease 0.35s,
+    transform 0.9s ease 0.35s;
+}
+
+.contact-hero-intro-copy {
+  max-width: 540px;
+}
+
+.contact-hero-intro-actions {
+  justify-self: end;
+  max-width: 440px;
+}
+
+.contact-hero-intro-label {
+  display: block;
+
+  margin-bottom: 16px;
+
+  color: var(--ch-gold);
+
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+}
+
+.contact-hero-description {
+  margin: 0;
+
+  color: var(--ch-text);
+
+  font-family: "Playfair Display", serif;
+  font-size: clamp(21px, 2.1vw, 28px);
+
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.contact-hero-secondary {
+  max-width: 390px;
+
+  margin: 0;
+
+  color: var(--ch-muted);
+
+  font-size: 13.5px;
+  line-height: 2;
+}
+
+
+/* ========================================
+   TYPEWRITER ANIMATION
+======================================== */
+
+.contact-hero-intro-label {
+  min-height: 16px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Blinking cursor */
+
+.contact-typewriter-cursor {
+  display: inline-block;
+
+  width: 1px;
+  height: 13px;
+
+  background: var(--ch-gold);
+
+  animation: contactCursorBlink 0.8s steps(2, start) infinite;
+}
+
+@keyframes contactCursorBlink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-typewriter-cursor {
+    animation: none;
+  }
+}
+
+
+/* ========================================
+   SCROLL LINK
+======================================== */
+
+.contact-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 25px;
+
+  margin-top: 42px;
+  padding-bottom: 12px;
+
+  border-bottom: 1px solid var(--ch-gold);
+
+  color: var(--ch-gold);
+  text-decoration: none;
+
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 2px;
+
+  transition:
+    gap 0.35s ease,
+    color 0.35s ease;
+}
+
+.contact-hero-link:hover {
+  gap: 36px;
+}
+
+.contact-hero-arrow {
+  font-size: 18px;
+  line-height: 1;
+
+  transition: transform 0.35s ease;
+}
+
+.contact-hero-link:hover .contact-hero-arrow {
+  transform: translateY(4px);
+}
+
+/* ========================================
+   BOTTOM INFORMATION
+======================================== */
+
+.contact-hero-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  margin-top: 100px;
+  padding-top: 20px;
+
+  border-top: 1px solid var(--ch-border);
+
+  color: var(--ch-muted);
+
+  font-size: 11.5px;
+  letter-spacing: 1.8px;
+}
+
+/* ========================================
+   SECTION NUMBER
+======================================== */
+
+.contact-hero-number {
+  position: absolute;
+  z-index: 1;
+
+  top: 45%;
+  right: 4%;
+
+  color: var(--ch-gold);
+  opacity: 0.035;
+
+  font-family: "Playfair Display", serif;
+  font-size: clamp(180px, 25vw, 380px);
+
+  line-height: 1;
+
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ========================================
+   REVEAL ANIMATION
+======================================== */
+
+.contact-hero-visible .contact-hero-eyebrow,
+.contact-hero-visible .contact-hero-badge,
+.contact-hero-visible .contact-hero-heading,
+.contact-hero-visible .contact-hero-visual,
+.contact-hero-visible .contact-hero-intro {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 1000px) {
+  .contact-hero {
+    padding: 110px 6% 60px;
+  }
+
+  .contact-hero-eyebrow {
+    margin-bottom: 30px;
+  }
+
+  .contact-hero-main {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .contact-hero-visual {
+    align-self: stretch;
+    margin-top: 0;
+    justify-content: center;
+  }
+
+  .contact-hero-heading h1 {
+    font-size: clamp(55px, 7.5vw, 78px);
+  }
+
+  .contact-hero-intro {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-top: 40px;
+    padding-top: 28px;
+  }
+
+  .contact-hero-intro-actions {
+    justify-self: start;
+  }
+
+  .contact-hero-bottom {
+    margin-top: 65px;
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 700px) {
+  .contact-hero {
+    min-height: auto;
+    padding: 140px 6% 45px;
+  }
+
+  .contact-hero-eyebrow {
+    margin-bottom: 28px;
+
+    padding: 7px 14px;
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .contact-hero-badge {
+    padding: 7px 15px;
+    margin-bottom: 22px;
+
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+
+  .contact-hero-main {
+    grid-template-columns: 1fr;
+    gap: 55px;
+  }
+
+  .contact-hero-heading h1 {
+    font-size: clamp(36px, 10vw, 56px);
+    letter-spacing: -1.5px;
+  }
+
+  .contact-hero-title-line-inner {
+    white-space: normal;
+    width: auto;
+  }
+
+  .contact-hero-heading-bottom {
+    margin-top: 35px;
+  }
+
+  .contact-hero-intro {
+    max-width: 100%;
+    padding-top: 0;
+  }
+
+  .contact-hero-description {
+    font-size: 23px;
+  }
+
+  .contact-hero-secondary {
+    font-size: 12px;
+  }
+
+  .contact-hero-link {
+    margin-top: 32px;
+  }
+
+  .contact-hero-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+
+    margin-top: 75px;
+
+    font-size: 7px;
+    letter-spacing: 1.3px;
+  }
+
+  .contact-hero-number {
+    top: 30%;
+    right: -5%;
+
+    font-size: 180px;
+  }
+}
+
+/* ========================================
+   SMALL MOBILE
+======================================== */
+
+@media (max-width: 380px) {
+  .contact-hero {
+    padding: 130px 6% 40px;
+  }
+
+  .contact-hero-heading h1 {
+    font-size: clamp(32px, 9.6vw, 44px);
+    letter-spacing: -1px;
+  }
+
+  .contact-hero-heading-bottom {
+    gap: 15px;
+  }
+
+  .contact-hero-description {
+    font-size: 21px;
+  }
+
+  .contact-hero-bottom {
+    font-size: 6px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-hero-eyebrow,
+  .contact-hero-badge,
+  .contact-hero-heading,
+  .contact-hero-visual,
+  .contact-hero-intro {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .contact-hero-badge-dot {
+    animation: none !important;
+  }
+
+  .contact-hero-eyebrow-dot {
+    animation: none !important;
+  }
+
+  .contact-hero-link,
+  .contact-hero-arrow {
+    transition: none;
+  }
+
+  .contact-hero-title-line-inner {
+    clip-path: none !important;
+    animation: none !important;
+  }
+}
+
+/* ========================================
+   ULTRA-WIDE / LARGE SCREEN RESPONSIVE
+   Ratio-preserving: anchored to match the
+   existing design exactly at 1920px, then
+   keeps that proportion out to 8K instead of
+   freezing.
+======================================== */
+@media (min-width: 1441px) {
+  .contact-hero {
+    padding: clamp(125px, 8.6806vw, 1333px) 7% clamp(45px, 3.125vw, 480px);
+  }
+
+  .contact-hero-container {
+    max-width: clamp(1440px, 86vw, 13210px);
+  }
+
+  .contact-hero-heading h1 {
+    font-size: clamp(107px, 7.4vw, 1137px);
+  }
+
+  .contact-hero-eyebrow {
+    gap: clamp(9px, 0.625vw, 96px);
+    padding: clamp(8px, 0.5556vw, 85px) clamp(18px, 1.25vw, 192px);
+    margin-bottom: clamp(35px, 2.4306vw, 373px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .contact-hero-eyebrow-dot,
+  .contact-hero-badge-dot {
+    width: clamp(7px, 0.4861vw, 75px);
+    height: clamp(7px, 0.4861vw, 75px);
+  }
+
+  .contact-hero-badge {
+    gap: clamp(9px, 0.625vw, 96px);
+    padding: clamp(9px, 0.625vw, 96px) clamp(20px, 1.3889vw, 213px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .contact-hero-main {
+    gap: clamp(48px, 3.3333vw, 512px);
+  }
+
+  .contact-hero-visual {
+    margin-top: clamp(50px, 3.4722vw, 533px);
+  }
+
+  .contact-hero-overline {
+    margin-bottom: clamp(28px, 1.9444vw, 299px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .contact-hero-heading-bottom {
+    gap: clamp(22px, 1.5278vw, 235px);
+    margin-top: clamp(55px, 3.8194vw, 587px);
+    padding-top: clamp(22px, 1.5278vw, 235px);
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .contact-hero-heading-mark {
+    font-size: clamp(29px, 2.0139vw, 309px);
+  }
+
+  .contact-hero-intro {
+    gap: clamp(55px, 3.8194vw, 587px);
+    margin-top: clamp(52px, 3.6111vw, 555px);
+    padding-top: clamp(32px, 2.2222vw, 341px);
+  }
+
+  .contact-hero-intro-copy {
+    max-width: clamp(540px, 37.5vw, 5760px);
+  }
+
+  .contact-hero-intro-actions {
+    max-width: clamp(440px, 30.5556vw, 4693px);
+  }
+
+  .contact-hero-intro-label {
+    min-height: clamp(16px, 1.1111vw, 171px);
+    margin-bottom: clamp(16px, 1.1111vw, 171px);
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .contact-typewriter-cursor {
+    width: clamp(1px, 0.0694vw, 11px);
+    height: clamp(13px, 0.9028vw, 139px);
+  }
+
+  .contact-hero-description {
+    margin-bottom: 0;
+    font-size: clamp(28px, 1.9444vw, 299px);
+  }
+
+  .contact-hero-secondary {
+    max-width: clamp(390px, 27.0833vw, 4160px);
+    font-size: clamp(15px, 1.0417vw, 160px);
+  }
+
+  .contact-hero-link {
+    gap: clamp(25px, 1.7361vw, 267px);
+    margin-top: clamp(42px, 2.9167vw, 448px);
+    padding-bottom: clamp(12px, 0.8333vw, 128px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .contact-hero-arrow {
+    font-size: clamp(18px, 1.25vw, 192px);
+  }
+
+  .contact-hero-bottom {
+    gap: clamp(20px, 1.3889vw, 213px);
+    margin-top: clamp(100px, 6.9444vw, 1067px);
+    padding-top: clamp(20px, 1.3889vw, 213px);
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .contact-hero-number {
+    font-size: clamp(380px, 26.3889vw, 4053px);
+  }
+}

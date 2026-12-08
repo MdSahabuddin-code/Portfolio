@@ -1,0 +1,107 @@
+/* ========================================
+   S-DEVWORKS
+   ADMIN · MEDIA LIBRARY
+======================================== */
+
+.admin-shared-add-btn.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.admin-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+}
+
+.admin-media-card {
+  display: flex;
+  flex-direction: column;
+
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  overflow: hidden;
+
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-media-card:hover {
+  border-color: rgba(214, 189, 139, 0.3);
+  transform: translateY(-2px);
+}
+
+.admin-media-thumb {
+  position: relative;
+
+  aspect-ratio: 1 / 1;
+
+  background: #141414;
+}
+
+.admin-media-thumb img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  display: block;
+}
+
+.admin-media-card-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+
+  display: flex;
+  gap: 6px;
+
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.admin-media-card:hover .admin-media-card-actions {
+  opacity: 1;
+}
+
+.admin-media-card-actions .admin-icon-btn {
+  background: rgba(10, 10, 10, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.admin-media-card-body {
+  padding: 10px 12px;
+}
+
+.admin-media-name {
+  display: block;
+
+  color: var(--admin-text);
+  font-size: 10px;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 480px) {
+  .admin-media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-media-card-actions {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1441px) {
+  .admin-media-grid {
+    grid-template-columns: repeat(auto-fill, minmax(clamp(190px, 13.1944vw, 2027px), 1fr));
+    gap: clamp(18px, 1.25vw, 192px);
+  }
+
+  .admin-media-name {
+    font-size: clamp(12px, 0.8333vw, 128px);
+  }
+}
