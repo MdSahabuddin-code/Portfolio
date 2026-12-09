@@ -3,6 +3,7 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 
 import { protectAdmin } from "../middleware/authMiddleware";
+import { requirePermission } from "../middleware/permissionMiddleware";
 
 import {
   submitContactMessage,
@@ -38,22 +39,48 @@ router.post("/", submitLimiter, submitContactMessage);
 
 // ========================================
 // ADMIN ROUTES
-// All routes below require admin authentication.
+// All routes below require admin authentication
+// and the relevant permission.
 // ========================================
 
 // List all contact messages
-router.get("/", protectAdmin, getContactMessages);
+router.get(
+  "/",
+  protectAdmin,
+  requirePermission("contacts:view"),
+  getContactMessages
+);
 
 // Create a manual contact entry
-router.post("/manual", protectAdmin, createContactMessage);
+router.post(
+  "/manual",
+  protectAdmin,
+  requirePermission("contacts:create"),
+  createContactMessage
+);
 
 // Update a contact entry
-router.put("/:id", protectAdmin, updateContactMessage);
+router.put(
+  "/:id",
+  protectAdmin,
+  requirePermission("contacts:edit"),
+  updateContactMessage
+);
 
 // Delete a contact entry
-router.delete("/:id", protectAdmin, deleteContactMessage);
+router.delete(
+  "/:id",
+  protectAdmin,
+  requirePermission("contacts:delete"),
+  deleteContactMessage
+);
 
 // Fetch one contact entry
-router.get("/:id", protectAdmin, getContactMessageById);
+router.get(
+  "/:id",
+  protectAdmin,
+  requirePermission("contacts:view"),
+  getContactMessageById
+);
 
 export default router;

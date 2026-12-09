@@ -62,8 +62,10 @@ export const loginAdmin = async (req: Request, res: Response) => {
       return;
     }
 
+    // Generate token using the admin's database role
     const token = generateAuthToken(
       admin._id.toString(),
+      admin.role,
       shouldRemember
     );
 
@@ -84,6 +86,7 @@ export const loginAdmin = async (req: Request, res: Response) => {
         name: admin.name,
         email: admin.email,
         role: admin.role,
+        permissions: admin.permissions,
       },
     });
   } catch (error) {
@@ -209,6 +212,7 @@ export const updateAdminProfile = async (
         name: admin.name,
         email: admin.email,
         role: admin.role,
+        permissions: admin.permissions,
       },
     });
   } catch (error: any) {

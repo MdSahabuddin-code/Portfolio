@@ -1,7 +1,6 @@
 
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-
 import Admin from "../models/Admin";
 
 const COOKIE_NAME = "sdevworks_admin_token";
@@ -12,7 +11,6 @@ export const protectAdmin = async (
   next: NextFunction
 ) => {
   try {
-    // Read JWT from HTTP-only cookie
     const token = req.cookies?.[COOKIE_NAME];
 
     if (!token || typeof token !== "string") {
@@ -23,7 +21,6 @@ export const protectAdmin = async (
       return;
     }
 
-    // Verify JWT signature
     const jwtSecret = process.env.JWT_SECRET;
 
     if (!jwtSecret) {
@@ -32,12 +29,10 @@ export const protectAdmin = async (
 
     const decoded = jwt.verify(token, jwtSecret);
 
-    // Validate token payload
     if (
       typeof decoded === "string" ||
-      !decoded.adminId ||
       typeof decoded.adminId !== "string" ||
-      decoded.role !== "admin" ||
+      !decoded.adminId ||
       typeof decoded.iat !== "number"
     ) {
       res.status(401).json({
@@ -47,9 +42,10 @@ export const protectAdmin = async (
       return;
     }
 
-    // Confirm the admin still exists and is active
-    const admin = await Admin.findById(decoded.adminId)
-      .select("_id name email role isActive passwordChangedAt");
+    // Always retrieve the current account and permissions from MongoDB.
+    const admin = await Admin.findById(decoded.adminId).select(
+      "_id name email role permissions isActive passwordChangedAt"
+    );
 
     if (!admin || !admin.isActive) {
       res.status(401).json({
@@ -59,31 +55,46 @@ export const protectAdmin = async (
       return;
     }
 
-    // Reject sessions created before the password was changed
-    if (admin.passwordChangedAt) {
-      if (
-        decoded.iat * 1000 <
-        admin.passwordChangedAt.getTime()
-      ) {
-        res.status(401).json({
-          success: false,
-          message: "Your password has changed. Please log in again.",
-        });
-        return;
-      }
+    // Invalidate sessions created before a password change.
+    if (
+      admin.passwordChangedAt &&
+      decoded.iat * 1000 < admin.passwordChangedAt.getTime()
+    ) {
+      res.status(401).json({
+        success: false,
+        message: "Your password has changed. Please log in again.",
+      });
+      return;
     }
 
-    // Make admin details available to the next handler
+    // Validate the current database role.
+    const allowedRoles = [
+      "super_admin",
+      "admin",
+      "editor",
+      "viewer",
+    ];
+
+    if (!allowedRoles.includes(admin.role)) {
+      res.status(403).json({
+        success: false,
+        message: "Your account has an invalid role.",
+      });
+      return;
+    }
+
+    // Make authenticated admin information available to controllers
+    // and permission middleware.
     res.locals.admin = {
       id: admin._id.toString(),
       name: admin.name,
       email: admin.email,
       role: admin.role,
+      permissions: admin.permissions ?? [],
     };
 
     next();
   } catch (error) {
-    // Invalid, expired or malformed token
     if (
       error instanceof jwt.JsonWebTokenError ||
       error instanceof jwt.TokenExpiredError

@@ -8,6 +8,7 @@ import {
 } from "../controllers/mediaController";
 
 import { protectAdmin } from "../middleware/authMiddleware";
+import { requirePermission } from "../middleware/permissionMiddleware";
 import upload from "../config/multer";
 
 const router = Router();
@@ -37,25 +38,32 @@ const handleUpload = (
   });
 };
 
-// Upload an image (Admin only)
+// ========================================
+// ADMIN PROTECTED ROUTES
+// ========================================
+
+// Upload an image
 router.post(
   "/upload",
   protectAdmin,
+  requirePermission("media:upload"),
   handleUpload,
   uploadMedia
 );
 
-// Get all media (Admin only)
+// Get all media
 router.get(
   "/admin/all",
   protectAdmin,
+  requirePermission("media:view"),
   getAllMedia
 );
 
-// Delete media (Admin only)
+// Delete media
 router.delete(
   "/admin/:id",
   protectAdmin,
+  requirePermission("media:delete"),
   deleteMedia
 );
 

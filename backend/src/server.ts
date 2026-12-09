@@ -4,8 +4,10 @@ import cors from "cors";
 import helmet from "helmet";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
+import path from "path";
 
 import connectDB from "./config/db";
+
 import projectRoutes from "./routes/projectRoutes";
 import authRoutes from "./routes/authRoutes";
 import categoryRoutes from "./routes/categoryRoutes";
@@ -13,14 +15,17 @@ import teamMemberRoutes from "./routes/teamMemberRoutes";
 import mediaRoutes from "./routes/mediaRoutes";
 import contactRoutes from "./routes/contactRoutes";
 import systemRoutes from "./routes/systemRoutes";
-import path from "path";
+import adminUserRoutes from "./routes/adminUserRoutes";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-// Middleware
+// ========================================
+// MIDDLEWARE
+// ========================================
+
 app.use(
   helmet({
     crossOriginResourcePolicy: {
@@ -45,8 +50,10 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+// ========================================
+// API ROUTES
+// ========================================
 
-// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/categories", categoryRoutes);
@@ -54,8 +61,12 @@ app.use("/api/team-members", teamMemberRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/system", systemRoutes);
+app.use("/api/admin-users", adminUserRoutes);
 
-// Health Check
+// ========================================
+// HEALTH CHECK
+// ========================================
+
 app.get("/health", (_req, res) => {
   res.status(200).json({
     success: true,
@@ -64,7 +75,10 @@ app.get("/health", (_req, res) => {
   });
 });
 
-// Start Server
+// ========================================
+// START SERVER
+// ========================================
+
 const startServer = async () => {
   try {
     console.log("Starting S-DevWorks Projects API...");

@@ -2,16 +2,17 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-// 1. Hash password before saving it
+import { AdminRole } from "../models/Admin";
+
+// Hash password before saving it
 export const hashPassword = async (
   password: string
 ): Promise<string> => {
   const saltRounds = 12;
-
   return await bcrypt.hash(password, saltRounds);
 };
 
-// 2. Compare entered password with stored hash
+// Compare entered password with stored hash
 export const comparePassword = async (
   password: string,
   passwordHash: string
@@ -19,21 +20,24 @@ export const comparePassword = async (
   return await bcrypt.compare(password, passwordHash);
 };
 
-// 3. Generate JWT authentication token
+// Generate JWT authentication token
 export const generateAuthToken = (
   adminId: string,
+  role: AdminRole,
   rememberMe: boolean = false
 ): string => {
   const jwtSecret = process.env.JWT_SECRET;
 
   if (!jwtSecret) {
-    throw new Error("JWT_SECRET is missing from environment variables");
+    throw new Error(
+      "JWT_SECRET is missing from environment variables"
+    );
   }
 
   return jwt.sign(
     {
       adminId,
-      role: "admin",
+      role,
     },
     jwtSecret,
     {

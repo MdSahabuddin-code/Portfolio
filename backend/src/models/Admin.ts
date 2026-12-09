@@ -1,11 +1,48 @@
 
 import mongoose, { Document, Schema } from "mongoose";
 
+export type AdminRole =
+  | "super_admin"
+  | "admin"
+  | "editor"
+  | "viewer";
+
+export type AdminPermission =
+  | "projects:view"
+  | "projects:create"
+  | "projects:edit"
+  | "projects:delete"
+  | "categories:view"
+  | "categories:create"
+  | "categories:edit"
+  | "categories:delete"
+  | "team_members:view"
+  | "team_members:create"
+  | "team_members:edit"
+  | "team_members:delete"
+  | "media:view"
+  | "media:upload"
+  | "media:delete"
+  | "contacts:view"
+  | "contacts:create"
+  | "contacts:edit"
+  | "contacts:delete"
+  | "settings:view"
+  | "settings:edit"
+  | "system:view"
+  | "admin_users:view"
+  | "admin_users:create"
+  | "admin_users:edit"
+  | "admin_users:deactivate"
+  | "roles:view"
+  | "roles:manage";
+
 export interface IAdmin extends Document {
   name: string;
   email: string;
   passwordHash: string;
-  role: "admin";
+  role: AdminRole;
+  permissions: AdminPermission[];
   isActive: boolean;
   passwordChangedAt?: Date;
 }
@@ -34,8 +71,13 @@ const adminSchema = new Schema<IAdmin>(
 
     role: {
       type: String,
-      enum: ["admin"],
+      enum: ["super_admin", "admin", "editor", "viewer"],
       default: "admin",
+    },
+
+    permissions: {
+      type: [String],
+      default: [],
     },
 
     isActive: {
