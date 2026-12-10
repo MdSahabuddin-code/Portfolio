@@ -1,39 +1,153 @@
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FiArrowUpRight } from "react-icons/fi";
 
-import projectsData from "../../data/projectsData";
 import Fireflies from "../../components/FireFlies";
 
+import {
+  getPublicProjects,
+  getProjectImageUrl,
+} from "../../services/projectService";
+
 import "../../styles/projects/featured-projects.css";
+
+// ========================================
+// FORMAT PROJECT DATA
+// ========================================
+
+function formatProject(project) {
+  const imagePath =
+    project.thumbnail ||
+    project.images?.[0] ||
+    "";
+
+  const createdDate = project.createdAt
+    ? new Date(project.createdAt)
+    : null;
+
+  const year =
+    createdDate && !Number.isNaN(createdDate.getTime())
+      ? createdDate.getFullYear()
+      : "";
+
+  return {
+    ...project,
+    id: project._id || project.slug,
+    title: project.title || "Untitled Project",
+    subtitle: project.subtitle || "",
+    category: project.category || "SELECTED WORK",
+    year,
+    description: project.description || "",
+    technologies: Array.isArray(project.technologies)
+      ? project.technologies
+      : [],
+    developers: Array.isArray(project.developers)
+      ? project.developers
+      : [],
+    thumbnail: getProjectImageUrl(imagePath),
+  };
+}
+
+// ========================================
+// FEATURED PROJECT
+// ========================================
 
 function FeaturedProject({ onProjectClick }) {
   const sectionRef = useRef(null);
 
-  const featuredProject = projectsData.find(
-    (project) => project.featured
-  );
+  const [featuredProject, setFeaturedProject] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // ========================================
+  // FETCH FEATURED PROJECT FROM BACKEND
+  // ========================================
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadFeaturedProject() {
+      try {
+        const projects = await getPublicProjects();
+
+        const featured = projects.find(
+          (project) =>
+            project.featured === true &&
+            project.published === true
+        );
+
+        if (isMounted && featured) {
+          setFeaturedProject(formatProject(featured));
+        }
+      } catch (error) {
+        console.error(
+          "Failed to load featured project:",
+          error
+        );
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadFeaturedProject();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // ========================================
+  // SECTION REVEAL ANIMATION
+  // ========================================
 
   useEffect(() => {
     const section = sectionRef.current;
 
-    if (!section) return;
+    // Wait until the featured project is loaded
+    // and the section exists in the DOM.
+    if (!section || !featuredProject) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           section.classList.add("featured-project-visible");
+          observer.unobserve(section);
         }
       },
-      { threshold: 0.2 }
+      {
+        threshold: 0.2,
+      }
     );
 
     observer.observe(section);
 
-    return () => observer.disconnect();
-  }, []);
+    // Handle sections already inside the viewport.
+    const rect = section.getBoundingClientRect();
 
-  if (!featuredProject) return null;
+    if (
+      rect.top < window.innerHeight &&
+      rect.bottom > 0
+    ) {
+      section.classList.add("featured-project-visible");
+      observer.unobserve(section);
+    }
+
+    return () => observer.disconnect();
+
+  }, [featuredProject]);
+
+  // ========================================
+  // LOADING / EMPTY STATE
+  // ========================================
+
+  if (isLoading || !featuredProject) {
+    return null;
+  }
+
+  // ========================================
+  // RENDER
+  // ========================================
 
   return (
     <section
@@ -64,13 +178,15 @@ function FeaturedProject({ onProjectClick }) {
 
           {/* Project image */}
           <div className="featured-project-image-wrapper">
-            <img
-              src={featuredProject.thumbnail}
-              alt={`${featuredProject.title} — ${featuredProject.subtitle}`}
-              className="featured-project-image"
-              loading="lazy"
-              decoding="async"
-            />
+            {featuredProject.thumbnail && (
+              <img
+                src={featuredProject.thumbnail}
+                alt={`${featuredProject.title} preview`}
+                className="featured-project-image"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
 
             <div className="featured-image-overlay" />
 
@@ -79,6 +195,7 @@ function FeaturedProject({ onProjectClick }) {
             </span>
 
             <button
+              type="button"
               className="featured-image-open"
               onClick={() => onProjectClick?.(featuredProject)}
               aria-label={`View details for ${featuredProject.title}`}
@@ -91,12 +208,17 @@ function FeaturedProject({ onProjectClick }) {
           <div className="featured-project-information">
 
             <span className="featured-project-category">
-              {featuredProject.category} — {featuredProject.year}
+              {featuredProject.category}
+              {featuredProject.year
+                ? ` — ${featuredProject.year}`
+                : ""}
             </span>
 
             <h2>{featuredProject.title}</h2>
 
-            <h3>{featuredProject.subtitle}</h3>
+            {featuredProject.subtitle && (
+              <h3>{featuredProject.subtitle}</h3>
+            )}
 
             <p className="featured-project-description">
               {featuredProject.description}
@@ -113,11 +235,15 @@ function FeaturedProject({ onProjectClick }) {
 
             {/* Explore button */}
             <button
+              type="button"
               className="featured-project-link"
               onClick={() => onProjectClick?.(featuredProject)}
             >
               EXPLORE PROJECT
-              <span><FiArrowUpRight aria-hidden="true" /></span>
+
+              <span>
+                <FiArrowUpRight aria-hidden="true" />
+              </span>
             </button>
 
           </div>

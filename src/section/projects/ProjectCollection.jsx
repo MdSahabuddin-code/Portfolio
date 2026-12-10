@@ -1,8 +1,18 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FiArrowUpRight, FiCheck, FiChevronDown, FiSearch, FiX } from "react-icons/fi";
+import {
+  FiArrowUpRight,
+  FiCheck,
+  FiChevronDown,
+  FiSearch,
+  FiX,
+} from "react-icons/fi";
 
-import projectsData from "../../data/projectsData";
+import {
+  getPublicProjects,
+  getPublicCategories,
+  getProjectImageUrl,
+} from "../../services/projectService";
 
 import "../../styles/projects/project-collection.css";
 
@@ -12,16 +22,115 @@ const SORT_OPTIONS = [
   { value: "az", label: "A – Z" },
 ];
 
+function formatProject(project) {
+  const imagePath =
+    project.thumbnail ||
+    project.images?.[0] ||
+    "";
+
+  const createdDate = project.createdAt
+    ? new Date(project.createdAt)
+    : null;
+
+  const year =
+    createdDate && !Number.isNaN(createdDate.getTime())
+      ? createdDate.getFullYear()
+      : "";
+
+  return {
+    ...project,
+    id: project._id || project.slug,
+    title: project.title || "Untitled Project",
+    subtitle: project.subtitle || "",
+    description: project.description || "",
+    category: project.category || "Uncategorised",
+    year,
+    technologies: Array.isArray(project.technologies)
+      ? project.technologies
+      : [],
+    developers: Array.isArray(project.developers)
+      ? project.developers
+      : [],
+    thumbnail: getProjectImageUrl(imagePath),
+  };
+}
+
 function ProjectCollection({ onProjectClick }) {
   const sectionRef = useRef(null);
   const sortMenuRef = useRef(null);
+
+  const [projects, setProjects] = useState([]);
+  const [categories, setCategories] = useState([]);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const [activeCategory, setActiveCategory] = useState("All Projects");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
   const [isSortOpen, setIsSortOpen] = useState(false);
 
-  // Reveal the collection when it enters the viewport
+  // Fetch published projects and active categories.
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadProjectData() {
+      setIsLoading(true);
+      setLoadError("");
+
+      const [projectsResult, categoriesResult] =
+        await Promise.allSettled([
+          getPublicProjects(),
+          getPublicCategories(),
+        ]);
+
+      if (!isMounted) return;
+
+      if (projectsResult.status === "fulfilled") {
+        const publishedProjects = projectsResult.value
+          .filter((project) => project.published === true)
+          .map(formatProject);
+
+        setProjects(publishedProjects);
+      } else {
+        console.error(
+          "Failed to load projects:",
+          projectsResult.reason
+        );
+
+        setLoadError(
+          "Unable to load projects right now. Please try again later."
+        );
+      }
+
+      if (categoriesResult.status === "fulfilled") {
+        const activeCategories = categoriesResult.value
+          .filter((category) => category.isActive === true)
+          .map((category) => category.name)
+          .filter(
+            (name) =>
+              typeof name === "string" && name.trim().length > 0
+          );
+
+        setCategories(activeCategories);
+      } else {
+        console.error(
+          "Failed to load categories:",
+          categoriesResult.reason
+        );
+      }
+
+      setIsLoading(false);
+    }
+
+    loadProjectData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Reveal the collection when it enters the viewport.
   useEffect(() => {
     const section = sectionRef.current;
 
@@ -34,14 +143,13 @@ function ProjectCollection({ onProjectClick }) {
           observer.unobserve(section);
         }
       },
-      {
-        threshold: 0.04,
-      }
+      { threshold: 0.04 }
     );
 
     observer.observe(section);
 
     const rect = section.getBoundingClientRect();
+
     if (rect.top < window.innerHeight && rect.bottom > 0) {
       section.classList.add("collection-visible");
     }
@@ -49,12 +157,15 @@ function ProjectCollection({ onProjectClick }) {
     return () => observer.disconnect();
   }, []);
 
-  // Close sort dropdown on outside click or Escape
+  // Close sort dropdown on outside click or Escape.
   useEffect(() => {
     if (!isSortOpen) return;
 
     const handlePointerDown = (event) => {
-      if (sortMenuRef.current && !sortMenuRef.current.contains(event.target)) {
+      if (
+        sortMenuRef.current &&
+        !sortMenuRef.current.contains(event.target)
+      ) {
         setIsSortOpen(false);
       }
     };
@@ -67,33 +178,29 @@ function ProjectCollection({ onProjectClick }) {
 
     document.addEventListener("mousedown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isSortOpen]);
 
-  // Generate categories dynamically
-  const categories = useMemo(() => {
-    const uniqueCategories = [
-      ...new Set(projectsData.map((project) => project.category)),
-    ];
+  // Use active categories from the backend.
+  const categoryOptions = useMemo(
+    () => ["All Projects", ...categories],
+    [categories]
+  );
 
-    return ["All Projects", ...uniqueCategories];
-  }, []);
-
-  // Search, filter and sort projects
+  // Search, filter and sort projects.
   const filteredProjects = useMemo(() => {
-    let result = [...projectsData];
+    let result = [...projects];
 
-    // Category filter
     if (activeCategory !== "All Projects") {
       result = result.filter(
         (project) => project.category === activeCategory
       );
     }
 
-    // Search filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
 
@@ -103,7 +210,8 @@ function ProjectCollection({ onProjectClick }) {
           project.subtitle,
           project.description,
           project.category,
-          ...(project.technologies || []),
+          ...project.technologies,
+          ...project.developers,
         ]
           .join(" ")
           .toLowerCase();
@@ -112,17 +220,24 @@ function ProjectCollection({ onProjectClick }) {
       });
     }
 
-    // Sorting
     if (sortOrder === "newest") {
-      result.sort((a, b) => Number(b.year) - Number(a.year));
+      result.sort(
+        (a, b) =>
+          new Date(b.createdAt || 0).getTime() -
+          new Date(a.createdAt || 0).getTime()
+      );
     } else if (sortOrder === "oldest") {
-      result.sort((a, b) => Number(a.year) - Number(b.year));
+      result.sort(
+        (a, b) =>
+          new Date(a.createdAt || 0).getTime() -
+          new Date(b.createdAt || 0).getTime()
+      );
     } else if (sortOrder === "az") {
       result.sort((a, b) => a.title.localeCompare(b.title));
     }
 
     return result;
-  }, [activeCategory, searchQuery, sortOrder]);
+  }, [projects, activeCategory, searchQuery, sortOrder]);
 
   return (
     <section
@@ -132,7 +247,6 @@ function ProjectCollection({ onProjectClick }) {
     >
       <div className="project-collection-container">
 
-        {/* Section Heading */}
         <div className="collection-heading collection-reveal">
           <div className="collection-eyebrow">
             <span className="collection-eyebrow-dot" aria-hidden="true" />
@@ -151,8 +265,8 @@ function ProjectCollection({ onProjectClick }) {
           </p>
         </div>
 
-        {/* Modern Unified Controls Bar */}
         <div className="collection-controls collection-reveal">
+
           <div className="collection-search-wrapper">
             <span className="collection-search-icon" aria-hidden="true">
               <FiSearch />
@@ -178,10 +292,14 @@ function ProjectCollection({ onProjectClick }) {
             )}
           </div>
 
-          {/* Filters and Sorting */}
           <div className="collection-toolbar">
-            <div className="collection-categories" role="group" aria-label="Project categories">
-              {categories.map((category) => (
+
+            <div
+              className="collection-categories"
+              role="group"
+              aria-label="Project categories"
+            >
+              {categoryOptions.map((category) => (
                 <button
                   type="button"
                   key={category}
@@ -198,11 +316,18 @@ function ProjectCollection({ onProjectClick }) {
             </div>
 
             <div className="collection-sort" ref={sortMenuRef}>
-              <span id="project-sort-label" className="collection-sort-label">
+              <span
+                id="project-sort-label"
+                className="collection-sort-label"
+              >
                 SORT BY
               </span>
 
-              <div className={`collection-select-wrap ${isSortOpen ? "is-open" : ""}`}>
+              <div
+                className={`collection-select-wrap ${
+                  isSortOpen ? "is-open" : ""
+                }`}
+              >
                 <button
                   type="button"
                   id="project-sort"
@@ -213,9 +338,17 @@ function ProjectCollection({ onProjectClick }) {
                   onClick={() => setIsSortOpen((open) => !open)}
                 >
                   <span>
-                    {SORT_OPTIONS.find((opt) => opt.value === sortOrder)?.label}
+                    {
+                      SORT_OPTIONS.find(
+                        (option) => option.value === sortOrder
+                      )?.label
+                    }
                   </span>
-                  <span className="collection-select-chevron" aria-hidden="true">
+
+                  <span
+                    className="collection-select-chevron"
+                    aria-hidden="true"
+                  >
                     <FiChevronDown />
                   </span>
                 </button>
@@ -243,6 +376,7 @@ function ProjectCollection({ onProjectClick }) {
                           }}
                         >
                           <span>{option.label}</span>
+
                           {sortOrder === option.value && (
                             <FiCheck aria-hidden="true" />
                           )}
@@ -253,21 +387,33 @@ function ProjectCollection({ onProjectClick }) {
                 )}
               </div>
             </div>
+
           </div>
         </div>
 
-        {/* Project Count */}
         <div className="collection-results-info collection-reveal">
           <span>
-            SHOWING {filteredProjects.length} PROJECT
-            {filteredProjects.length !== 1 ? "S" : ""}
+            {isLoading
+              ? "LOADING PROJECTS..."
+              : `SHOWING ${filteredProjects.length} PROJECT${
+                  filteredProjects.length !== 1 ? "S" : ""
+                }`}
           </span>
 
           <span>SELECTED WORK / S-DEVWORKS</span>
         </div>
 
-        {/* Project Grid */}
-        {filteredProjects.length > 0 ? (
+        {isLoading ? (
+          <div className="collection-empty-state">
+            <span>LOADING PROJECTS</span>
+            <p>Please wait while we load our work.</p>
+          </div>
+        ) : loadError ? (
+          <div className="collection-empty-state">
+            <span>UNABLE TO LOAD PROJECTS</span>
+            <p>{loadError}</p>
+          </div>
+        ) : filteredProjects.length > 0 ? (
           <div className="project-collection-grid">
 
             {filteredProjects.map((project, index) => (
@@ -276,14 +422,15 @@ function ProjectCollection({ onProjectClick }) {
                 key={project.id}
                 style={{ "--card-index": index }}
               >
-                {/* Project Image */}
                 <div className="collection-project-image">
-                  <img
-                    src={project.thumbnail}
-                    alt={`${project.title} — ${project.subtitle}`}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  {project.thumbnail && (
+                    <img
+                      src={project.thumbnail}
+                      alt={`${project.title} preview`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
 
                   <div className="collection-project-overlay" />
 
@@ -292,6 +439,7 @@ function ProjectCollection({ onProjectClick }) {
                   </span>
 
                   <button
+                    type="button"
                     className="collection-project-open"
                     onClick={() => onProjectClick?.(project)}
                     aria-label={`View ${project.title}`}
@@ -300,7 +448,6 @@ function ProjectCollection({ onProjectClick }) {
                   </button>
                 </div>
 
-                {/* Project Information */}
                 <div className="collection-project-information">
 
                   <div className="collection-project-meta">
@@ -310,25 +457,29 @@ function ProjectCollection({ onProjectClick }) {
 
                   <h3>{project.title}</h3>
 
-                  <p>{project.subtitle}</p>
+                  {project.subtitle && (
+                    <p>{project.subtitle}</p>
+                  )}
 
-                  {/* Technologies */}
                   <div className="collection-project-technologies">
-                    {project.technologies?.slice(0, 4).map((technology) => (
+                    {project.technologies.slice(0, 4).map((technology) => (
                       <span key={technology}>
                         {technology}
                       </span>
                     ))}
                   </div>
 
-                  {/* Project Details */}
                   <button
                     type="button"
                     className="collection-project-details shine-btn"
                     onClick={() => onProjectClick?.(project)}
                   >
                     <span>VIEW PROJECT</span>
-                    <span className="collection-project-details-arrow" aria-hidden="true">
+
+                    <span
+                      className="collection-project-details-arrow"
+                      aria-hidden="true"
+                    >
                       <FiArrowUpRight />
                     </span>
                   </button>
@@ -339,7 +490,6 @@ function ProjectCollection({ onProjectClick }) {
 
           </div>
         ) : (
-          /* Empty State */
           <div className="collection-empty-state">
             <span>NO PROJECTS FOUND</span>
 
@@ -348,6 +498,7 @@ function ProjectCollection({ onProjectClick }) {
             </p>
 
             <button
+              type="button"
               onClick={() => {
                 setSearchQuery("");
                 setActiveCategory("All Projects");

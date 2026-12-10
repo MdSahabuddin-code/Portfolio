@@ -9,45 +9,11 @@ import "../../styles/fireflies.css";
 import Fireflies from "../../components/FireFlies";
 
 import projectsBg from "../../assets/projects-img/project-bg.webp";
-import aureliaImage from "../../assets/projects-img/1.webp";
-import noireImage from "../../assets/projects-img/2.webp";
-import nexoraImage from "../../assets/projects-img/3.webp";
 
-const projects = [
-  {
-    number: "01",
-    name: "AURELIA",
-    category: "ARCHITECTURE & DESIGN",
-    type: "WEBSITE DESIGN",
-    year: "2026",
-    description:
-      "A refined digital experience for an architecture studio, where minimalism meets timeless design.",
-    image: aureliaImage,
-    imageAlt: "Aurelia architecture studio demo website",
-  },
-  {
-    number: "02",
-    name: "NOIRÉ",
-    category: "FASHION & LIFESTYLE",
-    type: "E-COMMERCE",
-    year: "2026",
-    description:
-      "An elevated online shopping experience built around visual storytelling and effortless discovery.",
-    image: noireImage,
-    imageAlt: "Noiré fashion ecommerce demo website",
-  },
-  {
-    number: "03",
-    name: "NEXORA",
-    category: "TECHNOLOGY",
-    type: "WEB APPLICATION",
-    year: "2026",
-    description:
-      "A modern analytics platform transforming complex information into clear, actionable insights.",
-    image: nexoraImage,
-    imageAlt: "Nexora analytics dashboard demo project",
-  },
-];
+import {
+  getPublicProjects,
+  getProjectImageUrl,
+} from "../../services/projectService";
 
 function FeaturedProjects() {
   const sectionRef = useRef(null);
@@ -59,6 +25,8 @@ function FeaturedProjects() {
   const targetPositionRef = useRef(0);
   const currentPositionRef = useRef(0);
 
+  const projectsRef = useRef([]);
+
   const animationFrameRef = useRef(null);
   const gestureTimeoutRef = useRef(null);
   const gestureLockedRef = useRef(false);
@@ -66,7 +34,64 @@ function FeaturedProjects() {
   const touchStartRef = useRef(null);
   const touchMovedRef = useRef(false);
 
+  const [projects, setProjects] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  // Keep the latest projects available to event listeners.
+  projectsRef.current = projects;
+
+  // ========================================
+  // FETCH FEATURED PROJECTS
+  // ========================================
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchFeaturedProjects = async () => {
+      try {
+        setIsLoading(true);
+        setLoadError("");
+
+        const allProjects = await getPublicProjects();
+
+        if (!isMounted) return;
+
+        const featuredProjects = allProjects.filter(
+          (project) =>
+            project.featured === true &&
+            project.published === true
+        );
+
+        projectsRef.current = featuredProjects;
+
+        activeIndexRef.current = 0;
+        targetPositionRef.current = 0;
+        currentPositionRef.current = 0;
+
+        setActiveIndex(0);
+        setProjects(featuredProjects);
+      } catch (error) {
+        if (!isMounted) return;
+
+        setLoadError(
+          error.message ||
+            "Unable to load featured projects. Please try again later."
+        );
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchFeaturedProjects();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // ========================================
   // CINEMATIC ENTRANCE + AUTOMATIC SCROLL
@@ -81,7 +106,6 @@ function FeaturedProjects() {
       "(prefers-reduced-motion: reduce)"
     );
 
-    // Accessibility: no automatic scrolling
     if (reducedMotion.matches) {
       section.classList.add("projects-visible");
       return;
@@ -96,13 +120,10 @@ function FeaturedProjects() {
 
         hasTriggered = true;
 
-        // Start cinematic entrance
         section.classList.add("projects-visible");
 
-        // Stop observing after first entrance
         observer.disconnect();
 
-        // Automatically bring Featured Projects into view
         scrollFrame = requestAnimationFrame(() => {
           section.scrollIntoView({
             behavior: "smooth",
@@ -134,6 +155,8 @@ function FeaturedProjects() {
     const viewportWidth =
       viewportRef.current?.clientWidth || window.innerWidth;
 
+    const totalProjects = projectsRef.current.length;
+
     if (trackRef.current) {
       trackRef.current.style.transform = `translate3d(-${
         position * viewportWidth
@@ -141,9 +164,12 @@ function FeaturedProjects() {
     }
 
     if (progressRef.current) {
-      progressRef.current.style.width = `${
-        ((activeIndexRef.current + 1) / projects.length) * 100
-      }%`;
+      const progress =
+        totalProjects > 0
+          ? ((activeIndexRef.current + 1) / totalProjects) * 100
+          : 0;
+
+      progressRef.current.style.width = `${progress}%`;
     }
   };
 
@@ -184,10 +210,14 @@ function FeaturedProjects() {
   // ========================================
 
   const changeProject = (direction) => {
+    const totalProjects = projectsRef.current.length;
+
+    if (totalProjects === 0) return false;
+
     const nextIndex = Math.max(
       0,
       Math.min(
-        projects.length - 1,
+        totalProjects - 1,
         activeIndexRef.current + direction
       )
     );
@@ -202,6 +232,23 @@ function FeaturedProjects() {
 
     return true;
   };
+
+  // ========================================
+  // RESET TRACK WHEN PROJECTS LOAD
+  // ========================================
+
+  useEffect(() => {
+    activeIndexRef.current = 0;
+    targetPositionRef.current = 0;
+    currentPositionRef.current = 0;
+
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
+    }
+
+    applyTrackTransform(0);
+  }, [projects]);
 
   // ========================================
   // WHEEL + TOUCH NAVIGATION
@@ -245,11 +292,15 @@ function FeaturedProjects() {
     // ========================================
 
     const handleWheel = (event) => {
+      const totalProjects = projectsRef.current.length;
+
+      if (totalProjects <= 1) return;
+
       const direction = event.deltaY > 0 ? 1 : -1;
 
       const canMove =
         direction > 0
-          ? activeIndexRef.current < projects.length - 1
+          ? activeIndexRef.current < totalProjects - 1
           : activeIndexRef.current > 0;
 
       if (!canMove) return;
@@ -289,6 +340,10 @@ function FeaturedProjects() {
     const handleTouchMove = (event) => {
       if (!touchStartRef.current) return;
 
+      const totalProjects = projectsRef.current.length;
+
+      if (totalProjects <= 1) return;
+
       const touch = event.touches[0];
 
       const deltaY = Math.abs(
@@ -305,7 +360,7 @@ function FeaturedProjects() {
 
         const canMove =
           direction > 0
-            ? activeIndexRef.current < projects.length - 1
+            ? activeIndexRef.current < totalProjects - 1
             : activeIndexRef.current > 0;
 
         if (canMove) {
@@ -382,9 +437,60 @@ function FeaturedProjects() {
 
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
       }
     };
   }, []);
+
+  // ========================================
+  // PROJECT DISPLAY HELPERS
+  // ========================================
+
+  const formatProject = (project, index) => {
+    const technologies = Array.isArray(project.technologies)
+      ? project.technologies
+      : [];
+
+    const developers = Array.isArray(project.developers)
+      ? project.developers.filter(
+          (developer) =>
+            typeof developer === "string" &&
+            developer.trim().length > 0
+        )
+      : [];
+
+    const createdYear = project.createdAt
+      ? new Date(project.createdAt).getFullYear()
+      : null;
+
+    const year =
+      createdYear && !Number.isNaN(createdYear)
+        ? String(createdYear)
+        : "—";
+
+    const imagePath =
+      project.thumbnail || project.images?.[0] || "";
+
+    return {
+      id: project._id || project.slug || index,
+      number: String(index + 1).padStart(2, "0"),
+      name: project.title || "Untitled Project",
+      category: project.category || "SELECTED WORK",
+
+      type: technologies.length
+        ? technologies.join(" / ")
+        : project.category || "—",
+
+      developedBy: developers.length
+        ? developers.join(", ")
+        : "—",
+
+      year,
+      description: project.description || "",
+      image: getProjectImageUrl(imagePath) || projectsBg,
+      imageAlt: `${project.title || "Project"} preview`,
+    };
+  };
 
   // ========================================
   // JSX
@@ -499,79 +605,148 @@ function FeaturedProjects() {
             className="projects-track"
             ref={trackRef}
           >
-            {projects.map((project, index) => (
-              <article
-                className={`project-panel ${
-                  index % 2 !== 0 ? "reverse" : ""
-                } ${
-                  activeIndex === index ? "active" : ""
-                }`}
-                key={project.number}
+            {projects.map((project, index) => {
+              const formattedProject = formatProject(
+                project,
+                index
+              );
+
+              return (
+                <article
+                  className={`project-panel ${
+                    index % 2 !== 0 ? "reverse" : ""
+                  } ${
+                    activeIndex === index ? "active" : ""
+                  }`}
+                  key={formattedProject.id}
+                >
+                  <div className="project-panel-inner">
+
+                    {/* PROJECT INFORMATION */}
+
+                    <div className="project-information">
+
+                      <span className="project-number">
+                        PROJECT / {formattedProject.number}
+                      </span>
+
+                      <span className="project-category">
+                        {formattedProject.category}
+                      </span>
+
+                      <h2 className="project-title">
+                        {formattedProject.name}
+                      </h2>
+
+                      <p className="project-description">
+                        {formattedProject.description}
+                      </p>
+
+                      <div className="project-meta">
+
+                        <div>
+                          <span>TECHNOLOGIES</span>
+                          <strong>
+                            {formattedProject.type}
+                          </strong>
+                        </div>
+
+                        <div>
+                          <span>DEVELOPED BY</span>
+                          <strong>
+                            {formattedProject.developedBy}
+                          </strong>
+                        </div>
+
+                        <div>
+                          <span>YEAR</span>
+                          <strong>
+                            {formattedProject.year}
+                          </strong>
+                        </div>
+
+                      </div>
+
+                      <Link
+                        to="/contact"
+                        className="project-link"
+                      >
+                        START A PROJECT{" "}
+                        <span>
+                          <FiArrowUpRight aria-hidden="true" />
+                        </span>
+                      </Link>
+
+                    </div>
+
+                    {/* PROJECT IMAGE */}
+
+                    <div className="project-visual">
+                      <div className="project-image-wrapper">
+
+                        <img
+                          src={formattedProject.image}
+                          alt={formattedProject.imageAlt}
+                          className="project-image"
+                          loading="lazy"
+                          decoding="async"
+                        />
+
+                      </div>
+                    </div>
+
+                  </div>
+                </article>
+              );
+            })}
+
+            {/* LOADING / ERROR / EMPTY STATES */}
+
+            {isLoading && (
+              <div
+                className="projects-data-message"
+                role="status"
+                style={{
+                  width: "100%",
+                  padding: "60px 24px",
+                  textAlign: "center",
+                  color: "#D6BD8B",
+                }}
               >
-                <div className="project-panel-inner">
+                Loading selected projects...
+              </div>
+            )}
 
-                  {/* PROJECT INFORMATION */}
+            {!isLoading && loadError && (
+              <div
+                className="projects-data-message"
+                role="alert"
+                style={{
+                  width: "100%",
+                  padding: "60px 24px",
+                  textAlign: "center",
+                  color: "#D6BD8B",
+                }}
+              >
+                {loadError}
+              </div>
+            )}
 
-                  <div className="project-information">
-
-                    <span className="project-number">
-                      PROJECT / {project.number}
-                    </span>
-
-                    <span className="project-category">
-                      {project.category}
-                    </span>
-
-                    <h2 className="project-title">
-                      {project.name}
-                    </h2>
-
-                    <p className="project-description">
-                      {project.description}
-                    </p>
-
-                    <div className="project-meta">
-
-                      <div>
-                        <span>DISCIPLINE</span>
-                        <strong>{project.type}</strong>
-                      </div>
-
-                      <div>
-                        <span>YEAR</span>
-                        <strong>{project.year}</strong>
-                      </div>
-
-                    </div>
-
-                    <Link
-                      to="/contact"
-                      className="project-link"
-                    >
-                      START A PROJECT <span><FiArrowUpRight aria-hidden="true" /></span>
-                    </Link>
-
-                  </div>
-
-                  {/* PROJECT IMAGE */}
-
-                  <div className="project-visual">
-                    <div className="project-image-wrapper">
-
-                      <img
-                        src={project.image}
-                        alt={project.imageAlt}
-                        className="project-image"
-                        loading="lazy"
-                        decoding="async"
-                      />
-
-                    </div>
-                  </div>
-
+            {!isLoading &&
+              !loadError &&
+              projects.length === 0 && (
+                <div
+                  className="projects-data-message"
+                  style={{
+                    width: "100%",
+                    padding: "60px 24px",
+                    textAlign: "center",
+                    color: "#D6BD8B",
+                  }}
+                >
+                  No featured projects available at the moment.
                 </div>
-              </article>
-            ))}
+              )}
           </div>
         </div>
 
@@ -587,7 +762,10 @@ function FeaturedProjects() {
           </div>
 
           <span className="projects-counter">
-            {String(activeIndex + 1).padStart(2, "0")} /{" "}
+            {String(
+              projects.length > 0 ? activeIndex + 1 : 0
+            ).padStart(2, "0")}{" "}
+            /{" "}
             {String(projects.length).padStart(2, "0")}
           </span>
 
