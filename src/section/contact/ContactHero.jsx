@@ -1,11 +1,20 @@
 
 import { useEffect, useState } from "react";
+import { FiChevronDown, FiCompass, FiMessageSquare, FiSend, FiShield, FiStar } from "react-icons/fi";
 
 import useSectionParallax from "../../hooks/useSectionParallax";
 import Fireflies from "../../components/FireFlies";
+import HeroConstellation from "../../components/HeroConstellation";
 
 import "../../styles/contact/contact-hero.css";
 import "../../styles/fireflies.css";
+
+const contactHeroNodes = [
+  { Icon: FiCompass, label: "Discovery", sub: "Share Your Vision" },
+  { Icon: FiSend, label: "Direct Reply", sub: "Fast Turnaround" },
+  { Icon: FiShield, label: "Clear Scope", sub: "Honest Estimates" },
+  { Icon: FiStar, label: "Partnership", sub: "Built Together" },
+];
 
 const typewriterPhrases = [
   "WE'D LOVE TO HEAR FROM YOU",
@@ -34,12 +43,20 @@ function ContactHero() {
           observer.unobserve(section);
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.05 }
     );
 
     observer.observe(section);
 
-    return () => observer.disconnect();
+    // Ensure top hero is visible immediately even on ultra-tall 8K viewports.
+    const revealFrame = requestAnimationFrame(() => {
+      section.classList.add("contact-hero-visible");
+    });
+
+    return () => {
+      cancelAnimationFrame(revealFrame);
+      observer.disconnect();
+    };
   }, [sectionRef]);
 
   // TYPEWRITER ANIMATION
@@ -84,31 +101,39 @@ function ContactHero() {
 
       <div className="contact-hero-container">
 
-        {/* EYEBROW */}
-
-        <div className="contact-hero-eyebrow">
-          <span className="contact-hero-line" />
-          <span>01 / GET IN TOUCH</span>
-        </div>
-
         {/* MAIN CONTENT */}
 
         <div className="contact-hero-main">
 
           <div className="contact-hero-heading">
+            {/* EYEBROW */}
+            <div className="contact-hero-eyebrow">
+              <span className="contact-hero-eyebrow-dot" aria-hidden="true" />
+              <span>01 / GET IN TOUCH</span>
+            </div>
+
             <span className="contact-hero-overline">
               EVERY GREAT PROJECT
             </span>
 
             <h1>
-              Starts With
-              <br />
-              <em>A Conversation.</em>
+              <span className="contact-hero-title-line">
+                <span className="contact-hero-title-line-inner">
+                  Starts With
+                </span>
+              </span>
+              <span className="contact-hero-title-line">
+                <span className="contact-hero-title-line-inner">
+                  <em>A Conversation.</em>
+                </span>
+              </span>
             </h1>
 
             <div className="contact-hero-heading-bottom">
               <span className="contact-hero-heading-mark">
-                S—DevWorks
+                <span className="brand-mark-s">S</span>
+                <span className="brand-mark-dev">-Dev</span>
+                <span className="brand-mark-works">Works</span>
               </span>
 
               <span>
@@ -119,10 +144,20 @@ function ContactHero() {
             </div>
           </div>
 
-          {/* INTRODUCTION */}
+          <HeroConstellation
+            className="contact-hero-visual"
+            CoreIcon={FiMessageSquare}
+            eyebrow="CONNECT"
+            title="Let's Talk Ideas"
+            nodes={contactHeroNodes}
+          />
 
-          <div className="contact-hero-intro">
+        </div>
 
+        {/* INTRODUCTION */}
+
+        <div className="contact-hero-intro">
+          <div className="contact-hero-intro-copy">
             <span
               className="contact-hero-intro-label"
               aria-label={typewriterPhrases[phraseIndex]}
@@ -136,7 +171,9 @@ function ContactHero() {
               to solve, or simply an idea you'd like to
               explore? We'd love to hear about it.
             </p>
+          </div>
 
+          <div className="contact-hero-intro-actions">
             <p className="contact-hero-secondary">
               Tell us a little about what you're looking
               to create. We'll take the time to understand
@@ -151,12 +188,10 @@ function ContactHero() {
               <span>START A CONVERSATION</span>
 
               <span className="contact-hero-arrow">
-                ↓
+                <FiChevronDown aria-hidden="true" />
               </span>
             </a>
-
           </div>
-
         </div>
 
         {/* BOTTOM INFORMATION */}

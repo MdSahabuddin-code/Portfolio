@@ -1,4 +1,4 @@
-
+﻿
 /* ==========================================
    S-DEVWORKS
    PROJECTS HERO
@@ -34,7 +34,7 @@
 ========================================== */
 
 :root[data-theme="light"] .projects-hero {
-  --ph-text: #29251f;
+  --ph-text: #1d5ea8;
   --ph-muted: rgba(41, 37, 31, 0.72);
   --ph-gold: #9b7942;
   --ph-border: rgba(155, 121, 66, 0.35);
@@ -94,11 +94,34 @@
   position: relative;
   z-index: 2;
 
-  width: min(1200px, 88%);
+  width: min(1240px, 88%);
   margin: 0 auto;
 
   padding-top: 140px;
   padding-bottom: 100px;
+}
+
+.projects-hero-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.46fr) minmax(0, 0.74fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.projects-hero-copy {
+  min-width: 0;
+}
+
+.projects-hero-visual {
+  display: flex;
+  justify-content: flex-end;
+  align-self: start;
+  margin-top: 48px;
+  opacity: 0;
+  transform: translateY(25px);
+  transition:
+    opacity 1s ease 0.45s,
+    transform 1s ease 0.45s;
 }
 
 /* ==========================================
@@ -106,16 +129,23 @@
 ========================================== */
 
 .projects-hero-eyebrow {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 9px;
 
+  padding: 8px 18px;
   margin-bottom: 38px;
 
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 230, 0.35);
+  background: rgba(243, 239, 230, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
   font-family: "Inter", sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 3.5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 3px;
 
   color: var(--ph-gold);
 
@@ -127,11 +157,92 @@
     transform 0.8s ease;
 }
 
-.projects-hero-line {
-  width: 38px;
-  height: 1px;
+:root[data-theme="light"] .projects-hero-eyebrow {
+  border-color: rgba(23, 23, 23, 0.18);
+  background: rgba(23, 23, 23, 0.06);
+}
+
+.projects-hero-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
 
   background: var(--ph-gold);
+  box-shadow: 0 0 10px 2px var(--ph-border);
+
+  animation: projectsHeroEyebrowDotPulse 2s ease-in-out infinite;
+}
+
+@keyframes projectsHeroEyebrowDotPulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ==========================================
+   TAGLINE BADGE
+   Matches the Home hero pill treatment,
+   recolored with the page's own gold.
+========================================== */
+
+.projects-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 9px 20px;
+  margin-bottom: 26px;
+
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 230, 0.35);
+  background: rgba(243, 239, 230, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  color: var(--ph-text);
+
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+
+  opacity: 0;
+  transform: translateY(20px);
+
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+:root[data-theme="light"] .projects-hero-badge {
+  border-color: rgba(23, 23, 23, 0.18);
+  background: rgba(23, 23, 23, 0.06);
+  box-shadow: 0 2px 14px -6px rgba(23, 23, 23, 0.25);
+}
+
+.projects-hero-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: var(--ph-gold);
+  box-shadow: 0 0 10px 2px var(--ph-border);
+
+  animation: projectsHeroBadgePulse 2s ease-in-out infinite;
+}
+
+@keyframes projectsHeroBadgePulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 /* ==========================================
@@ -148,7 +259,7 @@
   font-family: "Playfair Display", serif;
   font-size: clamp(65px, 9vw, 125px);
   font-weight: 400;
-  line-height: 0.99;
+  line-height: 1.12;
   letter-spacing: -4px;
 
   color: var(--ph-text);
@@ -157,6 +268,10 @@
 .projects-title-line,
 .projects-title-highlight {
   display: block;
+  overflow: hidden;
+
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
 
   opacity: 0;
   transform: translateY(55px);
@@ -179,6 +294,52 @@
   transition-delay: 0.3s;
 }
 
+/* ========================================
+   HEADLINE â€” TYPEWRITER REVEAL
+   Same mask-and-type mechanism as the Home hero.
+======================================== */
+
+.projects-hero-line-inner {
+  display: inline-block;
+
+  overflow: hidden;
+  white-space: nowrap;
+
+  width: max-content;
+  max-width: 100%;
+
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  /* Extra right-hand buffer so the italic ".projects-title-highlight" word
+     (whose ink slants past its logical advance width) isn't clipped by this
+     element's own overflow:hidden once the width:max-content box is measured. */
+  padding-right: 0.15em;
+
+  vertical-align: bottom;
+
+  /* Reveal is driven by clip-path (a % of this element's own content box),
+     so it always matches the real rendered text width at any breakpoint,
+     font-size, or letter-spacing instead of guessing a fixed "ch" width. */
+  clip-path: inset(0 100% 0 0);
+}
+
+.projects-hero-title > :nth-child(1) .projects-hero-line-inner {
+  animation: projectsTypeLine 0.8s steps(10, end) 0.2s 1 forwards;
+}
+
+.projects-hero-title > :nth-child(2) .projects-hero-line-inner {
+  animation: projectsTypeLine 0.7s steps(8, end) 0.95s 1 forwards;
+}
+
+.projects-hero-title > :nth-child(3) .projects-hero-line-inner {
+  animation: projectsTypeLine 0.95s steps(13, end) 1.6s 1 forwards;
+}
+
+@keyframes projectsTypeLine {
+  0% { clip-path: inset(0 100% 0 0); }
+  100% { clip-path: inset(0 0% 0 0); }
+}
+
 /* ==========================================
    DESCRIPTION
 ========================================== */
@@ -189,7 +350,7 @@
   margin-top: 35px;
 
   font-family: "Inter", sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 300;
   line-height: 1.9;
 
@@ -231,12 +392,16 @@
 
   min-height: 48px;
 
+  border-radius: 999px;
+
   font-family: "Inter", sans-serif;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 2px;
   text-decoration: none;
   text-transform: uppercase;
+
+  box-shadow: 0 2px 16px -4px rgba(0, 0, 0, 0.35);
 
   transition: all 0.35s ease;
 }
@@ -246,29 +411,44 @@
 
   background: var(--ph-gold);
   color: #171717;
+  border: 1px solid var(--ph-gold);
 }
 
-.projects-hero-primary span {
+.projects-hero-primary span,
+.projects-hero-secondary span {
+  display: inline-flex;
   font-size: 16px;
   transition: transform 0.3s ease;
 }
 
-.projects-hero-primary:hover span {
+.projects-hero-primary:hover span,
+.projects-hero-secondary:hover span {
   transform: translate(4px, -4px);
 }
 
 .projects-hero-primary:hover {
   filter: brightness(1.08);
+  transform: translateY(-2px);
 }
 
 .projects-hero-secondary {
+  padding: 0 23px;
+
+  background: rgba(23, 23, 23, 0.45);
   color: var(--ph-text);
-  border-bottom: 1px solid var(--ph-border);
+  border: 1.5px solid var(--ph-border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .projects-hero-secondary:hover {
   color: var(--ph-gold);
   border-color: var(--ph-gold);
+  transform: translateY(-2px);
+}
+
+:root[data-theme="light"] .projects-hero-secondary {
+  background: rgba(255, 255, 255, 0.35);
 }
 
 /* ==========================================
@@ -283,7 +463,7 @@
   margin-top: 95px;
 
   font-family: "Inter", sans-serif;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 2.5px;
 
@@ -359,7 +539,7 @@
   top: 130px;
 
   font-family: "Inter", sans-serif;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 2px;
 
   color: var(--ph-muted);
@@ -370,9 +550,11 @@
 ========================================== */
 
 .projects-hero-visible .projects-hero-eyebrow,
+.projects-hero-visible .projects-hero-badge,
 .projects-hero-visible .projects-title-line,
 .projects-hero-visible .projects-title-highlight,
 .projects-hero-visible .projects-hero-description,
+.projects-hero-visible .projects-hero-visual,
 .projects-hero-visible .projects-hero-actions {
   opacity: 1;
   transform: translateY(0);
@@ -385,6 +567,19 @@
 /* ==========================================
    RESPONSIVE - TABLET
 ========================================== */
+
+@media (max-width: 900px) {
+  .projects-hero-main {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .projects-hero-visual {
+    align-self: stretch;
+    margin-top: 0;
+    justify-content: center;
+  }
+}
 
 @media (max-width: 768px) {
   .projects-hero-content {
@@ -426,17 +621,31 @@
 
 @media (max-width: 480px) {
   .projects-hero-content {
-    padding-top: 115px;
+    padding-top: 135px;
   }
 
   .projects-hero-eyebrow {
-    font-size: 8px;
+    padding: 7px 14px;
+    font-size: 9px;
     letter-spacing: 2px;
   }
 
+  .projects-hero-badge {
+    padding: 7px 15px;
+    margin-bottom: 20px;
+
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+
   .projects-hero-title {
-    font-size: 55px;
-    line-height: 1.05;
+    font-size: clamp(38px, 11vw, 55px);
+    line-height: 1.08;
+  }
+
+  .projects-hero-line-inner {
+    white-space: normal;
+    width: auto;
   }
 
   .projects-hero-description {
@@ -477,6 +686,10 @@
 ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
+  .projects-hero-eyebrow-dot {
+    animation: none !important;
+  }
+
   .projects-hero *,
   .projects-hero *::before,
   .projects-hero *::after {
@@ -486,5 +699,106 @@
 
   .projects-hero-scroll .projects-scroll-icon {
     animation: none;
+  }
+
+  .projects-hero-line-inner {
+    clip-path: none !important;
+  }
+}
+
+/* ========================================
+   ULTRA-WIDE / LARGE SCREEN RESPONSIVE
+   Ratio-preserving: anchored to match the
+   existing design exactly at 1920px, then
+   keeps that proportion out to 8K instead of
+   freezing.
+======================================== */
+@media (min-width: 1441px) {
+  .projects-hero-content {
+    width: min(clamp(1240px, 86vw, 13210px), 88%);
+    padding-top: clamp(140px, 9.7222vw, 1493px);
+    padding-bottom: clamp(100px, 6.9444vw, 1067px);
+  }
+
+  .projects-hero-main {
+    gap: clamp(48px, 3.3333vw, 512px);
+  }
+
+  .projects-hero-visual {
+    margin-top: clamp(48px, 3.3333vw, 512px);
+  }
+
+  .projects-hero-title {
+    font-size: clamp(125px, 8.6806vw, 1333px);
+  }
+
+  .projects-hero-eyebrow,
+  .projects-hero-badge {
+    gap: clamp(9px, 0.625vw, 96px);
+  }
+
+  .projects-hero-eyebrow {
+    padding: clamp(8px, 0.5556vw, 85px) clamp(18px, 1.25vw, 192px);
+    margin-bottom: clamp(38px, 2.6389vw, 405px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .projects-hero-eyebrow-dot,
+  .projects-hero-badge-dot {
+    width: clamp(7px, 0.4861vw, 75px);
+    height: clamp(7px, 0.4861vw, 75px);
+  }
+
+  .projects-hero-badge {
+    padding: clamp(9px, 0.625vw, 96px) clamp(20px, 1.3889vw, 213px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .projects-hero-description {
+    max-width: clamp(490px, 34.0278vw, 5227px);
+    margin-top: clamp(35px, 2.4306vw, 373px);
+    font-size: clamp(17px, 1.1806vw, 181px);
+  }
+
+  .projects-hero-actions {
+    gap: clamp(32px, 2.2222vw, 341px);
+    margin-top: clamp(38px, 2.6389vw, 405px);
+  }
+
+  .projects-hero-primary,
+  .projects-hero-secondary {
+    gap: clamp(18px, 1.25vw, 192px);
+    min-height: clamp(48px, 3.3333vw, 512px);
+    padding: 0 clamp(23px, 1.5972vw, 245px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .projects-hero-primary span,
+  .projects-hero-secondary span {
+    font-size: clamp(16px, 1.1111vw, 171px);
+  }
+
+  .projects-hero-footer {
+    margin-top: clamp(95px, 6.5972vw, 1013px);
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .projects-hero-scroll {
+    gap: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .projects-scroll-icon {
+    width: clamp(27px, 1.875vw, 288px);
+    height: clamp(27px, 1.875vw, 288px);
+  }
+
+  .projects-hero-watermark {
+    right: clamp(15px, 1.0417vw, 160px);
+    bottom: clamp(100px, 6.9444vw, 1067px);
+    font-size: clamp(90px, 6.25vw, 960px);
+  }
+
+  .projects-hero-corner {
+    font-size: clamp(13.5px, 0.9375vw, 144px);
   }
 }

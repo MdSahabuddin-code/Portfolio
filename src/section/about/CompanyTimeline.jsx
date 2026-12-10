@@ -45,11 +45,21 @@ function CompanyTimeline() {
           observer.unobserve(section);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     );
 
     observer.observe(section);
-    return () => observer.disconnect();
+
+    const revealFrame = requestAnimationFrame(() => {
+      if (section.getBoundingClientRect().top < window.innerHeight * 1.15) {
+        section.classList.add("company-timeline-visible");
+      }
+    });
+
+    return () => {
+      cancelAnimationFrame(revealFrame);
+      observer.disconnect();
+    };
   }, []);
 
   return (
@@ -59,7 +69,7 @@ function CompanyTimeline() {
       <div className="company-timeline-container">
         <header className="company-timeline-header">
           <div className="company-timeline-eyebrow">
-            <span className="company-timeline-line" />
+            <span className="company-timeline-eyebrow-dot" aria-hidden="true" />
             <span>07 / OUR JOURNEY</span>
           </div>
           <h2>

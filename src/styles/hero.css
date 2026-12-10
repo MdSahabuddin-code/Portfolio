@@ -1,4 +1,4 @@
-
+﻿
 /* ========================================
    HERO THEME VARIABLES
 ======================================== */
@@ -26,31 +26,33 @@
   --hero-secondary-border: rgba(243, 239, 230, 0.5);
   --hero-button-text: #171717;
   --hero-glow: rgba(214, 189, 139, 0.25);
+  --hero-veil: #171717;
 }
 
 /* LIGHT MODE */
 
 :root[data-theme="light"] {
-  --hero-heading: #171717;
+  --hero-heading: #1d5ea8;
   --hero-description: #514B42;
 
   --hero-overlay:
     linear-gradient(
       90deg,
-      rgba(243, 239, 230, 0.97) 0%,
-      rgba(243, 239, 230, 0.88) 45%,
-      rgba(243, 239, 230, 0.45) 100%
+      rgba(236, 228, 212, 0.97) 0%,
+      rgba(236, 228, 212, 0.88) 45%,
+      rgba(236, 228, 212, 0.45) 100%
     ),
     linear-gradient(
       0deg,
-      rgba(243, 239, 230, 0.80),
+      rgba(236, 228, 212, 0.80),
       transparent 55%
     );
 
   --hero-particle: #9B7942;
   --hero-secondary-border: rgba(23, 23, 23, 0.4);
   --hero-button-text: #171717;
-  --hero-glow: rgba(155, 121, 66, 0.20);
+  --hero-glow: rgba(155, 121, 66, 0.34);
+  --hero-veil: #ece4d4;
 }
 
 
@@ -63,14 +65,15 @@
   isolation: isolate;
 
   width: 100%;
-  height: 100vh;
-  min-height: 600px;
+  min-height: 100vh;
   max-height: none;
 
   overflow: hidden;
 
   display: flex;
   align-items: center;
+
+  padding: 110px 0 60px;
 
   background: var(--bg-color);
 
@@ -99,6 +102,22 @@
   translate: 0 var(--parallax-medium, 0px);
 
   will-change: translate;
+
+  /* Page-load "reveal": the hero starts as a small rounded capsule and
+     morphs open into the full-bleed image, the same shape-opening intro
+     as the reference video, instead of simply fading in. */
+  clip-path: inset(42% 36% round 999px);
+  animation: heroShapeReveal 1.9s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+}
+
+@keyframes heroShapeReveal {
+  from {
+    clip-path: inset(42% 36% round 999px);
+  }
+
+  to {
+    clip-path: inset(0% 0% round 0px);
+  }
 }
 
 .hero-background img {
@@ -110,7 +129,25 @@
 
   display: block;
 
-  animation: backgroundZoom 25s ease-in-out infinite alternate;
+  opacity: 0;
+  transform: scale(1.22);
+
+  /* Cinematic reveal on load, then settle into the slow ambient zoom loop. */
+  animation:
+    heroBgIntro 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    backgroundZoom 25s ease-in-out 1.6s infinite alternate;
+}
+
+@keyframes heroBgIntro {
+  from {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes backgroundZoom {
@@ -137,6 +174,33 @@
   background: var(--hero-overlay);
 
   transition: background 0.4s ease;
+}
+
+/* Quick solid-color veil that wipes away right as the page loads, so the
+   hero image "reveals" itself in sync with the badge/headline animation
+   instead of just appearing instantly. */
+.hero-overlay::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: var(--hero-veil);
+
+  opacity: 1;
+  animation: heroVeilFade 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
+
+  pointer-events: none;
+}
+
+@keyframes heroVeilFade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
 
@@ -276,20 +340,91 @@
   will-change: translate;
 }
 
-.hero-subtitle {
-  color: var(--accent-color);
+/* ========================================
+   ANNOUNCEMENT BADGE
+   Fixed cream/translucent capsule â€” intentionally
+   identical in both dark and light theme (same
+   look everywhere, like a floating glass pill).
+======================================== */
 
-  font-size: 13px;
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 9px 20px;
+  margin-bottom: 26px;
+
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 230, 0.35);
+  background: rgba(243, 239, 230, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  color: var(--hero-heading);
+
+  font-size: 14px;
   font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 
-  letter-spacing: 4px;
-
-  margin-bottom: 25px;
-
-  animation: fadeUp 1s ease both;
+  opacity: 0;
+  animation: heroBadgeDrop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 2.1s forwards;
 }
 
-.hero-content h1 {
+/* Light theme: the translucent cream pill reads as almost invisible
+   against the lighter overlay, so give it a darker tint + border instead. */
+:root[data-theme="light"] .hero-badge {
+  border-color: rgba(23, 23, 23, 0.18);
+  background: rgba(23, 23, 23, 0.06);
+  box-shadow: 0 2px 14px -6px rgba(23, 23, 23, 0.25);
+}
+
+.hero-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: var(--accent-color);
+  box-shadow: 0 0 10px 2px var(--hero-glow);
+
+  animation: heroBadgePulse 2s ease-in-out infinite;
+}
+
+@keyframes heroBadgeDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroBadgePulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+
+/* ========================================
+   HEADLINE â€” LINE-BY-LINE MASK REVEAL
+   Each line sits in an overflow-hidden mask so the
+   inner text slides up from below like a curtain,
+   staggered line by line (the "hero intro reveal"
+   effect), instead of a flat fade.
+======================================== */
+
+.hero-heading {
   color: var(--hero-heading);
 
   font-family: "Playfair Display", serif;
@@ -301,12 +436,66 @@
 
   margin-bottom: 25px;
 
-  animation: fadeUp 1s ease 0.2s both;
-
   transition: color 0.4s ease;
 }
 
-.hero-content h1 span {
+.hero-line {
+  display: block;
+  overflow: hidden;
+}
+
+/* Modern typewriter effect: each line "types" itself out via a growing
+   clip width, holds, erases, and retypes â€” looping forever at an easy,
+   unhurried pace. The width-growth animation also doubles as the
+   page-load entrance, so there is a single mechanism for both the first
+   reveal and the continuous loop (only the text repeats, nothing else
+   in the hero re-plays). */
+.hero-line-inner {
+  display: block;
+
+  overflow: hidden;
+  white-space: nowrap;
+
+  width: 0;
+  max-width: 100%;
+
+  vertical-align: bottom;
+}
+
+.hero-line:nth-child(1) .hero-line-inner {
+  animation: heroTypeLine1 6.5s steps(11, end) 2.4s infinite;
+}
+
+.hero-line:nth-child(2) .hero-line-inner {
+  animation: heroTypeLine2 6.5s steps(12, end) 3.1s infinite;
+}
+
+.hero-line:nth-child(3) .hero-line-inner {
+  animation: heroTypeLine3 6.5s steps(11, end) 3.8s infinite;
+}
+
+@keyframes heroTypeLine1 {
+  0%, 3% { width: 0; }
+  38% { width: 14ch; }
+  82% { width: 14ch; }
+  97%, 100% { width: 0; }
+}
+
+@keyframes heroTypeLine2 {
+  0%, 3% { width: 0; }
+  38% { width: 16ch; }
+  82% { width: 16ch; }
+  97%, 100% { width: 0; }
+}
+
+@keyframes heroTypeLine3 {
+  0%, 3% { width: 0; }
+  38% { width: 14ch; }
+  82% { width: 14ch; }
+  97%, 100% { width: 0; }
+}
+
+.hero-accent-word {
   color: var(--accent-color);
 }
 
@@ -317,10 +506,12 @@
 
   font-size: 17px;
   line-height: 1.8;
+  font-style: italic;
 
   margin-bottom: 35px;
 
-  animation: fadeUp 1s ease 0.4s both;
+  opacity: 0;
+  animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 3.0s forwards;
 
   transition: color 0.4s ease;
 }
@@ -328,6 +519,9 @@
 
 /* ========================================
    HERO BUTTONS
+   Fixed cream/charcoal capsule pair â€” deliberately
+   identical in both dark and light theme, so the
+   call-to-action pair always reads the same way.
 ======================================== */
 
 .hero-buttons {
@@ -337,54 +531,127 @@
   gap: 18px;
   flex-wrap: wrap;
 
-  animation: fadeUp 1s ease 0.6s both;
+  opacity: 0;
+  animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 3.2s forwards;
 }
 
 .hero-btn {
-  display: inline-block;
+  position: relative;
 
-  padding: 14px 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
 
-  border-radius: 4px;
+  padding: 15px 28px;
 
-  font-size: 14px;
+  border-radius: 999px;
+
+  font-size: 15px;
   font-weight: 600;
 
   text-decoration: none;
 
-  transition: all 0.3s ease;
+  overflow: hidden;
+
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.hero-btn-icon {
+  flex-shrink: 0;
+
+  transition: transform 0.3s ease;
+}
+
+.hero-btn:hover .hero-btn-icon {
+  transform: translate(2px, -2px);
+}
+
+/* Subtle looping metallic sheen that sweeps across every hero button. */
+.hero-btn::after {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: -60%;
+
+  width: 45%;
+  height: 100%;
+
+  background: linear-gradient(
+    115deg,
+    transparent,
+    rgba(214, 189, 139, 0.55),
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  transform: skewX(-22deg);
+
+  pointer-events: none;
+
+  animation: heroBtnShine 4.4s ease-in-out infinite;
+}
+
+.secondary-btn::after {
+  animation-delay: 1.3s;
+}
+
+@keyframes heroBtnShine {
+  0%,
+  8% {
+    left: -60%;
+  }
+
+  45%,
+  100% {
+    left: 130%;
+  }
 }
 
 .primary-btn {
-  background: var(--accent-color);
+  background: #f3efe6;
 
-  color: var(--hero-button-text);
+  color: #171717;
 
-  border: 1px solid var(--accent-color);
+  border: 1px solid #f3efe6;
+
+  box-shadow: 0 2px 16px -4px rgba(0, 0, 0, 0.35);
 }
 
 .primary-btn:hover {
-  background: transparent;
+  transform: translateY(-2px);
 
-  color: var(--accent-color);
-
-  box-shadow: 0 0 20px var(--hero-glow);
+  box-shadow: 0 10px 28px -8px var(--hero-glow);
 }
 
 .secondary-btn {
-  background: transparent;
+  background: rgba(23, 23, 23, 0.55);
 
-  color: var(--hero-heading);
+  color: #f3efe6;
 
-  border: 1px solid var(--hero-secondary-border);
+  border: 1.5px solid rgba(243, 239, 230, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  box-shadow: 0 2px 16px -4px rgba(0, 0, 0, 0.35);
 }
 
 .secondary-btn:hover {
-  border-color: var(--accent-color);
+  transform: translateY(-2px);
 
-  color: var(--accent-color);
+  border-color: #f3efe6;
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.4);
+}
 
-  box-shadow: 0 0 15px var(--hero-glow);
+/* Light theme: give the cream primary button a visible dark border/shadow
+   so it doesn't wash out against the lighter overlay. */
+:root[data-theme="light"] .primary-btn {
+  border-color: rgba(23, 23, 23, 0.18);
+  box-shadow: 0 2px 16px -4px rgba(23, 23, 23, 0.25);
+}
+
+:root[data-theme="light"] .secondary-btn {
+  box-shadow: 0 2px 16px -4px rgba(23, 23, 23, 0.25);
 }
 
 
@@ -411,7 +678,7 @@
 .hero-scroll span {
   color: var(--hero-description);
 
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 3px;
 
   transition: color 0.4s ease;
@@ -465,7 +732,7 @@
     padding: 40px 35px;
   }
 
-  .hero-content h1 {
+  .hero-heading {
     font-size: clamp(48px, 7vw, 76px);
   }
 }
@@ -477,9 +744,8 @@
 
 @media (max-width: 700px) {
   .hero {
-    height: 100svh;
-    min-height: 600px;
-    max-height: none;
+    min-height: 100svh;
+    padding: 90px 0 50px;
   }
 
   .hero-background img {
@@ -490,12 +756,13 @@
     padding: 30px 22px;
   }
 
-  .hero-subtitle {
+  .hero-badge {
     font-size: 11px;
-    letter-spacing: 3px;
+    letter-spacing: 1.5px;
+    padding: 7px 15px;
   }
 
-  .hero-content h1 {
+  .hero-heading {
     font-size: clamp(42px, 10vw, 60px);
   }
 
@@ -523,6 +790,92 @@
 }
 
 
+@media (max-width: 380px) {
+  .hero-heading {
+    font-size: clamp(34px, 9.5vw, 42px);
+  }
+}
+
+
+/* ========================================
+   LARGE SCREEN / 8K RESPONSIVE
+   Keeps the hero content block centered and
+   proportionate instead of looking tiny/lost
+   on ultra-wide or very high resolution
+   displays.
+======================================== */
+
+@media (min-width: 1441px) {
+  /* Continuous ratio-preserving scaling: each formula is anchored so its
+     value exactly matches the pre-existing 1920px design (no change at
+     1920px itself), then keeps the SAME proportion to the viewport all
+     the way out to 8K instead of freezing, so composition stays
+     consistent with normal desktop at any ultra-wide width. */
+  .hero {
+    padding: clamp(110px, 7.6389vw, 1173px) 0 clamp(60px, 4.1667vw, 640px);
+  }
+
+  .hero-content {
+    max-width: clamp(1500px, 92vw, 14131px);
+    padding: clamp(40px, 2.7778vw, 427px) clamp(50px, 3.4722vw, 533px);
+  }
+
+  .hero-badge {
+    gap: clamp(9px, 0.625vw, 96px);
+    padding: clamp(9px, 0.625vw, 96px) clamp(20px, 1.3889vw, 213px);
+    margin-bottom: clamp(26px, 1.8056vw, 277px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+    letter-spacing: clamp(2px, 0.1389vw, 21px);
+  }
+
+  .hero-heading {
+    font-size: clamp(94px, 6.5vw, 998px);
+    margin-bottom: clamp(25px, 1.7361vw, 267px);
+  }
+
+  .hero-description {
+    max-width: clamp(640px, 44.4444vw, 6827px);
+    font-size: clamp(19px, 1.3194vw, 203px);
+    margin-bottom: clamp(35px, 2.4306vw, 373px);
+  }
+
+  .hero-badge-dot {
+    width: clamp(7px, 0.4861vw, 75px);
+    height: clamp(7px, 0.4861vw, 75px);
+  }
+
+  .hero-buttons {
+    gap: clamp(18px, 1.25vw, 192px);
+  }
+
+  .hero-btn {
+    gap: clamp(9px, 0.625vw, 96px);
+    padding: clamp(15px, 1.0417vw, 160px) clamp(28px, 1.9444vw, 299px);
+    font-size: clamp(15px, 1.0417vw, 160px);
+  }
+
+  .hero-btn-icon {
+    width: clamp(16px, 1.1111vw, 171px);
+    height: clamp(16px, 1.1111vw, 171px);
+  }
+
+  .hero-scroll {
+    bottom: clamp(30px, 2.0833vw, 320px);
+    gap: clamp(12px, 0.8333vw, 128px);
+  }
+
+  .hero-scroll span {
+    font-size: clamp(14px, 0.9722vw, 149px);
+    letter-spacing: clamp(3px, 0.2083vw, 32px);
+  }
+
+  .scroll-line {
+    width: clamp(1px, 0.0694vw, 11px);
+    height: clamp(40px, 2.7778vw, 427px);
+  }
+}
+
+
 /* ========================================
    REDUCED MOTION ACCESSIBILITY
 ======================================== */
@@ -542,5 +895,38 @@
   .hero-content {
     translate: none !important;
     will-change: auto;
+  }
+
+  /* Several entrance animations rely on `animation-fill-mode: forwards`
+     to reach their final visible state â€” disabling the animation above
+     would otherwise freeze them at their initial (invisible/offset)
+     keyframe, so force the end state explicitly here. */
+  .hero-badge,
+  .hero-description,
+  .hero-buttons,
+  .hero-background img {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-background {
+    clip-path: none !important;
+  }
+
+  .hero-btn::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  /* Skip the looping typewriter entirely: show the full headline text
+     immediately. */
+  .hero-line-inner {
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .hero-overlay::before {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }

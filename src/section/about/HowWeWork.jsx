@@ -1,5 +1,6 @@
 
 import { useEffect } from "react";
+import { FiArrowUpRight } from "react-icons/fi";
 
 import useSectionParallax from "../../hooks/useSectionParallax";
 import Fireflies from "../../components/FireFlies";
@@ -56,12 +57,21 @@ function HowWeWork() {
           observer.unobserve(section);
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.05 }
     );
 
     observer.observe(section);
 
-    return () => observer.disconnect();
+    const revealFrame = requestAnimationFrame(() => {
+      if (section.getBoundingClientRect().top < window.innerHeight * 1.15) {
+        section.classList.add("how-we-work-visible");
+      }
+    });
+
+    return () => {
+      cancelAnimationFrame(revealFrame);
+      observer.disconnect();
+    };
   }, [sectionRef]);
 
   return (
@@ -71,7 +81,7 @@ function HowWeWork() {
       <div className="how-we-work-container">
         <header className="how-we-work-header">
           <div className="how-we-work-eyebrow">
-            <span className="how-we-work-eyebrow-line" />
+            <span className="how-we-work-eyebrow-dot" aria-hidden="true" />
             <span>04 / THE PROCESS</span>
           </div>
 
@@ -133,7 +143,7 @@ function HowWeWork() {
 
                 <div className="process-step-bottom">
                   <span>{step.detail}</span>
-                  <span className="process-step-arrow">↗</span>
+                  <span className="process-step-arrow"><FiArrowUpRight aria-hidden="true" /></span>
                 </div>
               </article>
             ))}

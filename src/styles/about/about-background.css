@@ -133,7 +133,7 @@
 
 :root[data-theme="light"] .about-page,
 :root[data-theme="light"] .about-background {
-  background: #F3EFE6;
+  background: #ECE4D4;
 }
 
 :root[data-theme="light"] .about-curves circle,
@@ -148,12 +148,12 @@
 :root[data-theme="light"] .about-curve-glows circle,
 :root[data-theme="light"] .about-curve-glows path {
   stroke: #B58A4C;
-  opacity: 0.16;
+  opacity: 0.3;
 }
 
 :root[data-theme="light"] .about-background-glow {
   background: #B58A4C;
-  opacity: 0.1;
+  opacity: 0.22;
 }
 
 :root[data-theme="light"] .about-background-vignette {

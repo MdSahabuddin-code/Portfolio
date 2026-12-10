@@ -37,6 +37,32 @@
   --hover-bg: rgba(196, 154, 74, 0.15);
 }
 
+/* ========================================
+   BRAND MARK — "S-DevWorks" WORDMARK
+   Reusable sitewide wherever the brand name
+   appears as inline text (not the logo image):
+   S + Works in gold, -Dev (hyphen included)
+   in blue — matches the navbar/footer wordmark.
+======================================== */
+
+.brand-mark-s,
+.brand-mark-works {
+  color: #d6ad55;
+}
+
+:root[data-theme="light"] .brand-mark-s,
+:root[data-theme="light"] .brand-mark-works {
+  color: #9b7942;
+}
+
+.brand-mark-dev {
+  color: #2f7fd6;
+}
+
+:root[data-theme="light"] .brand-mark-dev {
+  color: #1d5ea8;
+}
+
 /* Apply Theme */
 
 body {
@@ -46,4 +72,60 @@ body {
   transition:
     background-color 0.3s ease,
     color 0.3s ease;
+}
+
+/* ========================================
+   GOLDEN PREMIUM SCROLLBAR
+   (applies site-wide, admin + public)
+======================================== */
+
+html {
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-color) var(--bg-color);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #e8cf9c 0%,
+    var(--accent-color) 45%,
+    #9b7942 100%
+  );
+  border-radius: 10px;
+  border: 2px solid var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    #f2dcac 0%,
+    #e8cf9c 45%,
+    var(--accent-color) 100%
+  );
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--bg-color);
+}
+
+/* ========================================
+   GLOBAL LARGE-SCREEN CONTENT CEILING
+   Scales smoothly across 1080p, 4K, 8K,
+   and 16K (15360px) displays.
+======================================== */
+
+@media (min-width: 1441px) {
+  body {
+    font-size: clamp(17px, 1.1806vw, 181px);
+  }
 }

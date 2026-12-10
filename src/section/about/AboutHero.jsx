@@ -1,11 +1,21 @@
 
 import { useEffect } from "react";
+import { FiChevronDown, FiCpu, FiLayers } from "react-icons/fi";
+import { RiCodeSSlashLine, RiCompasses2Line, RiSparklingLine } from "react-icons/ri";
 
 import useSectionParallax from "../../hooks/useSectionParallax";
 import Fireflies from "../../components/FireFlies";
+import HeroConstellation from "../../components/HeroConstellation";
 
 import "../../styles/about/about-hero.css";
 import "../../styles/fireflies.css";
+
+const aboutHeroNodes = [
+  { Icon: RiCompasses2Line, label: "Design", sub: "Thoughtful UI" },
+  { Icon: RiCodeSSlashLine, label: "Clean Code", sub: "Modern Stack" },
+  { Icon: FiCpu, label: "Architecture", sub: "Built to Scale" },
+  { Icon: RiSparklingLine, label: "Experience", sub: "Human First" },
+];
 
 function AboutHero() {
   const sectionRef = useSectionParallax(1);
@@ -23,16 +33,33 @@ function AboutHero() {
           observer.unobserve(section);
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.05 }
     );
 
     observer.observe(section);
 
-    return () => observer.disconnect();
+    const revealFrame = requestAnimationFrame(() => {
+      section.classList.add("about-hero-visible");
+    });
+
+    return () => {
+      cancelAnimationFrame(revealFrame);
+      observer.disconnect();
+    };
   }, [sectionRef]);
 
   return (
     <section className="about-hero" ref={sectionRef}>
+
+      {/* Modernized Animated Studio Atmosphere */}
+      <div className="about-hero-atmosphere" aria-hidden="true">
+        <div className="about-hero-grid" />
+        <div className="about-hero-aurora about-hero-aurora--primary" />
+        <div className="about-hero-aurora about-hero-aurora--secondary" />
+        <div className="about-hero-beam" />
+        <div className="about-hero-orbit about-hero-orbit--outer" />
+        <div className="about-hero-orbit about-hero-orbit--inner" />
+      </div>
 
       {/* Floating Fireflies */}
       <Fireflies count={18} variant="founders" />
@@ -40,18 +67,36 @@ function AboutHero() {
       {/* Main Content */}
       <div className="about-hero-container">
 
-        <div className="about-hero-eyebrow">
-          <span className="about-hero-line"></span>
-          <span>THE STUDIO / OUR STORY</span>
-        </div>
+        <div className="about-hero-main">
+          <div className="about-hero-copy">
+            <div className="about-hero-eyebrow">
+              <span className="about-hero-eyebrow-dot" aria-hidden="true"></span>
+              <span>THE STUDIO / OUR STORY</span>
+            </div>
 
-        <h1 className="about-hero-title">
-          Beyond Code.
-          <br />
-          <span>Creating Digital</span>
-          <br />
-          Experiences.
-        </h1>
+            <h1 className="about-hero-title">
+              <span className="about-hero-title-line">
+                <span className="about-hero-title-line-inner">Beyond Code.</span>
+              </span>
+              <span className="about-hero-title-line">
+                <span className="about-hero-title-line-inner about-hero-accent">
+                  Creating Digital
+                </span>
+              </span>
+              <span className="about-hero-title-line">
+                <span className="about-hero-title-line-inner">Experiences.</span>
+              </span>
+            </h1>
+          </div>
+
+          <HeroConstellation
+            className="about-hero-visual"
+            CoreIcon={FiLayers}
+            eyebrow="CRAFTING"
+            title="Something Good"
+            nodes={aboutHeroNodes}
+          />
+        </div>
 
         <div className="about-hero-bottom">
 
@@ -62,7 +107,7 @@ function AboutHero() {
           </p>
 
           <div className="about-hero-scroll">
-            <span className="scroll-circle">↓</span>
+            <span className="scroll-circle"><FiChevronDown aria-hidden="true" /></span>
             <span>SCROLL TO EXPLORE</span>
           </div>
 

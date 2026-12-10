@@ -1,10 +1,11 @@
 
 import { useEffect, useRef, useState } from "react";
+import { FiArrowUpRight } from "react-icons/fi";
 
 import "../../styles/studio-intro.css";
 import "../../styles/fireflies.css";
 
-import studioBg from "../../assets/images/studio-bg.png";
+import studioBg from "../../assets/images/studio-bg.webp";
 import useSectionParallax from "../../hooks/useSectionParallax";
 import Fireflies from "../../components/FireFlies";
 
@@ -144,7 +145,12 @@ function StudioIntro() {
         className="studio-parallax-bg"
         aria-hidden="true"
       >
-        <img src={studioBg} alt="" />
+        <img
+          src={studioBg}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
       </div>
 
       {/* LAYER 2: ABSTRACT SHAPES */}
@@ -225,7 +231,7 @@ function StudioIntro() {
 
         <div className="studio-bottom">
           <span>CREATIVITY × TECHNOLOGY</span>
-          <span>BUILT WITH PURPOSE ↗</span>
+          <span>BUILT WITH PURPOSE <FiArrowUpRight aria-hidden="true" /></span>
         </div>
       </div>
     </section>

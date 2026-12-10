@@ -1,4 +1,4 @@
-
+﻿
 /* ========================================
    GLOBAL CURSOR GLOW
    S-DEVWORKS
@@ -60,4 +60,11 @@ html[data-theme="light"] .global-cursor-glow {
 
   filter: blur(22px);
   mix-blend-mode: multiply;
+}
+
+@media (min-width: 1441px) {
+  .global-cursor-glow {
+    width: clamp(650px, 45.1389vw, 6933px);
+    height: clamp(650px, 45.1389vw, 6933px);
+  }
 }

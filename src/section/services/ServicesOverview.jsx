@@ -1,8 +1,10 @@
 
 import { useEffect } from "react";
+import { FiArrowUpRight } from "react-icons/fi";
 
 import useSectionParallax from "../../hooks/useSectionParallax";
 import Fireflies from "../../components/FireFlies";
+import NeonShowcaseFrame from "../../components/NeonShowcaseFrame";
 
 import "../../styles/services/services-overview.css";
 import "../../styles/fireflies.css";
@@ -10,6 +12,7 @@ import "../../styles/fireflies.css";
 const services = [
   {
     number: "01",
+    theme: "mint",
     title: "Web Development",
     description:
       "We create thoughtful, responsive websites and web experiences that help businesses establish their digital presence and turn ideas into functional online solutions.",
@@ -24,6 +27,7 @@ const services = [
   },
   {
     number: "02",
+    theme: "violet",
     title: "Application Development",
     description:
       "From mobile experiences to desktop tools, we develop applications designed around practical needs, usability, and the way people work.",
@@ -38,6 +42,7 @@ const services = [
   },
   {
     number: "03",
+    theme: "solar",
     title: "Custom Software",
     description:
       "Every business has its own workflow. We build tailored software solutions that simplify operations, organise information, and make everyday tasks easier to manage.",
@@ -52,6 +57,7 @@ const services = [
   },
   {
     number: "04",
+    theme: "ocean",
     title: "Academic Projects",
     description:
       "We support students in turning academic ideas into working software through practical development assistance, technical guidance, and project mentoring.",
@@ -80,10 +86,15 @@ function ServicesOverview() {
           observer.unobserve(section);
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.04 }
     );
 
     observer.observe(section);
+
+    const rect = section.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      section.classList.add("services-overview-visible");
+    }
 
     return () => observer.disconnect();
   }, [sectionRef]);
@@ -95,7 +106,7 @@ function ServicesOverview() {
       <div className="services-overview-container">
         <div className="services-overview-heading">
           <div className="services-overview-eyebrow">
-            <span className="services-overview-line" />
+            <span className="services-overview-eyebrow-dot" aria-hidden="true" />
             <span>02 / OUR EXPERTISE</span>
           </div>
 
@@ -118,33 +129,34 @@ function ServicesOverview() {
         <div className="services-overview-list">
           {services.map((service) => (
             <article
-              className="service-overview-item"
+              className={`service-overview-item neon-card-slot neon-card-slot--wide neon-card-slot--${service.theme}`}
               key={service.number}
             >
-              <div className="service-overview-number">
-                {service.number}
-              </div>
+              <NeonShowcaseFrame icon={<FiArrowUpRight aria-hidden="true" />}>
+                <div className="service-overview-row">
+                  <div className="service-overview-number">
+                    {service.number}
+                  </div>
 
-              <div className="service-overview-content">
-                <div className="service-overview-title-row">
-                  <h3>{service.title}</h3>
-                  <span className="service-overview-arrow">
-                    ↗
-                  </span>
+                  <div className="service-overview-content">
+                    <div className="service-overview-title-row">
+                      <h3>{service.title}</h3>
+                    </div>
+
+                    <p className="service-overview-description">
+                      {service.description}
+                    </p>
+
+                    <div className="service-overview-tags">
+                      {service.capabilities.map((capability) => (
+                        <span key={capability}>
+                          {capability}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-
-                <p className="service-overview-description">
-                  {service.description}
-                </p>
-
-                <div className="service-overview-tags">
-                  {service.capabilities.map((capability) => (
-                    <span key={capability}>
-                      {capability}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              </NeonShowcaseFrame>
             </article>
           ))}
         </div>

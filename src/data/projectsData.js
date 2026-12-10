@@ -1,4 +1,8 @@
 
+import projectOneImg from "../assets/projects-img/1.webp";
+import projectTwoImg from "../assets/projects-img/2.webp";
+import projectThreeImg from "../assets/projects-img/3.webp";
+
 const projectsData = [
   {
     id: 1,
@@ -12,7 +16,7 @@ const projectsData = [
     developedBy: ["Md Sahabuddin"],
     githubUrl: "",
     youtubeUrl: "",
-    thumbnail: "/src/assets/projects-img/1.png",
+    thumbnail: projectOneImg,
     featured: true,
   },
   {
@@ -27,7 +31,7 @@ const projectsData = [
     developedBy: ["S-DevWorks"],
     githubUrl: "",
     youtubeUrl: "",
-    thumbnail: "/src/assets/projects-img/2.png",
+    thumbnail: projectTwoImg,
     featured: false,
   },
   {
@@ -42,7 +46,7 @@ const projectsData = [
     developedBy: ["S-DevWorks"],
     githubUrl: "",
     youtubeUrl: "",
-    thumbnail: "/src/assets/projects-img/3.JPG",
+    thumbnail: projectThreeImg,
     featured: false,
   },
 ];

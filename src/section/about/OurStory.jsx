@@ -38,7 +38,7 @@ function OurStory() {
         {/* LEFT — EDITORIAL HEADING */}
         <div className="our-story-heading">
           <div className="our-story-eyebrow story-reveal" style={{ "--delay": "0s" }}>
-            <span className="our-story-line" />
+            <span className="our-story-eyebrow-dot" aria-hidden="true" />
             <span>02 / THE BEGINNING</span>
           </div>
 

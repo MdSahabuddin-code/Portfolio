@@ -1,15 +1,17 @@
 
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { FiArrowUpRight } from "react-icons/fi";
 
 import "../../styles/featured-projects.css";
 import "../../styles/fireflies.css";
 
 import Fireflies from "../../components/FireFlies";
 
-import projectsBg from "../../assets/projects-img/project-bg.png";
-import aureliaImage from "../../assets/projects-img/1.png";
-import noireImage from "../../assets/projects-img/2.png";
-import nexoraImage from "../../assets/projects-img/3.JPG";
+import projectsBg from "../../assets/projects-img/project-bg.webp";
+import aureliaImage from "../../assets/projects-img/1.webp";
+import noireImage from "../../assets/projects-img/2.webp";
+import nexoraImage from "../../assets/projects-img/3.webp";
 
 const projects = [
   {
@@ -405,6 +407,8 @@ function FeaturedProjects() {
             alt=""
             className="projects-background-image"
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
           />
 
           <div className="projects-background-overlay" />
@@ -540,12 +544,12 @@ function FeaturedProjects() {
 
                     </div>
 
-                    <a
-                      href="#contact"
+                    <Link
+                      to="/contact"
                       className="project-link"
                     >
-                      START A PROJECT <span>↗</span>
-                    </a>
+                      START A PROJECT <span><FiArrowUpRight aria-hidden="true" /></span>
+                    </Link>
 
                   </div>
 
@@ -558,6 +562,8 @@ function FeaturedProjects() {
                         src={project.image}
                         alt={project.imageAlt}
                         className="project-image"
+                        loading="lazy"
+                        decoding="async"
                       />
 
                     </div>

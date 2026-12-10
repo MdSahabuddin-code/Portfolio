@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
+import { FiArrowUpRight } from "react-icons/fi";
 
 import "../../styles/contact-cta.css";
 import "../../styles/fireflies.css";
@@ -94,7 +95,7 @@ const ContactCTA = () => {
 
       {/* Decorative background typography */}
       <div className="cta-decoration">
-        S—DEVWORKS
+        S-DevWorks
       </div>
 
       {/* Main content */}
@@ -109,7 +110,8 @@ const ContactCTA = () => {
         {/* Top information */}
         <div className="cta-top">
           <span className="cta-eyebrow">
-            HAVE A PROJECT IN MIND?
+            <span className="cta-eyebrow-dot" aria-hidden="true" />
+            <span>HAVE A PROJECT IN MIND?</span>
           </span>
 
           <span className="cta-number">
@@ -169,10 +171,10 @@ const ContactCTA = () => {
         <div className="cta-bottom">
           <a
             href="/contact"
-            className="cta-button"
+            className="cta-button shine-btn"
           >
             <span>Start a project</span>
-            <span className="cta-arrow">↗</span>
+            <span className="cta-arrow"><FiArrowUpRight aria-hidden="true" /></span>
           </a>
 
           <span className="cta-brand">

@@ -1,4 +1,4 @@
-
+﻿
 /* ========================================
    ABOUT HERO
    EDITORIAL STUDIO INTRODUCTION
@@ -10,6 +10,10 @@
   --about-text: #F3EFE6;
   --about-muted: #A9A398;
   --about-gold: #D6BD8B;
+  --about-blue: #2F7FD6;
+  --about-orbit-border: rgba(214, 189, 139, 0.24);
+  --about-orbit-glow: rgba(214, 189, 139, 0.14);
+  --about-grid-line: rgba(214, 189, 139, 0.065);
 
   position: relative;
   isolation: isolate;
@@ -20,12 +24,222 @@
   display: flex;
   align-items: center;
 
+  padding: 150px 7vw 85px;
+
   overflow: hidden;
 
   /* Background is now shared by the About page */
   background: transparent;
 
   color: var(--about-text);
+}
+
+/* ========================================
+   MODERN ANIMATED ATMOSPHERE
+======================================== */
+
+.about-hero-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.about-hero-grid {
+  position: absolute;
+  inset: -12%;
+
+  background-image:
+    linear-gradient(to right, var(--about-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--about-grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+
+  mask-image: radial-gradient(ellipse 75% 75% at 68% 48%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 68% 48%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 88%);
+
+  animation: aboutHeroGridDrift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes aboutHeroGridDrift {
+  0% {
+    transform: translate3d(-18px, -12px, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(18px, 14px, 0) scale(1.04);
+  }
+}
+
+.about-hero-aurora {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.about-hero-aurora--primary {
+  top: -10%;
+  right: -6%;
+  width: 680px;
+  height: 680px;
+
+  background: radial-gradient(
+    circle,
+    var(--about-orbit-glow) 0%,
+    rgba(214, 189, 139, 0.05) 45%,
+    transparent 72%
+  );
+  filter: blur(55px);
+
+  animation: aboutHeroAuroraOne 14s ease-in-out infinite alternate;
+}
+
+.about-hero-aurora--secondary {
+  bottom: -18%;
+  left: -8%;
+  width: 560px;
+  height: 560px;
+
+  background: radial-gradient(
+    circle,
+    rgba(47, 127, 214, 0.14) 0%,
+    rgba(214, 189, 139, 0.05) 46%,
+    transparent 74%
+  );
+  filter: blur(65px);
+
+  animation: aboutHeroAuroraTwo 17s ease-in-out infinite alternate;
+}
+
+@keyframes aboutHeroAuroraOne {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-55px, 38px, 0) scale(1.12);
+  }
+}
+
+@keyframes aboutHeroAuroraTwo {
+  0% {
+    opacity: 0.65;
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  100% {
+    opacity: 0.95;
+    transform: translate3d(50px, -35px, 0) scale(0.92);
+  }
+}
+
+.about-hero-beam {
+  position: absolute;
+  top: -35%;
+  right: 12%;
+  width: 460px;
+  height: 170%;
+
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(214, 189, 139, 0.06) 50%,
+    transparent 100%
+  );
+  filter: blur(28px);
+
+  transform: rotate(22deg) translate3d(-120px, 0, 0);
+  animation: aboutHeroBeamSweep 15s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes aboutHeroBeamSweep {
+  0% {
+    opacity: 0.35;
+    transform: rotate(22deg) translate3d(-120px, -25px, 0);
+  }
+  100% {
+    opacity: 0.85;
+    transform: rotate(22deg) translate3d(110px, 25px, 0);
+  }
+}
+
+.about-hero-orbit {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.about-hero-orbit--outer {
+  top: 10%;
+  right: -130px;
+  width: 580px;
+  height: 580px;
+
+  border: 1px dashed var(--about-orbit-border);
+  box-shadow:
+    0 0 90px var(--about-orbit-glow),
+    inset 0 0 70px rgba(214, 189, 139, 0.03);
+
+  animation: aboutHeroOrbitSpin 36s linear infinite;
+}
+
+.about-hero-orbit--outer::after {
+  content: "";
+  position: absolute;
+  top: 14%;
+  left: 14%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+
+  background: var(--about-gold);
+  box-shadow: 0 0 18px 4px rgba(214, 189, 139, 0.55);
+}
+
+.about-hero-orbit--inner {
+  top: 20%;
+  right: -45px;
+  width: 410px;
+  height: 410px;
+
+  border: 1px solid var(--about-orbit-border);
+  opacity: 0.65;
+
+  animation: aboutHeroOrbitSpinReverse 24s linear infinite;
+}
+
+.about-hero-orbit--inner::after {
+  content: "";
+  position: absolute;
+  right: 12%;
+  bottom: 15%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: var(--about-blue);
+  box-shadow: 0 0 16px 3px rgba(47, 127, 214, 0.45);
+}
+
+@keyframes aboutHeroOrbitSpin {
+  from {
+    transform: rotate(0deg) translate3d(0, -10px, 0);
+  }
+  to {
+    transform: rotate(360deg) translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes aboutHeroOrbitSpinReverse {
+  from {
+    transform: rotate(360deg) translate3d(0, 10px, 0);
+  }
+  to {
+    transform: rotate(0deg) translate3d(0, 10px, 0);
+  }
 }
 
 /* ========================================
@@ -40,7 +254,28 @@
   max-width: 1440px;
 
   margin: 0 auto;
-  padding: 170px 9% 110px;
+  padding: 0;
+}
+
+.about-hero-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.78fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.about-hero-copy {
+  min-width: 0;
+}
+
+.about-hero-visual {
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  transform: translateY(25px);
+  transition:
+    opacity 1s ease 0.35s,
+    transform 1s ease 0.35s;
 }
 
 /* ========================================
@@ -48,15 +283,22 @@
 ======================================== */
 
 .about-hero-eyebrow {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 9px;
 
+  padding: 8px 18px;
   margin-bottom: 35px;
+
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 230, 0.35);
+  background: rgba(243, 239, 230, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 
   color: var(--about-gold);
 
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 3px;
 
@@ -68,11 +310,100 @@
     transform 0.8s ease;
 }
 
-.about-hero-line {
-  width: 42px;
-  height: 1px;
+:root[data-theme="light"] .about-hero-eyebrow {
+  border-color: rgba(23, 23, 23, 0.18);
+  background: rgba(23, 23, 23, 0.06);
+}
+
+.about-hero-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
 
   background: var(--about-gold);
+  box-shadow: 0 0 10px 2px rgba(214, 189, 139, 0.35);
+
+  animation: aboutEyebrowDotPulse 2s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .about-hero-eyebrow-dot {
+  box-shadow: 0 0 10px 2px rgba(155, 121, 66, 0.3);
+}
+
+@keyframes aboutEyebrowDotPulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ========================================
+   TAGLINE BADGE
+   Matches the Home hero pill treatment,
+   recolored with the page's own gold.
+======================================== */
+
+.about-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 9px 20px;
+  margin-bottom: 26px;
+
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 230, 0.35);
+  background: rgba(243, 239, 230, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  color: var(--about-text);
+
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+
+  opacity: 0;
+  transform: translateY(20px);
+
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+:root[data-theme="light"] .about-hero-badge {
+  border-color: rgba(23, 23, 23, 0.18);
+  background: rgba(23, 23, 23, 0.06);
+  box-shadow: 0 2px 14px -6px rgba(23, 23, 23, 0.25);
+}
+
+.about-hero-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: var(--about-gold);
+  box-shadow: 0 0 10px 2px rgba(214, 189, 139, 0.35);
+
+  animation: aboutHeroBadgePulse 2s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .about-hero-badge-dot {
+  box-shadow: 0 0 10px 2px rgba(155, 121, 66, 0.3);
+}
+
+@keyframes aboutHeroBadgePulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 /* ========================================
@@ -88,7 +419,7 @@
 
   font-size: clamp(52px, 7.2vw, 108px);
   font-weight: 400;
-  line-height: 1.08;
+  line-height: 1.16;
 
   letter-spacing: -3px;
 
@@ -106,9 +437,70 @@
   will-change: transform, translate;
 }
 
-.about-hero-title span {
+/* ========================================
+   HEADLINE â€” TYPEWRITER REVEAL
+   Mirrors the Home hero: each line sits in an
+   overflow-hidden mask and "types" itself out via
+   a growing clip width, holds, erases, and retypes,
+   looping forever at an unhurried pace.
+======================================== */
+
+.about-hero-title-line {
+  display: block;
+  overflow: hidden;
+
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+}
+
+.about-hero-title-line-inner {
+  display: inline-block;
+
+  overflow: hidden;
+  white-space: nowrap;
+
+  width: max-content;
+  max-width: 100%;
+
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  /* Extra right-hand buffer so italic glyphs (whose ink slants past their
+     logical advance width) aren't clipped by this element's own
+     overflow:hidden once the width:max-content box is measured. */
+  padding-right: 0.15em;
+
+  vertical-align: bottom;
+
+  /* Reveal is driven by clip-path (a % of this element's own content box),
+     so it always matches the real rendered text width at any breakpoint,
+     font-size, or letter-spacing instead of guessing a fixed "ch" width. */
+  clip-path: inset(0 100% 0 0);
+}
+
+.about-hero-accent {
   color: var(--about-gold);
   font-style: italic;
+}
+
+/* Each line only starts "typing" once the previous line has fully typed
+   itself out (delay = previous line's start + its own type-out time + a
+   short pause), so the three lines never type in parallel. All three
+   still share one 7.35s loop and hold together before erasing as a group. */
+.about-hero-title-line:nth-child(1) .about-hero-title-line-inner {
+  animation: aboutTypeLine 0.85s steps(13, end) 0.2s 1 forwards;
+}
+
+.about-hero-title-line:nth-child(2) .about-hero-title-line-inner {
+  animation: aboutTypeLine 1.05s steps(17, end) 1.05s 1 forwards;
+}
+
+.about-hero-title-line:nth-child(3) .about-hero-title-line-inner {
+  animation: aboutTypeLine 0.85s steps(13, end) 2.1s 1 forwards;
+}
+
+@keyframes aboutTypeLine {
+  0% { clip-path: inset(0 100% 0 0); }
+  100% { clip-path: inset(0 0% 0 0); }
 }
 
 /* ========================================
@@ -154,7 +546,7 @@
 
   color: var(--about-muted);
 
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 2px;
 
@@ -223,7 +615,9 @@
 ======================================== */
 
 .about-hero-visible .about-hero-eyebrow,
+.about-hero-visible .about-hero-badge,
 .about-hero-visible .about-hero-title,
+.about-hero-visible .about-hero-visual,
 .about-hero-visible .about-hero-bottom {
   opacity: 1;
   transform: translateY(0);
@@ -235,9 +629,31 @@
 
 :root[data-theme="light"] .about-hero {
   --about-bg: #F3EFE6;
-  --about-text: #171717;
+  --about-text: #1d5ea8;
   --about-muted: #716B61;
   --about-gold: #9B7942;
+  --about-blue: #1d5ea8;
+  --about-orbit-border: rgba(155, 121, 66, 0.34);
+  --about-orbit-glow: rgba(155, 121, 66, 0.22);
+  --about-grid-line: rgba(155, 121, 66, 0.11);
+}
+
+:root[data-theme="light"] .about-hero-beam {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(155, 121, 66, 0.085) 50%,
+    transparent 100%
+  );
+}
+
+:root[data-theme="light"] .about-hero-aurora--secondary {
+  background: radial-gradient(
+    circle,
+    rgba(29, 94, 168, 0.12) 0%,
+    rgba(155, 121, 66, 0.07) 48%,
+    transparent 74%
+  );
 }
 
 :root[data-theme="light"] .about-hero-number {
@@ -253,8 +669,42 @@
 ======================================== */
 
 @media (max-width: 900px) {
+  .about-hero {
+    padding: 150px 7vw 95px;
+  }
+
   .about-hero-container {
-    padding: 160px 7% 100px;
+    padding: 0;
+  }
+
+  .about-hero-main {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .about-hero-visual {
+    justify-content: center;
+  }
+
+  .about-hero-grid {
+    background-size: 52px 52px;
+  }
+
+  .about-hero-orbit--outer {
+    width: 430px;
+    height: 430px;
+    right: -130px;
+  }
+
+  .about-hero-orbit--inner {
+    width: 300px;
+    height: 300px;
+    right: -75px;
+  }
+
+  .about-hero-aurora--primary {
+    width: 480px;
+    height: 480px;
   }
 
   .about-hero-title {
@@ -275,22 +725,79 @@
 @media (max-width: 600px) {
   .about-hero {
     min-height: 90svh;
+    padding: 140px 7vw 85px;
   }
 
   .about-hero-container {
-    padding: 150px 7% 90px;
+    padding: 0;
+  }
+
+  .about-hero-grid {
+    background-size: 42px 42px;
+    opacity: 0.75;
+  }
+
+  .about-hero-aurora--primary {
+    width: 320px;
+    height: 320px;
+    top: -6%;
+    right: -18%;
+    filter: blur(42px);
+  }
+
+  .about-hero-aurora--secondary {
+    width: 280px;
+    height: 280px;
+    bottom: -10%;
+    left: -20%;
+    filter: blur(42px);
+  }
+
+  .about-hero-beam {
+    width: 240px;
+    opacity: 0.45;
+  }
+
+  .about-hero-orbit--outer {
+    top: 8%;
+    right: -115px;
+    width: 280px;
+    height: 280px;
+    opacity: 0.7;
+  }
+
+  .about-hero-orbit--inner {
+    top: 15%;
+    right: -75px;
+    width: 195px;
+    height: 195px;
+    opacity: 0.55;
   }
 
   .about-hero-eyebrow {
+    padding: 7px 14px;
     font-size: 9px;
     letter-spacing: 2px;
     margin-bottom: 28px;
   }
 
+  .about-hero-badge {
+    padding: 7px 15px;
+    margin-bottom: 20px;
+
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+
   .about-hero-title {
-    font-size: clamp(43px, 11vw, 65px);
+    font-size: clamp(34px, 9.6vw, 56px);
     line-height: 1.12;
-    letter-spacing: -1.8px;
+    letter-spacing: -1.5px;
+  }
+
+  .about-hero-title-line-inner {
+    white-space: normal;
+    width: auto;
   }
 
   .about-hero-bottom {
@@ -319,13 +826,150 @@
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
+  .about-hero-grid,
+  .about-hero-aurora,
+  .about-hero-beam,
+  .about-hero-orbit {
+    animation: none !important;
+  }
+
   .about-hero-title {
     transform: none;
     translate: none;
     will-change: auto;
   }
 
+  .about-hero-badge {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .about-hero-badge-dot {
+    animation: none !important;
+  }
+
+  .about-hero-eyebrow-dot {
+    animation: none !important;
+  }
+
   .scroll-circle {
     animation: none;
+  }
+
+  .about-hero-title-line-inner {
+    clip-path: none !important;
+    animation: none !important;
+  }
+}
+
+/* ========================================
+   ULTRA-WIDE / LARGE SCREEN RESPONSIVE
+   Ratio-preserving: anchored to 1440px desktop
+   and scales seamlessly up to 16K (15360px),
+   matching Services & Contact Hero positioning.
+======================================== */
+@media (min-width: 1441px) {
+  .about-hero {
+    padding: clamp(150px, 10.4167vw, 1600px) 7vw clamp(85px, 5.9028vw, 907px);
+  }
+
+  .about-hero-grid {
+    background-size: clamp(64px, 4.4444vw, 683px) clamp(64px, 4.4444vw, 683px);
+  }
+
+  .about-hero-aurora--primary {
+    width: clamp(680px, 47.2222vw, 7253px);
+    height: clamp(680px, 47.2222vw, 7253px);
+    filter: blur(clamp(55px, 3.8194vw, 587px));
+  }
+
+  .about-hero-aurora--secondary {
+    width: clamp(560px, 38.8889vw, 5973px);
+    height: clamp(560px, 38.8889vw, 5973px);
+    filter: blur(clamp(65px, 4.5139vw, 693px));
+  }
+
+  .about-hero-beam {
+    width: clamp(460px, 31.9444vw, 4907px);
+    filter: blur(clamp(28px, 1.9444vw, 299px));
+  }
+
+  .about-hero-orbit--outer {
+    right: calc(-1 * clamp(130px, 9.0278vw, 1387px));
+    width: clamp(580px, 40.2778vw, 6187px);
+    height: clamp(580px, 40.2778vw, 6187px);
+  }
+
+  .about-hero-orbit--outer::after {
+    width: clamp(9px, 0.625vw, 96px);
+    height: clamp(9px, 0.625vw, 96px);
+  }
+
+  .about-hero-orbit--inner {
+    right: calc(-1 * clamp(45px, 3.125vw, 480px));
+    width: clamp(410px, 28.4722vw, 4373px);
+    height: clamp(410px, 28.4722vw, 4373px);
+  }
+
+  .about-hero-orbit--inner::after {
+    width: clamp(7px, 0.4861vw, 75px);
+    height: clamp(7px, 0.4861vw, 75px);
+  }
+
+  .about-hero-container {
+    max-width: clamp(1440px, 86vw, 13210px);
+    padding: 0;
+  }
+
+  .about-hero-main {
+    gap: clamp(48px, 3.3333vw, 512px);
+  }
+
+  .about-hero-title {
+    font-size: clamp(104px, 7.2vw, 1106px);
+  }
+
+  .about-hero-eyebrow {
+    gap: clamp(9px, 0.625vw, 96px);
+    padding: clamp(8px, 0.5556vw, 85px) clamp(18px, 1.25vw, 192px);
+    margin-bottom: clamp(35px, 2.4306vw, 373px);
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .about-hero-eyebrow-dot,
+  .about-hero-badge-dot {
+    width: clamp(7px, 0.4861vw, 75px);
+    height: clamp(7px, 0.4861vw, 75px);
+  }
+
+  .about-hero-badge {
+    gap: clamp(9px, 0.625vw, 96px);
+    padding: clamp(9px, 0.625vw, 96px) clamp(20px, 1.3889vw, 213px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .about-hero-bottom {
+    gap: clamp(40px, 2.7778vw, 427px);
+    margin-top: clamp(55px, 3.8194vw, 587px);
+  }
+
+  .about-hero-description {
+    max-width: clamp(480px, 33.3333vw, 5120px);
+    font-size: clamp(17px, 1.1806vw, 181px);
+  }
+
+  .about-hero-scroll {
+    gap: clamp(13px, 0.9028vw, 139px);
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .scroll-circle {
+    width: clamp(38px, 2.6389vw, 405px);
+    height: clamp(38px, 2.6389vw, 405px);
+    font-size: clamp(18px, 1.25vw, 192px);
+  }
+
+  .about-hero-number {
+    font-size: clamp(260px, 18.0556vw, 2773px);
   }
 }

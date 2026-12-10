@@ -1,8 +1,10 @@
 
 import { useEffect } from "react";
+import { FiArrowUpRight } from "react-icons/fi";
 
 import useSectionParallax from "../../hooks/useSectionParallax";
 import Fireflies from "../../components/FireFlies";
+import NeonShowcaseFrame from "../../components/NeonShowcaseFrame";
 
 import "../../styles/services/products-and-academic.css";
 import "../../styles/fireflies.css";
@@ -10,6 +12,7 @@ import "../../styles/fireflies.css";
 const products = [
   {
     number: "01",
+    theme: "mint",
     name: "Inventory Management",
     description:
       "Organise products, monitor stock movements, manage suppliers, and keep business inventory under control.",
@@ -17,6 +20,7 @@ const products = [
   },
   {
     number: "02",
+    theme: "violet",
     name: "Billing & POS",
     description:
       "Simplify everyday sales with billing, invoice generation, transaction records, and point-of-sale workflows.",
@@ -24,6 +28,7 @@ const products = [
   },
   {
     number: "03",
+    theme: "solar",
     name: "Business Management",
     description:
       "Bring essential business operations together through practical tools for customers, employees, and daily records.",
@@ -40,6 +45,15 @@ const academicServices = [
   "Documentation, demonstration and deployment support",
 ];
 
+const academicPillars = [
+  "Java",
+  "Python",
+  "PHP",
+  "SQL",
+  "Web & Mobile",
+  "Docs & Deploy",
+];
+
 function ProductsAndAcademic() {
   const sectionRef = useSectionParallax(0.35);
 
@@ -54,12 +68,21 @@ function ProductsAndAcademic() {
           observer.unobserve(section);
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.02 }
     );
 
     observer.observe(section);
 
-    return () => observer.disconnect();
+    const revealFrame = requestAnimationFrame(() => {
+      if (section.getBoundingClientRect().top < window.innerHeight * 1.15) {
+        section.classList.add("products-academic-visible");
+      }
+    });
+
+    return () => {
+      cancelAnimationFrame(revealFrame);
+      observer.disconnect();
+    };
   }, [sectionRef]);
 
   return (
@@ -74,7 +97,7 @@ function ProductsAndAcademic() {
         {/* SECTION HEADING */}
         <div className="products-academic-heading">
           <div className="products-academic-eyebrow">
-            <span className="products-academic-line" />
+            <span className="products-academic-eyebrow-dot" aria-hidden="true" />
             <span>04 / BEYOND CLIENT PROJECTS</span>
           </div>
 
@@ -117,23 +140,25 @@ function ProductsAndAcademic() {
           <div className="product-list">
             {products.map((product) => (
               <article
-                className="product-item"
+                className={`product-item neon-card-slot neon-card-slot--wide neon-card-slot--${product.theme}`}
                 key={product.number}
               >
-                <span className="product-number">
-                  {product.number}
-                </span>
+                <NeonShowcaseFrame icon={<FiArrowUpRight aria-hidden="true" />}>
+                  <div className="product-item-row">
+                    <span className="product-number">
+                      {product.number}
+                    </span>
 
-                <div className="product-content">
-                  <h4>{product.name}</h4>
-                  <p>{product.description}</p>
-                </div>
+                    <div className="product-content">
+                      <h4>{product.name}</h4>
+                      <p>{product.description}</p>
+                    </div>
 
-                <span className="product-status">
-                  {product.status}
-                </span>
-
-                <span className="product-arrow">↗</span>
+                    <span className="product-status">
+                      {product.status}
+                    </span>
+                  </div>
+                </NeonShowcaseFrame>
               </article>
             ))}
           </div>
@@ -150,32 +175,51 @@ function ProductsAndAcademic() {
         {/* ACADEMIC SUPPORT */}
         <div className="academic-area">
           <div className="academic-visual">
-            <span className="academic-visual-index">
-              02 / ACADEMIC SUPPORT
-            </span>
+            <div className="academic-visual-top">
+              <span className="academic-visual-index">
+                <span className="academic-visual-dot" aria-hidden="true" />
+                <span>02 / ACADEMIC SUPPORT</span>
+              </span>
 
-            <div className="academic-visual-mark">
-              <span>&lt;</span>
-              <span>/</span>
-              <span>&gt;</span>
+              <span className="academic-visual-badge">MENTORSHIP</span>
+            </div>
+
+            <div className="academic-visual-stage">
+              <div className="academic-orbit academic-orbit--outer" aria-hidden="true" />
+              <div className="academic-orbit academic-orbit--inner" aria-hidden="true" />
+
+              <div className="academic-visual-mark" aria-hidden="true">
+                <span>&lt;</span>
+                <span>/</span>
+                <span>&gt;</span>
+              </div>
+
+              <div className="academic-tech-pills">
+                {academicPillars.map((pillar) => (
+                  <span key={pillar}>{pillar}</span>
+                ))}
+              </div>
             </div>
 
             <div className="academic-visual-bottom">
               <span>LEARN</span>
+              <span className="academic-visual-sep" aria-hidden="true" />
               <span>BUILD</span>
+              <span className="academic-visual-sep" aria-hidden="true" />
               <span>UNDERSTAND</span>
             </div>
           </div>
 
           <div className="academic-content">
-            <span className="academic-label">
-              LEARN THROUGH BUILDING
-            </span>
+            <div className="academic-label">
+              <span className="academic-label-dot" aria-hidden="true" />
+              <span>LEARN THROUGH BUILDING</span>
+            </div>
 
             <h3>
               Academic Projects
               <br />
-              <em>& Student Support.</em>
+              <em>&amp; Student Support.</em>
             </h3>
 
             <p className="academic-description">
@@ -187,24 +231,33 @@ function ProductsAndAcademic() {
 
             <div className="academic-list">
               {academicServices.map((service, index) => (
-                <div
+                <article
                   className="academic-list-item"
                   key={service}
                 >
-                  <span>
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
+                  <div className="academic-list-head">
+                    <span className="academic-list-index">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+
+                    <span className="academic-list-arrow">
+                      <FiArrowUpRight aria-hidden="true" />
+                    </span>
+                  </div>
+
                   <p>{service}</p>
-                  <span className="academic-list-arrow">↗</span>
-                </div>
+                </article>
               ))}
             </div>
 
-            <p className="academic-note">
-              Our approach focuses on guidance and practical
-              learning, helping students understand and take
-              ownership of their own work.
-            </p>
+            <div className="academic-note">
+              <span className="academic-note-dot" aria-hidden="true" />
+              <p>
+                Our approach focuses on guidance and practical
+                learning, helping students understand and take
+                ownership of their own work.
+              </p>
+            </div>
           </div>
         </div>
 

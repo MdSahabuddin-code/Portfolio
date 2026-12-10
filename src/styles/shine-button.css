@@ -1,0 +1,70 @@
+/* ========================================
+   SHARED "METALLIC SHINE" BUTTON TREATMENT
+   Reusable pill-rounded + looping gold sheen,
+   matching the Home hero buttons. Apply the
+   `.shine-btn` class alongside a component's own
+   button class to opt it into this look.
+======================================== */
+
+.shine-btn,
+.shine-btn:visited,
+.shine-btn:hover,
+.shine-btn:focus,
+.shine-btn:active {
+  text-decoration: none;
+}
+
+.shine-btn {
+  position: relative;
+
+  border-radius: 999px !important;
+
+  overflow: hidden;
+}
+
+.shine-btn::after {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: -60%;
+
+  width: 45%;
+  height: 100%;
+
+  background: linear-gradient(
+    115deg,
+    transparent,
+    rgba(214, 189, 139, 0.55),
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  transform: skewX(-22deg);
+
+  pointer-events: none;
+
+  animation: shineBtnSweep 4.4s ease-in-out infinite;
+}
+
+.shine-btn:nth-of-type(2n)::after {
+  animation-delay: 1.3s;
+}
+
+@keyframes shineBtnSweep {
+  0%,
+  8% {
+    left: -60%;
+  }
+
+  45%,
+  100% {
+    left: 130%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine-btn::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

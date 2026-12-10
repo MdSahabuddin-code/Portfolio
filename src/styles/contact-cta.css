@@ -1,4 +1,4 @@
-
+﻿
 /* ========================================
    CONTACT CTA
    CINEMATIC TYPEWRITER SECTION
@@ -148,17 +148,56 @@
 }
 
 .cta-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 8px 18px;
+  margin-bottom: 0;
+
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 230, 0.35);
+  background: rgba(243, 239, 230, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
   font-family: "Inter", sans-serif;
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: 3px;
   color: var(--cta-gold);
   transition: color 0.55s ease;
 }
 
+:root[data-theme="light"] .cta-eyebrow {
+  border-color: rgba(23, 23, 23, 0.18);
+  background: rgba(23, 23, 23, 0.06);
+}
+
+.cta-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: var(--cta-gold);
+  box-shadow: 0 0 10px 2px var(--cta-glow);
+
+  animation: ctaEyebrowDotPulse 2s ease-in-out infinite;
+}
+
+@keyframes ctaEyebrowDotPulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
 .cta-number {
   font-family: "Inter", sans-serif;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 2px;
   color: var(--cta-muted);
   transition: color 0.55s ease;
@@ -303,11 +342,11 @@
   background: var(--cta-gold);
   color: var(--cta-button-text);
 
-  border-radius: 50px;
+  border-radius: 999px;
   text-decoration: none;
 
   font-family: "Inter", sans-serif;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 
   transition:
@@ -337,7 +376,7 @@
 
 .cta-brand {
   font-family: "Inter", sans-serif;
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: 3px;
   color: var(--cta-muted);
@@ -440,7 +479,8 @@
   }
 
   .cta-eyebrow {
-    font-size: 10px;
+    padding: 7px 14px;
+    font-size: 12.5px;
     letter-spacing: 2px;
   }
 }
@@ -465,6 +505,7 @@
   }
 
   .cta-eyebrow {
+    padding: 7px 14px;
     font-size: 9px;
     letter-spacing: 2px;
   }
@@ -536,8 +577,12 @@
   }
 
   .cta-heading {
-    font-size: clamp(32px, 8.8vw, 36px);
+    font-size: clamp(26px, 8vw, 34px);
     letter-spacing: -1px;
+  }
+
+  .cta-heading-line {
+    white-space: normal;
   }
 }
 
@@ -546,6 +591,10 @@
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
+  .cta-eyebrow-dot {
+    animation: none !important;
+  }
+
   .cta-glow,
   .cta-decoration {
     animation: none;
@@ -561,5 +610,84 @@
     opacity: 1;
     transform: none;
     transition: none;
+  }
+}
+
+/* ========================================
+   ULTRA-WIDE / LARGE SCREEN RESPONSIVE
+   Ratio-preserving: anchored to match the
+   existing design exactly at 1920px, then
+   keeps that proportion out to 8K instead of
+   freezing.
+======================================== */
+@media (min-width: 1441px) {
+  .contact-cta {
+    padding: clamp(120px, 8.3333vw, 1280px) 7%;
+  }
+
+  .cta-glow {
+    width: clamp(700px, 48.6111vw, 7467px);
+    height: clamp(700px, 48.6111vw, 7467px);
+  }
+
+  .cta-container {
+    max-width: clamp(1250px, 86.8056vw, 13333px);
+  }
+
+  .cta-top {
+    padding-bottom: clamp(28px, 1.9444vw, 299px);
+  }
+
+  .cta-content {
+    padding: clamp(75px, 5.2083vw, 800px) 0 clamp(65px, 4.5139vw, 693px);
+  }
+
+  .cta-heading {
+    max-width: clamp(1100px, 76.3889vw, 11733px);
+    font-size: clamp(105px, 7.2917vw, 1120px);
+  }
+
+  .cta-description {
+    max-width: clamp(470px, 32.6389vw, 5013px);
+    margin-top: clamp(35px, 2.4306vw, 373px);
+    font-size: clamp(16px, 1.1111vw, 171px);
+  }
+
+  .cta-eyebrow {
+    gap: clamp(9px, 0.625vw, 96px);
+    padding: clamp(8px, 0.5556vw, 85px) clamp(18px, 1.25vw, 192px);
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .cta-eyebrow-dot {
+    width: clamp(7px, 0.4861vw, 75px);
+    height: clamp(7px, 0.4861vw, 75px);
+  }
+
+  .cta-number {
+    font-size: clamp(14px, 0.9722vw, 149px);
+  }
+
+  .cta-bottom {
+    padding-top: clamp(30px, 2.0833vw, 320px);
+  }
+
+  .cta-button {
+    gap: clamp(35px, 2.4306vw, 373px);
+    padding: clamp(17px, 1.1806vw, 181px) clamp(24px, 1.6667vw, 256px);
+    font-size: clamp(15px, 1.0417vw, 160px);
+  }
+
+  .cta-arrow {
+    font-size: clamp(19px, 1.3194vw, 203px);
+  }
+
+  .cta-brand {
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .cta-decoration {
+    bottom: calc(-1 * clamp(15px, 1.0417vw, 160px));
+    font-size: clamp(190px, 13.1944vw, 2027px);
   }
 }

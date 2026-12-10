@@ -1,16 +1,25 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FiArrowUpRight, FiCheck, FiChevronDown, FiSearch, FiX } from "react-icons/fi";
 
 import projectsData from "../../data/projectsData";
 
 import "../../styles/projects/project-collection.css";
 
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest First" },
+  { value: "oldest", label: "Oldest First" },
+  { value: "az", label: "A – Z" },
+];
+
 function ProjectCollection({ onProjectClick }) {
   const sectionRef = useRef(null);
+  const sortMenuRef = useRef(null);
 
   const [activeCategory, setActiveCategory] = useState("All Projects");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
+  const [isSortOpen, setIsSortOpen] = useState(false);
 
   // Reveal the collection when it enters the viewport
   useEffect(() => {
@@ -26,14 +35,43 @@ function ProjectCollection({ onProjectClick }) {
         }
       },
       {
-        threshold: 0.12,
+        threshold: 0.04,
       }
     );
 
     observer.observe(section);
 
+    const rect = section.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      section.classList.add("collection-visible");
+    }
+
     return () => observer.disconnect();
   }, []);
+
+  // Close sort dropdown on outside click or Escape
+  useEffect(() => {
+    if (!isSortOpen) return;
+
+    const handlePointerDown = (event) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(event.target)) {
+        setIsSortOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsSortOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isSortOpen]);
 
   // Generate categories dynamically
   const categories = useMemo(() => {
@@ -97,6 +135,7 @@ function ProjectCollection({ onProjectClick }) {
         {/* Section Heading */}
         <div className="collection-heading collection-reveal">
           <div className="collection-eyebrow">
+            <span className="collection-eyebrow-dot" aria-hidden="true" />
             <span>03</span>
             <span className="collection-heading-line" />
             <span>THE COLLECTION</span>
@@ -112,62 +151,109 @@ function ProjectCollection({ onProjectClick }) {
           </p>
         </div>
 
-        {/* Search */}
-        <div className="collection-search-wrapper collection-reveal">
-          <span className="collection-search-icon">⌕</span>
+        {/* Modern Unified Controls Bar */}
+        <div className="collection-controls collection-reveal">
+          <div className="collection-search-wrapper">
+            <span className="collection-search-icon" aria-hidden="true">
+              <FiSearch />
+            </span>
 
-          <input
-            type="search"
-            placeholder="Search projects, technologies..."
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            aria-label="Search projects"
-          />
+            <input
+              type="search"
+              placeholder="Search projects, technologies..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              aria-label="Search projects"
+            />
 
-          {searchQuery && (
-            <button
-              className="collection-clear-search"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-            >
-              ×
-            </button>
-          )}
-        </div>
-
-        {/* Filters and Sorting */}
-        <div className="collection-toolbar collection-reveal">
-
-          <div className="collection-categories">
-            {categories.map((category) => (
+            {searchQuery && (
               <button
-                key={category}
-                className={
-                  activeCategory === category
-                    ? "collection-category active"
-                    : "collection-category"
-                }
-                onClick={() => setActiveCategory(category)}
+                type="button"
+                className="collection-clear-search"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
               >
-                {category}
+                <FiX aria-hidden="true" />
               </button>
-            ))}
+            )}
           </div>
 
-          <div className="collection-sort">
-            <label htmlFor="project-sort">SORT BY</label>
+          {/* Filters and Sorting */}
+          <div className="collection-toolbar">
+            <div className="collection-categories" role="group" aria-label="Project categories">
+              {categories.map((category) => (
+                <button
+                  type="button"
+                  key={category}
+                  className={
+                    activeCategory === category
+                      ? "collection-category active"
+                      : "collection-category"
+                  }
+                  onClick={() => setActiveCategory(category)}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
 
-            <select
-              id="project-sort"
-              value={sortOrder}
-              onChange={(event) => setSortOrder(event.target.value)}
-            >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="az">A – Z</option>
-            </select>
+            <div className="collection-sort" ref={sortMenuRef}>
+              <span id="project-sort-label" className="collection-sort-label">
+                SORT BY
+              </span>
+
+              <div className={`collection-select-wrap ${isSortOpen ? "is-open" : ""}`}>
+                <button
+                  type="button"
+                  id="project-sort"
+                  className="collection-sort-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded={isSortOpen}
+                  aria-labelledby="project-sort-label project-sort"
+                  onClick={() => setIsSortOpen((open) => !open)}
+                >
+                  <span>
+                    {SORT_OPTIONS.find((opt) => opt.value === sortOrder)?.label}
+                  </span>
+                  <span className="collection-select-chevron" aria-hidden="true">
+                    <FiChevronDown />
+                  </span>
+                </button>
+
+                {isSortOpen && (
+                  <ul
+                    className="collection-sort-menu"
+                    role="listbox"
+                    aria-labelledby="project-sort-label"
+                  >
+                    {SORT_OPTIONS.map((option) => (
+                      <li key={option.value} role="none">
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={sortOrder === option.value}
+                          className={
+                            sortOrder === option.value
+                              ? "collection-sort-option is-selected"
+                              : "collection-sort-option"
+                          }
+                          onClick={() => {
+                            setSortOrder(option.value);
+                            setIsSortOpen(false);
+                          }}
+                        >
+                          <span>{option.label}</span>
+                          {sortOrder === option.value && (
+                            <FiCheck aria-hidden="true" />
+                          )}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
           </div>
-
         </div>
 
         {/* Project Count */}
@@ -194,8 +280,9 @@ function ProjectCollection({ onProjectClick }) {
                 <div className="collection-project-image">
                   <img
                     src={project.thumbnail}
-                    alt={project.title}
+                    alt={`${project.title} — ${project.subtitle}`}
                     loading="lazy"
+                    decoding="async"
                   />
 
                   <div className="collection-project-overlay" />
@@ -209,7 +296,7 @@ function ProjectCollection({ onProjectClick }) {
                     onClick={() => onProjectClick?.(project)}
                     aria-label={`View ${project.title}`}
                   >
-                    ↗
+                    <FiArrowUpRight aria-hidden="true" />
                   </button>
                 </div>
 
@@ -236,11 +323,14 @@ function ProjectCollection({ onProjectClick }) {
 
                   {/* Project Details */}
                   <button
-                    className="collection-project-details"
+                    type="button"
+                    className="collection-project-details shine-btn"
                     onClick={() => onProjectClick?.(project)}
                   >
-                    VIEW PROJECT
-                    <span>↗</span>
+                    <span>VIEW PROJECT</span>
+                    <span className="collection-project-details-arrow" aria-hidden="true">
+                      <FiArrowUpRight />
+                    </span>
                   </button>
 
                 </div>

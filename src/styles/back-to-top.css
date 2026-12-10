@@ -1,0 +1,131 @@
+﻿/* ========================================
+   BACK TO TOP â€” floating scroll button
+   Reusable on the public site and inside the
+   Admin area. Colours follow whichever theme
+   scope the button is rendered under via the
+   `[data-theme="light"]` ancestor selector.
+======================================== */
+
+.back-to-top-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1200;
+
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 189, 139, 0.4);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(145deg, #2a2a2a, #1b1b1b);
+  color: #d6bd8b;
+  cursor: pointer;
+
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(214, 189, 139, 0.08) inset;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.85);
+
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    visibility 0.3s ease,
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top-btn:hover,
+.back-to-top-btn:focus-visible {
+  background: linear-gradient(145deg, #333333, #202020);
+  border-color: #d6bd8b;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.4),
+    0 0 16px rgba(214, 189, 139, 0.35);
+  transform: translateY(-3px) scale(1.04);
+}
+
+.back-to-top-btn:focus-visible {
+  outline: 2px solid #d6bd8b;
+  outline-offset: 3px;
+}
+
+.back-to-top-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Light theme â€” matches both the public `<html data-theme="light">`
+   scope and the Admin `.admin-layout[data-theme="light"]` scope. */
+[data-theme="light"] .back-to-top-btn {
+  background: linear-gradient(145deg, #ffffff, #f3ece0);
+  color: #a6803d;
+  border-color: rgba(166, 128, 61, 0.35);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.14),
+    0 0 0 1px rgba(166, 128, 61, 0.08) inset;
+}
+
+[data-theme="light"] .back-to-top-btn:hover,
+[data-theme="light"] .back-to-top-btn:focus-visible {
+  background: linear-gradient(145deg, #ffffff, #ecdfc6);
+  border-color: #a6803d;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.18),
+    0 0 16px rgba(166, 128, 61, 0.3);
+}
+
+[data-theme="light"] .back-to-top-btn:focus-visible {
+  outline-color: #a6803d;
+}
+
+@media (max-width: 600px) {
+  .back-to-top-btn {
+    right: 14px;
+    bottom: 14px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .back-to-top-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (min-width: 1441px) {
+  .back-to-top-btn {
+    right: clamp(24px, 1.6667vw, 256px);
+    bottom: clamp(24px, 1.6667vw, 256px);
+    width: clamp(48px, 3.3333vw, 512px);
+    height: clamp(48px, 3.3333vw, 512px);
+  }
+
+  .back-to-top-btn svg {
+    width: clamp(20px, 1.3889vw, 213px);
+    height: clamp(20px, 1.3889vw, 213px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top-btn {
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+    transform: none !important;
+  }
+}

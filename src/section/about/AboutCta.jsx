@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { FiArrowUpRight } from "react-icons/fi";
 
 import "../../styles/about/about-cta.css";
 
@@ -16,11 +18,21 @@ function AboutCta() {
           observer.unobserve(section);
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.05 }
     );
 
     observer.observe(section);
-    return () => observer.disconnect();
+
+    const revealFrame = requestAnimationFrame(() => {
+      if (section.getBoundingClientRect().top < window.innerHeight * 1.15) {
+        section.classList.add("about-cta-visible");
+      }
+    });
+
+    return () => {
+      cancelAnimationFrame(revealFrame);
+      observer.disconnect();
+    };
   }, []);
 
   return (
@@ -36,9 +48,12 @@ function AboutCta() {
           Tell us a little about what you are working on. We will take the time to
           understand it and explore what we can create together.
         </p>
-        <a href="/contact" className="about-cta-button">
-          START A CONVERSATION <span aria-hidden="true">↗</span>
-        </a>
+        <Link to="/contact" className="about-cta-button shine-btn">
+          <span>START A CONVERSATION</span>
+          <span className="about-cta-arrow" aria-hidden="true">
+            <FiArrowUpRight strokeWidth={2.2} />
+          </span>
+        </Link>
       </div>
     </section>
   );

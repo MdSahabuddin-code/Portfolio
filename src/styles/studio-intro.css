@@ -1,4 +1,4 @@
-
+﻿
 /* ========================================
    STUDIO INTRO
 ======================================== */
@@ -222,7 +222,7 @@
   border-bottom: 1px solid #3B3935;
 
   color: #D6BD8B;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 2px;
   font-weight: 600;
 
@@ -385,7 +385,7 @@
   margin-bottom: 20px;
 
   color: #D6BD8B;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 2px;
 }
@@ -463,7 +463,7 @@
   border-top: 1px solid #3B3935;
 
   color: #D6BD8B;
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 2px;
 
@@ -850,5 +850,74 @@
 
   .typing-cursor {
     animation: none;
+  }
+}
+
+/* ========================================
+   ULTRA-WIDE / LARGE SCREEN RESPONSIVE
+   Ratio-preserving: anchored to match the
+   existing design exactly at 1920px, then
+   keeps that proportion out to 8K instead of
+   freezing.
+======================================== */
+@media (min-width: 1441px) {
+  .studio-intro {
+    padding: clamp(120px, 8.3333vw, 1280px) clamp(30px, 2.0833vw, 320px);
+  }
+
+  .studio-container {
+    max-width: clamp(1500px, 95vw, 14592px);
+    padding: 0 clamp(60px, 4.1667vw, 640px);
+  }
+
+  .studio-topline {
+    padding-bottom: clamp(22px, 1.5278vw, 235px);
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .studio-heading {
+    margin: clamp(75px, 5.2083vw, 800px) 0 clamp(90px, 6.25vw, 960px);
+  }
+
+  .studio-heading h2 {
+    font-size: clamp(79px, 5.5vw, 845px);
+  }
+
+  .studio-content {
+    gap: clamp(120px, 8.3333vw, 1280px);
+  }
+
+  .studio-label {
+    margin-bottom: clamp(20px, 1.3889vw, 213px);
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .studio-column h3 {
+    margin: 0 0 clamp(18px, 1.25vw, 192px);
+    font-size: clamp(32px, 2.2222vw, 341px);
+  }
+
+  .studio-column p {
+    max-width: clamp(580px, 40.2778vw, 6187px);
+    font-size: clamp(17px, 1.1806vw, 181px);
+  }
+
+  .studio-bottom {
+    margin-top: clamp(100px, 6.9444vw, 1067px);
+    padding-top: clamp(22px, 1.5278vw, 235px);
+    font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .studio-shape-one {
+    width: clamp(550px, 38.1944vw, 5867px);
+    height: clamp(550px, 38.1944vw, 5867px);
+    right: calc(-1 * clamp(180px, 12.5vw, 1920px));
+  }
+
+  .studio-shape-two {
+    width: clamp(380px, 26.3889vw, 4053px);
+    height: clamp(380px, 26.3889vw, 4053px);
+    bottom: calc(-1 * clamp(100px, 6.9444vw, 1067px));
+    left: calc(-1 * clamp(120px, 8.3333vw, 1280px));
   }
 }

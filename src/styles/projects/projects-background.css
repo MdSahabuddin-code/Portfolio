@@ -311,11 +311,11 @@
 ========================================== */
 
 :root[data-theme="light"] .projects-page {
-  background: #f3efe6;
+  background: #ece4d4;
 }
 
 :root[data-theme="light"] .projects-background {
-  background: #f3efe6;
+  background: #ece4d4;
 }
 
 :root[data-theme="light"] .projects-curves {
@@ -336,7 +336,7 @@
 
 :root[data-theme="light"] .projects-curve-glows {
   stroke: #b18a50;
-  opacity: 0.12;
+  opacity: 0.32;
 }
 
 :root[data-theme="light"] .projects-light-points {
@@ -348,7 +348,7 @@
 :root[data-theme="light"] .projects-glow-one {
   background: radial-gradient(
     circle,
-    rgba(155, 121, 66, 0.17),
+    rgba(155, 121, 66, 0.32),
     transparent 72%
   );
 }
@@ -356,7 +356,7 @@
 :root[data-theme="light"] .projects-glow-two {
   background: radial-gradient(
     circle,
-    rgba(155, 121, 66, 0.12),
+    rgba(155, 121, 66, 0.26),
     transparent 72%
   );
 }

@@ -1,8 +1,10 @@
 
 import { useEffect } from "react";
+import { FiArrowUpRight } from "react-icons/fi";
 
 import useSectionParallax from "../../hooks/useSectionParallax";
 import Fireflies from "../../components/FireFlies";
+import NeonShowcaseFrame from "../../components/NeonShowcaseFrame";
 
 import "../../styles/about/what-we-do.css";
 import "../../styles/fireflies.css";
@@ -10,6 +12,7 @@ import "../../styles/fireflies.css";
 const capabilities = [
   {
     number: "01",
+    theme: "mint",
     title: "Web Development",
     description:
       "Responsive websites and web applications built to perform smoothly across devices, with a focus on functionality, accessibility, and maintainability.",
@@ -17,6 +20,7 @@ const capabilities = [
   },
   {
     number: "02",
+    theme: "violet",
     title: "UI / UX Design",
     description:
       "Thoughtful interfaces and intuitive user experiences that bring clarity to complex ideas and make every interaction feel natural.",
@@ -24,6 +28,7 @@ const capabilities = [
   },
   {
     number: "03",
+    theme: "solar",
     title: "Backend & Database",
     description:
       "Structured server-side solutions and database systems that support reliable functionality, organised data, and future growth.",
@@ -31,6 +36,7 @@ const capabilities = [
   },
   {
     number: "04",
+    theme: "ocean",
     title: "Creative Solutions",
     description:
       "Practical digital solutions shaped around unique requirements, combining technical thinking with a willingness to explore new possibilities.",
@@ -52,12 +58,21 @@ function WhatWeDo() {
           observer.unobserve(section);
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.05 }
     );
 
     observer.observe(section);
 
-    return () => observer.disconnect();
+    const revealFrame = requestAnimationFrame(() => {
+      if (section.getBoundingClientRect().top < window.innerHeight * 1.15) {
+        section.classList.add("what-we-do-visible");
+      }
+    });
+
+    return () => {
+      cancelAnimationFrame(revealFrame);
+      observer.disconnect();
+    };
   }, [sectionRef]);
 
   return (
@@ -67,7 +82,7 @@ function WhatWeDo() {
       <div className="what-we-do-container">
         <header className="what-we-do-header">
           <div className="what-we-do-eyebrow">
-            <span className="what-we-do-eyebrow-line" />
+            <span className="what-we-do-eyebrow-dot" aria-hidden="true" />
             <span>05 / WHAT WE DO</span>
           </div>
 
@@ -109,22 +124,27 @@ function WhatWeDo() {
           <div className="what-we-do-list">
             {capabilities.map((item, index) => (
               <article
-                className="capability-item"
+                className={`capability-item neon-card-slot neon-card-slot--${item.theme}`}
                 key={item.number}
                 style={{ "--capability-delay": `${0.2 + index * 0.15}s` }}
               >
-                <div className="capability-top">
-                  <span className="capability-number">{item.number}</span>
-                  <span className="capability-arrow">↗</span>
-                </div>
+                <NeonShowcaseFrame icon={<FiArrowUpRight aria-hidden="true" />}>
+                  <div className="capability-card-inner">
+                    <div className="capability-top">
+                      <span className="capability-number">{item.number}</span>
+                    </div>
 
-                <div className="capability-main">
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                  <span className="capability-tags">{item.tags}</span>
-                </div>
-
-                <span className="capability-bottom-line" />
+                    <div className="capability-main">
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                      <div className="capability-tags">
+                        {item.tags.split(" · ").map((tag) => (
+                          <span key={tag}>{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </NeonShowcaseFrame>
               </article>
             ))}
           </div>

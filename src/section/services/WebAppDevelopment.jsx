@@ -1,5 +1,6 @@
 
 import { useEffect } from "react";
+import { FiArrowUpRight, FiTrendingUp } from "react-icons/fi";
 
 import useSectionParallax from "../../hooks/useSectionParallax";
 import Fireflies from "../../components/FireFlies";
@@ -95,7 +96,7 @@ function WebPreview() {
               </strong>
               <i />
               <small>Thoughtful digital solutions for modern businesses.</small>
-              <b>EXPLORE MORE ↗</b>
+              <b>EXPLORE MORE <FiArrowUpRight aria-hidden="true" /></b>
             </div>
 
             <div className="web-preview-art">
@@ -210,7 +211,7 @@ function SoftwarePreview() {
             <div>
               <span>TOTAL SALES</span>
               <strong>₹82,450</strong>
-              <small>↗ 8.4%</small>
+              <small><FiTrendingUp aria-hidden="true" /> 8.4%</small>
             </div>
             <div>
               <span>PRODUCTS</span>
@@ -272,14 +273,25 @@ function WebAppDevelopment() {
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.05 }
     );
 
     const items = section.querySelectorAll(".development-item");
 
     items.forEach((item) => observer.observe(item));
 
-    return () => observer.disconnect();
+    const revealFrame = requestAnimationFrame(() => {
+      items.forEach((item) => {
+        if (item.getBoundingClientRect().top < window.innerHeight * 1.1) {
+          item.classList.add("development-item-visible");
+        }
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(revealFrame);
+      observer.disconnect();
+    };
   }, [sectionRef]);
 
   return (
@@ -289,7 +301,7 @@ function WebAppDevelopment() {
       <div className="development-container">
         <div className="development-section-heading">
           <div className="development-eyebrow">
-            <span />
+            <span className="development-eyebrow-dot" aria-hidden="true" />
             <span>03 / WHAT WE BUILD</span>
           </div>
 
@@ -342,7 +354,7 @@ function WebAppDevelopment() {
 
                 <div className="development-bottom-line">
                   <span>DESIGNED WITH PURPOSE</span>
-                  <span>BUILT TO WORK ↗</span>
+                  <span>BUILT TO WORK <FiArrowUpRight aria-hidden="true" /></span>
                 </div>
               </div>
             </article>

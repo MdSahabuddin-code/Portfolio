@@ -1,5 +1,6 @@
 
 import { useEffect, useRef } from "react";
+import { FiArrowUpRight } from "react-icons/fi";
 
 import projectsData from "../../data/projectsData";
 import Fireflies from "../../components/FireFlies";
@@ -65,8 +66,10 @@ function FeaturedProject({ onProjectClick }) {
           <div className="featured-project-image-wrapper">
             <img
               src={featuredProject.thumbnail}
-              alt={featuredProject.title}
+              alt={`${featuredProject.title} — ${featuredProject.subtitle}`}
               className="featured-project-image"
+              loading="lazy"
+              decoding="async"
             />
 
             <div className="featured-image-overlay" />
@@ -80,7 +83,7 @@ function FeaturedProject({ onProjectClick }) {
               onClick={() => onProjectClick?.(featuredProject)}
               aria-label={`View details for ${featuredProject.title}`}
             >
-              ↗
+              <FiArrowUpRight aria-hidden="true" />
             </button>
           </div>
 
@@ -114,7 +117,7 @@ function FeaturedProject({ onProjectClick }) {
               onClick={() => onProjectClick?.(featuredProject)}
             >
               EXPLORE PROJECT
-              <span>↗</span>
+              <span><FiArrowUpRight aria-hidden="true" /></span>
             </button>
 
           </div>

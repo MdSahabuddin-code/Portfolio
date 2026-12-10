@@ -1,6 +1,7 @@
 
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { FiArrowUpRight } from "react-icons/fi";
 
 import useSectionParallax from "../../hooks/useSectionParallax";
 import Fireflies from "../../components/FireFlies";
@@ -53,12 +54,21 @@ function ProcessContact() {
           observer.unobserve(section);
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.03 }
     );
 
     observer.observe(section);
 
-    return () => observer.disconnect();
+    const revealFrame = requestAnimationFrame(() => {
+      if (section.getBoundingClientRect().top < window.innerHeight * 1.1) {
+        section.classList.add("process-contact-visible");
+      }
+    });
+
+    return () => {
+      cancelAnimationFrame(revealFrame);
+      observer.disconnect();
+    };
   }, [sectionRef]);
 
   return (
@@ -70,7 +80,7 @@ function ProcessContact() {
         {/* PROCESS INTRO */}
         <div className="process-heading">
           <div className="process-eyebrow">
-            <span className="process-eyebrow-line" />
+            <span className="process-eyebrow-dot" aria-hidden="true" />
             <span>05 / HOW WE WORK</span>
           </div>
 
@@ -98,15 +108,17 @@ function ProcessContact() {
           <div className="process-steps">
             {processSteps.map((step) => (
               <article className="process-step" key={step.number}>
-                <div className="process-step-marker">
-                  <span>{step.number}</span>
-                </div>
+                <div className="process-step-top">
+                  <div className="process-step-marker">
+                    <span>{step.number}</span>
+                  </div>
 
-                <div className="process-step-content">
                   <span className="process-step-detail">
                     {step.detail}
                   </span>
+                </div>
 
+                <div className="process-step-content">
                   <h3>{step.title}</h3>
 
                   <p>{step.description}</p>
@@ -119,12 +131,13 @@ function ProcessContact() {
         {/* CONTACT INVITATION */}
         <div className="process-contact-cta">
           <div className="process-cta-decoration">
-            S—DEVWORKS
+            S-DevWorks
           </div>
 
           <div className="process-cta-content">
             <span className="process-cta-eyebrow">
-              HAVE A PROJECT IN MIND?
+              <span className="process-cta-eyebrow-dot" aria-hidden="true" />
+              <span>HAVE A PROJECT IN MIND?</span>
             </span>
 
             <h2>
@@ -141,10 +154,10 @@ function ProcessContact() {
 
             <Link
               to="/contact"
-              className="process-cta-button"
+              className="process-cta-button shine-btn"
             >
               <span>START A CONVERSATION</span>
-              <span className="process-cta-arrow">↗</span>
+              <span className="process-cta-arrow"><FiArrowUpRight aria-hidden="true" /></span>
             </Link>
           </div>
 
