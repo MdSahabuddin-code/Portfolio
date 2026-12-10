@@ -14,6 +14,7 @@ import Contact from "./pages/contact";
 // Admin Authentication
 import AdminLogin from "./admin/pages/AdminLogin";
 import ProtectedAdminRoute from "./admin/components/ProtectedAdminRoute";
+import { AdminAuthProvider } from "./admin/context/AdminAuthContext";
 
 // Admin Layout
 import AdminLayout from "./admin/components/AdminLayout";
@@ -27,6 +28,7 @@ import AdminMedia from "./admin/pages/AdminMedia";
 import AdminEmails from "./admin/pages/AdminEmails";
 import AdminSettings from "./admin/pages/AdminSettings";
 import AdminSystemHealth from "./admin/pages/AdminSystemHealth";
+import AdminUsers from "./admin/pages/AdminUser";
 
 function App() {
   return (
@@ -54,9 +56,15 @@ function App() {
             PROTECTED ADMIN ROUTES
         ============================== */}
 
-        <Route element={<ProtectedAdminRoute />}>
+        <Route
+          element={
+            <AdminAuthProvider>
+              <ProtectedAdminRoute />
+            </AdminAuthProvider>
+          }
+        >
           <Route path="/admin" element={<AdminLayout />}>
-
+            
             {/* Dashboard */}
             <Route index element={<AdminDashboard />} />
 
@@ -76,11 +84,14 @@ function App() {
             <Route path="emails" element={<AdminEmails />} />
 
             {/* System Health */}
-            <Route
-              path="system-health"
-              element={<AdminSystemHealth />}
+            <Route path="system-health" element={<AdminSystemHealth />} />
+            
+            {/* Admin Users */}
+            <Route 
+              path="users" 
+              element={<AdminUsers />} 
             />
-
+            
             {/* Admin Settings */}
             <Route path="settings" element={<AdminSettings />} />
 

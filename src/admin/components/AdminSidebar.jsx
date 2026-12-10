@@ -3,9 +3,13 @@ import { NavLink } from "react-router-dom";
 
 import logo from "../../assets/logo/S-DevWorks-initial.png";
 
+import { useAdminAuth } from "../context/AdminAuthContext";
+
 import "../styles/admin-sidebar.css";
 
 function AdminSidebar() {
+  const { isSuperAdmin } = useAdminAuth();
+
   const navigation = [
     {
       title: "OVERVIEW",
@@ -50,6 +54,15 @@ function AdminSidebar() {
     {
       title: "SYSTEM",
       items: [
+        ...(isSuperAdmin
+          ? [
+              {
+                name: "Admin Users",
+                path: "/admin/users",
+                icon: "♟",
+              },
+            ]
+          : []),
         {
           name: "System Health",
           path: "/admin/system-health",
