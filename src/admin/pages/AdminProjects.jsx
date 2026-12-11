@@ -2,10 +2,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { useAdminNotification } from "../context/AdminNotificationContext";
+
 import "../styles/admin-projects.css";
 
-const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5001";
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5001"
+).replace(/\/$/, "");
 
 const EMPTY_FORM = {
   title: "",
@@ -38,6 +41,7 @@ function formatDate(date) {
 
 function AdminProjects() {
   const navigate = useNavigate();
+  const { showNotification } = useAdminNotification();
 
   const [projects, setProjects] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -48,7 +52,6 @@ function AdminProjects() {
   const [optionsError, setOptionsError] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
@@ -57,9 +60,11 @@ function AdminProjects() {
   const [editingProject, setEditingProject] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
 
-  const handleSessionError = useCallback(
+  // Only a 401 means the admin session is unauthenticated.
+  // A 403 means the admin is logged in but lacks permission.
+  const handleUnauthorized = useCallback(
     (response) => {
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         navigate("/admin/login", { replace: true });
         return true;
       }
@@ -68,6 +73,9 @@ function AdminProjects() {
     },
     [navigate]
   );
+
+  const getPermissionMessage = (action) =>
+    `You don't have permission to ${action} projects. Please contact a Super Admin.`;
 
   const loadProjects = useCallback(async () => {
     try {
@@ -82,13 +90,18 @@ function AdminProjects() {
         }
       );
 
-      if (handleSessionError(response)) {
-        throw new Error(
-          "Your admin session has expired. Please sign in again."
-        );
-      }
+      if (handleUnauthorized(response)) return;
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 403) {
+        showNotification(
+          getPermissionMessage("view"),
+          "error"
+        );
+        setProjects([]);
+        return;
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Unable to load projects.");
@@ -96,13 +109,14 @@ function AdminProjects() {
 
       setProjects(Array.isArray(result.data) ? result.data : []);
     } catch (err) {
-      setError(
-        err.message || "Unable to connect to the server. Please try again."
+      showNotification(
+        err.message || "Unable to connect to the server.",
+        "error"
       );
     } finally {
       setLoading(false);
     }
-  }, [handleSessionError]);
+  }, [handleUnauthorized, showNotification]);
 
   // Load active categories and team members for the project form.
   const loadFormOptions = useCallback(async () => {
@@ -187,7 +201,6 @@ function AdminProjects() {
     setEditingProject(null);
     setForm({ ...EMPTY_FORM });
     setError("");
-    setSuccess("");
     setShowForm(true);
   }
 
@@ -212,7 +225,6 @@ function AdminProjects() {
     });
 
     setError("");
-    setSuccess("");
     setShowForm(true);
   }
 
@@ -222,6 +234,7 @@ function AdminProjects() {
     setShowForm(false);
     setEditingProject(null);
     setForm({ ...EMPTY_FORM });
+    setError("");
   }
 
   function handleChange(event) {
@@ -282,12 +295,11 @@ function AdminProjects() {
       published: form.published,
     };
 
+    const isEditing = Boolean(editingProject);
+
     try {
       setSaving(true);
       setError("");
-      setSuccess("");
-
-      const isEditing = Boolean(editingProject);
 
       const url = isEditing
         ? `${API_URL}/api/projects/admin/${editingProject._id}`
@@ -302,13 +314,17 @@ function AdminProjects() {
         body: JSON.stringify(payload),
       });
 
-      if (handleSessionError(response)) {
-        throw new Error(
-          "Your admin session has expired. Please sign in again."
-        );
-      }
+      if (handleUnauthorized(response)) return;
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 403) {
+        showNotification(
+          getPermissionMessage(isEditing ? "edit" : "create"),
+          "error"
+        );
+        return;
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(
@@ -321,15 +337,19 @@ function AdminProjects() {
       setEditingProject(null);
       setForm({ ...EMPTY_FORM });
 
-      setSuccess(
+      showNotification(
         isEditing
           ? "Project updated successfully."
-          : "Project created successfully."
+          : "Project created successfully.",
+        "success"
       );
 
       await loadProjects();
     } catch (err) {
-      setError(err.message || "Something went wrong. Please try again.");
+      showNotification(
+        err.message || "Something went wrong. Please try again.",
+        "error"
+      );
     } finally {
       setSaving(false);
     }
@@ -343,9 +363,6 @@ function AdminProjects() {
     if (!confirmed) return;
 
     try {
-      setError("");
-      setSuccess("");
-
       const response = await fetch(
         `${API_URL}/api/projects/admin/${project._id}`,
         {
@@ -354,22 +371,30 @@ function AdminProjects() {
         }
       );
 
-      if (handleSessionError(response)) {
-        throw new Error(
-          "Your admin session has expired. Please sign in again."
-        );
-      }
+      if (handleUnauthorized(response)) return;
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 403) {
+        showNotification(
+          getPermissionMessage("delete"),
+          "error"
+        );
+        return;
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Unable to delete project.");
       }
 
-      setSuccess("Project deleted successfully.");
+      showNotification("Project deleted successfully.", "success");
+
       await loadProjects();
     } catch (err) {
-      setError(err.message || "Unable to delete project.");
+      showNotification(
+        err.message || "Unable to delete project.",
+        "error"
+      );
     }
   }
 
@@ -403,13 +428,6 @@ function AdminProjects() {
           <span>＋</span> Add New Project
         </button>
       </div>
-
-      {success && (
-        <div className="admin-projects-alert success" role="status">
-          {success}
-          <button type="button" onClick={() => setSuccess("")}>×</button>
-        </div>
-      )}
 
       {error && !showForm && (
         <div className="admin-projects-alert error" role="alert">

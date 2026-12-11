@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { useAdminNotification } from "../context/AdminNotificationContext";
+
 import "../styles/admin-team.css";
 
 const API_URL =
@@ -22,12 +24,11 @@ const EMPTY_FORM = {
 
 function AdminTeam() {
   const navigate = useNavigate();
+  const { showNotification } = useAdminNotification();
 
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -47,7 +48,6 @@ function AdminTeam() {
   const fetchMembers = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
       const response = await fetch(
         `${API_URL}/api/team-members/admin/all`,
@@ -57,12 +57,18 @@ function AdminTeam() {
         }
       );
 
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         navigate("/admin/login");
         return;
       }
 
       const result = await response.json();
+
+      if (response.status === 403) {
+        throw new Error(
+          result.message || "You do not have permission to view team members."
+        );
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(
@@ -72,11 +78,14 @@ function AdminTeam() {
 
       setMembers(result.data || []);
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+      showNotification(
+        err.message || "Failed to load team members.",
+        "error"
+      );
     } finally {
       setLoading(false);
     }
-  }, [navigate]);
+  }, [navigate, showNotification]);
 
   useEffect(() => {
     fetchMembers();
@@ -130,8 +139,6 @@ function AdminTeam() {
   const openCreateModal = () => {
     setEditingMember(null);
     setFormData({ ...EMPTY_FORM });
-    setError("");
-    setSuccess("");
     setShowModal(true);
   };
 
@@ -155,8 +162,6 @@ function AdminTeam() {
       displayOrder: member.displayOrder ?? 0,
     });
 
-    setError("");
-    setSuccess("");
     setShowModal(true);
   };
 
@@ -214,8 +219,6 @@ function AdminTeam() {
     event.preventDefault();
 
     setSaving(true);
-    setError("");
-    setSuccess("");
 
     const payload = {
       name: formData.name.trim(),
@@ -251,12 +254,19 @@ function AdminTeam() {
         body: JSON.stringify(payload),
       });
 
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         navigate("/admin/login");
         return;
       }
 
       const result = await response.json();
+
+      if (response.status === 403) {
+        throw new Error(
+          result.message ||
+            `You do not have permission to ${isEditing ? "edit" : "create"} team members.`
+        );
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(
@@ -264,19 +274,23 @@ function AdminTeam() {
         );
       }
 
-      setSuccess(
-        isEditing
-          ? "Team member updated successfully."
-          : "Team member created successfully."
-      );
-
-      await fetchMembers();
-
       setShowModal(false);
       setEditingMember(null);
       setFormData({ ...EMPTY_FORM });
+
+      showNotification(
+        isEditing
+          ? "Team member updated successfully."
+          : "Team member created successfully.",
+        "success"
+      );
+
+      await fetchMembers();
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+      showNotification(
+        err.message || "Something went wrong.",
+        "error"
+      );
     } finally {
       setSaving(false);
     }
@@ -294,9 +308,6 @@ function AdminTeam() {
     if (!confirmed) return;
 
     try {
-      setError("");
-      setSuccess("");
-
       const response = await fetch(
         `${API_URL}/api/team-members/admin/${member._id}`,
         {
@@ -305,12 +316,18 @@ function AdminTeam() {
         }
       );
 
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         navigate("/admin/login");
         return;
       }
 
       const result = await response.json();
+
+      if (response.status === 403) {
+        throw new Error(
+          result.message || "You do not have permission to delete team members."
+        );
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(
@@ -322,10 +339,17 @@ function AdminTeam() {
         closeProfileModal();
       }
 
-      setSuccess("Team member deleted successfully.");
+      showNotification(
+        "Team member deleted successfully.",
+        "success"
+      );
+
       await fetchMembers();
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+      showNotification(
+        err.message || "Something went wrong.",
+        "error"
+      );
     }
   };
 
@@ -371,20 +395,6 @@ function AdminTeam() {
           + Add Team Member
         </button>
       </div>
-
-      {/* PAGE ALERTS */}
-
-      {error && !showModal && (
-        <div className="admin-team-alert error">
-          {error}
-        </div>
-      )}
-
-      {success && (
-        <div className="admin-team-alert success">
-          {success}
-        </div>
-      )}
 
       {/* ========================================
           STATISTICS
@@ -608,12 +618,6 @@ function AdminTeam() {
                 ×
               </button>
             </div>
-
-            {error && (
-              <div className="admin-team-alert error">
-                {error}
-              </div>
-            )}
 
             <form onSubmit={handleSubmit}>
               <div className="admin-team-form-grid">

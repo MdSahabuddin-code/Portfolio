@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAdminAuth } from "../context/AdminAuthContext";
+import { useAdminNotification } from "../context/AdminNotificationContext";
 
 import "../styles/admin-user.css";
 
@@ -86,6 +87,7 @@ const formatRole = (role) => {
 
 function AdminUser() {
   const { admin: currentAdmin, isSuperAdmin } = useAdminAuth();
+  const { showNotification } = useAdminNotification();
 
   const [admins, setAdmins] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -93,7 +95,6 @@ function AdminUser() {
   const [busyAdminId, setBusyAdminId] = useState(null);
 
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -113,6 +114,22 @@ function AdminUser() {
         credentials: "include",
       });
 
+      if (response.status === 401) {
+        showNotification(
+          "Your session has expired. Please log in again.",
+          "warning"
+        );
+        return;
+      }
+
+      if (response.status === 403) {
+        showNotification(
+          "You don't have permission to view administrator accounts.",
+          "error"
+        );
+        return;
+      }
+
       const result = await response.json();
 
       if (!response.ok || !result.success) {
@@ -127,7 +144,7 @@ function AdminUser() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showNotification]);
 
   useEffect(() => {
     loadAdmins();
@@ -166,25 +183,30 @@ function AdminUser() {
 
   const openCreateModal = () => {
     setEditingAdmin(null);
-    setForm(emptyForm);
+    setForm({ ...emptyForm });
     setError("");
-    setSuccess("");
     setModalOpen(true);
   };
 
   const openEditModal = (item) => {
     setEditingAdmin(item);
 
+    const existingPermissions = item.permissions || [];
+
     setForm({
       name: item.name || "",
       email: item.email || "",
       password: "",
       role: item.role || "editor",
-      permissions: item.permissions || [],
+      permissions:
+        item.role === "viewer"
+          ? existingPermissions.filter((permission) =>
+              permission.endsWith(":view")
+            )
+          : existingPermissions,
     });
 
     setError("");
-    setSuccess("");
     setModalOpen(true);
   };
 
@@ -193,7 +215,7 @@ function AdminUser() {
 
     setModalOpen(false);
     setEditingAdmin(null);
-    setForm(emptyForm);
+    setForm({ ...emptyForm });
   };
 
   const updateForm = (field, value) => {
@@ -203,21 +225,74 @@ function AdminUser() {
     }));
   };
 
+  // Manage individual permissions and their View dependency.
   const togglePermission = (permission) => {
     setForm((previous) => {
+      const [module, action] = permission.split(":");
+      const viewPermission = `${module}:view`;
       const exists = previous.permissions.includes(permission);
+
+      if (exists) {
+        const updatedPermissions = previous.permissions.filter(
+          (item) => item !== permission
+        );
+
+        const hasOtherAction = updatedPermissions.some(
+          (item) =>
+            item.startsWith(`${module}:`) &&
+            item !== viewPermission
+        );
+
+        if (action === "view" && hasOtherAction) {
+          return {
+            ...previous,
+            permissions: [
+              ...updatedPermissions,
+              viewPermission,
+            ],
+          };
+        }
+
+        if (action !== "view" && hasOtherAction) {
+          return {
+            ...previous,
+            permissions: [
+              ...updatedPermissions.filter(
+                (item) => item !== viewPermission
+              ),
+              viewPermission,
+            ],
+          };
+        }
+
+        return {
+          ...previous,
+          permissions: updatedPermissions.filter(
+            (item) =>
+              item !== viewPermission ||
+              action === "view"
+          ),
+        };
+      }
+
+      const updatedPermissions = new Set(previous.permissions);
+
+      updatedPermissions.add(permission);
+
+      if (action !== "view") {
+        updatedPermissions.add(viewPermission);
+      }
 
       return {
         ...previous,
-        permissions: exists
-          ? previous.permissions.filter((item) => item !== permission)
-          : [...previous.permissions, permission],
+        permissions: [...updatedPermissions],
       };
     });
   };
 
-  const togglePermissionGroup = (group) => {
-    const groupPermissions = group.permissions.map(
+  // Select or deselect all visible permissions in a module.
+  const togglePermissionGroup = (group, visiblePermissions) => {
+    const groupPermissions = visiblePermissions.map(
       (permission) => `${group.key}:${permission}`
     );
 
@@ -226,18 +301,61 @@ function AdminUser() {
         previous.permissions.includes(permission)
       );
 
+      let updatedPermissions;
+
+      if (allSelected) {
+        updatedPermissions = previous.permissions.filter(
+          (permission) => !groupPermissions.includes(permission)
+        );
+      } else {
+        updatedPermissions = [
+          ...new Set([
+            ...previous.permissions,
+            ...groupPermissions,
+          ]),
+        ];
+      }
+
+      // Every selected non-view permission requires View.
+      const hasOtherAction = updatedPermissions.some(
+        (permission) =>
+          permission.startsWith(`${group.key}:`) &&
+          permission !== `${group.key}:view`
+      );
+
+      if (hasOtherAction) {
+        updatedPermissions = [
+          ...new Set([
+            ...updatedPermissions,
+            `${group.key}:view`,
+          ]),
+        ];
+      }
+
       return {
         ...previous,
-        permissions: allSelected
-          ? previous.permissions.filter(
-              (permission) => !groupPermissions.includes(permission)
-            )
-          : [
-              ...new Set([
-                ...previous.permissions,
-                ...groupPermissions,
-              ]),
-            ],
+        permissions: updatedPermissions,
+      };
+    });
+  };
+
+  // Change role and clean up permissions when necessary.
+  const handleRoleChange = (role) => {
+    setForm((previous) => {
+      let permissions = previous.permissions;
+
+      if (role === "super_admin") {
+        permissions = [];
+      } else if (role === "viewer") {
+        permissions = permissions.filter((permission) =>
+          permission.endsWith(":view")
+        );
+      }
+
+      return {
+        ...previous,
+        role,
+        permissions,
       };
     });
   };
@@ -246,7 +364,6 @@ function AdminUser() {
     event.preventDefault();
 
     setError("");
-    setSuccess("");
 
     if (!form.name.trim() || !form.email.trim()) {
       setError("Please complete the name and email fields.");
@@ -287,7 +404,8 @@ function AdminUser() {
     } else {
       payload.password = form.password;
       payload.role = form.role;
-      payload.permissions = form.permissions;
+      payload.permissions =
+        form.role === "super_admin" ? [] : form.permissions;
     }
 
     setSubmitting(true);
@@ -306,26 +424,48 @@ function AdminUser() {
         body: JSON.stringify(payload),
       });
 
+      if (response.status === 401) {
+        showNotification(
+          "Your session has expired. Please log in again.",
+          "warning"
+        );
+        return;
+      }
+
+      if (response.status === 403) {
+        showNotification(
+          "You don't have permission to manage administrator accounts.",
+          "error"
+        );
+        return;
+      }
+
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Unable to save admin account.");
+        throw new Error(
+          result.message || "Unable to save admin account."
+        );
       }
-
-      setSuccess(
-        result.message ||
-          (editingAdmin
-            ? "Admin account updated successfully."
-            : "Admin account created successfully.")
-      );
 
       setModalOpen(false);
       setEditingAdmin(null);
-      setForm(emptyForm);
+      setForm({ ...emptyForm });
+
+      showNotification(
+        result.message ||
+          (editingAdmin
+            ? "Admin account updated successfully."
+            : "Admin account created successfully."),
+        "success"
+      );
 
       await loadAdmins();
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+      showNotification(
+        err.message || "Something went wrong.",
+        "error"
+      );
     } finally {
       setSubmitting(false);
     }
@@ -343,7 +483,6 @@ function AdminUser() {
     if (!confirmed) return;
 
     setError("");
-    setSuccess("");
     setBusyAdminId(item.id);
 
     try {
@@ -359,6 +498,22 @@ function AdminUser() {
         }
       );
 
+      if (response.status === 401) {
+        showNotification(
+          "Your session has expired. Please log in again.",
+          "warning"
+        );
+        return;
+      }
+
+      if (response.status === 403) {
+        showNotification(
+          "You don't have permission to change administrator account status.",
+          "error"
+        );
+        return;
+      }
+
       const result = await response.json();
 
       if (!response.ok || !result.success) {
@@ -367,10 +522,17 @@ function AdminUser() {
         );
       }
 
-      setSuccess(result.message || "Account status updated.");
+      showNotification(
+        result.message || "Account status updated.",
+        "success"
+      );
+
       await loadAdmins();
     } catch (err) {
-      setError(err.message || "Unable to update account status.");
+      showNotification(
+        err.message || "Unable to update account status.",
+        "error"
+      );
     } finally {
       setBusyAdminId(null);
     }
@@ -382,7 +544,9 @@ function AdminUser() {
         <div className="admin-users-access-denied">
           <span>ACCESS RESTRICTED</span>
           <h2>Super Admin access required</h2>
-          <p>You do not have permission to manage administrator accounts.</p>
+          <p>
+            You do not have permission to manage administrator accounts.
+          </p>
         </div>
       </div>
     );
@@ -397,9 +561,13 @@ function AdminUser() {
       {/* PAGE HEADER */}
       <div className="admin-users-heading">
         <div>
-          <span className="admin-users-eyebrow">SYSTEM MANAGEMENT</span>
+          <span className="admin-users-eyebrow">
+            SYSTEM MANAGEMENT
+          </span>
           <h1>Admin Users</h1>
-          <p>Manage administrator accounts, roles and access permissions.</p>
+          <p>
+            Manage administrator accounts, roles and access permissions.
+          </p>
         </div>
 
         <button
@@ -409,21 +577,6 @@ function AdminUser() {
           <span>＋</span> Create Admin
         </button>
       </div>
-
-      {/* NOTIFICATIONS */}
-      {error && !modalOpen && (
-        <div className="admin-users-alert error">
-          {error}
-          <button onClick={() => setError("")}>×</button>
-        </div>
-      )}
-
-      {success && (
-        <div className="admin-users-alert success">
-          {success}
-          <button onClick={() => setSuccess("")}>×</button>
-        </div>
-      )}
 
       {/* OVERVIEW */}
       <div className="admin-users-stats">
@@ -551,7 +704,9 @@ function AdminUser() {
                             <strong>
                               {item.name}
                               {isCurrentAdmin && (
-                                <span className="admin-users-you">YOU</span>
+                                <span className="admin-users-you">
+                                  YOU
+                                </span>
                               )}
                             </strong>
                             <small>{item.email}</small>
@@ -654,7 +809,9 @@ function AdminUser() {
                 </span>
 
                 <h2>
-                  {editingAdmin ? "Edit Administrator" : "Create Administrator"}
+                  {editingAdmin
+                    ? "Edit Administrator"
+                    : "Create Administrator"}
                 </h2>
 
                 <p>
@@ -742,18 +899,9 @@ function AdminUser() {
                     Administrator Role
                     <select
                       value={form.role}
-                      onChange={(event) => {
-                        const role = event.target.value;
-
-                        setForm((previous) => ({
-                          ...previous,
-                          role,
-                          permissions:
-                            role === "super_admin"
-                              ? []
-                              : previous.permissions,
-                        }));
-                      }}
+                      onChange={(event) =>
+                        handleRoleChange(event.target.value)
+                      }
                     >
                       {(editingAdmin
                         ? EDIT_ROLE_OPTIONS
@@ -789,15 +937,29 @@ function AdminUser() {
 
                       <div className="admin-users-permission-groups">
                         {PERMISSION_GROUPS.map((group) => {
-                          const groupPermissions = group.permissions.map(
+                          const visiblePermissions =
+                            form.role === "viewer"
+                              ? group.permissions.filter(
+                                  (permission) => permission === "view"
+                                )
+                              : form.role === "editor"
+                                ? group.permissions.filter((permission) =>
+                                    ["view", "create", "edit"].includes(
+                                      permission
+                                    )
+                                  )
+                                : group.permissions;
+
+                          const groupPermissions = visiblePermissions.map(
                             (permission) =>
                               `${group.key}:${permission}`
                           );
 
-                          const allSelected = groupPermissions.every(
-                            (permission) =>
+                          const allSelected =
+                            groupPermissions.length > 0 &&
+                            groupPermissions.every((permission) =>
                               form.permissions.includes(permission)
-                          );
+                            );
 
                           return (
                             <div
@@ -809,33 +971,42 @@ function AdminUser() {
                                   type="checkbox"
                                   checked={allSelected}
                                   onChange={() =>
-                                    togglePermissionGroup(group)
+                                    togglePermissionGroup(
+                                      group,
+                                      visiblePermissions
+                                    )
                                   }
                                 />
                                 <strong>{group.title}</strong>
                               </label>
 
                               <div className="admin-users-permission-options">
-                                {groupPermissions.map((permission) => (
-                                  <label key={permission}>
-                                    <input
-                                      type="checkbox"
-                                      checked={form.permissions.includes(
-                                        permission
-                                      )}
-                                      onChange={() =>
-                                        togglePermission(permission)
-                                      }
-                                    />
-                                    <span>
-                                      {permission.split(":")[1]
-                                        .replace("_", " ")
-                                        .replace(/\b\w/g, (letter) =>
-                                          letter.toUpperCase()
+                                {visiblePermissions.map((permission) => {
+                                  const permissionKey =
+                                    `${group.key}:${permission}`;
+
+                                  return (
+                                    <label key={permissionKey}>
+                                      <input
+                                        type="checkbox"
+                                        checked={form.permissions.includes(
+                                          permissionKey
                                         )}
-                                    </span>
-                                  </label>
-                                ))}
+                                        onChange={() =>
+                                          togglePermission(permissionKey)
+                                        }
+                                      />
+
+                                      <span>
+                                        {permission
+                                          .replace("_", " ")
+                                          .replace(/\b\w/g, (letter) =>
+                                            letter.toUpperCase()
+                                          )}
+                                      </span>
+                                    </label>
+                                  );
+                                })}
                               </div>
                             </div>
                           );

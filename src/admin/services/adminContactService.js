@@ -25,11 +25,19 @@ async function adminContactRequest(endpoint, options = {}) {
 
   const result = await response.json().catch(() => ({}));
 
-  if (response.status === 401 || response.status === 403) {
+  if (response.status === 401) {
     const error = new Error(
       result.message || "Your session has expired. Please log in again."
     );
-    error.status = response.status;
+    error.status = 401;
+    throw error;
+  }
+
+  if (response.status === 403) {
+    const error = new Error(
+      result.message || "You do not have permission to access this section."
+    );
+    error.status = 403;
     throw error;
   }
 

@@ -8,6 +8,8 @@ import {
 } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { useAdminNotification } from "../context/AdminNotificationContext";
+
 import "../styles/admin-media.css";
 
 const API_URL =
@@ -48,13 +50,12 @@ function AdminMedia() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
+  const { showNotification } = useAdminNotification();
+
   const [media, setMedia] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
-
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
@@ -62,9 +63,13 @@ function AdminMedia() {
 
   const [selectedMedia, setSelectedMedia] = useState(null);
 
-  const handleSessionError = useCallback(
+  // ========================================
+  // HANDLE UNAUTHORIZED SESSION
+  // ========================================
+
+  const handleUnauthorized = useCallback(
     (response) => {
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         navigate("/admin/login", { replace: true });
         return true;
       }
@@ -81,7 +86,6 @@ function AdminMedia() {
   const loadMedia = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
       const response = await fetch(
         `${API_URL}/api/media/admin/all`,
@@ -91,13 +95,16 @@ function AdminMedia() {
         }
       );
 
-      if (handleSessionError(response)) {
-        throw new Error(
-          "Your admin session has expired. Please sign in again."
-        );
-      }
+      if (handleUnauthorized(response)) return;
 
       const result = await response.json();
+
+      if (response.status === 403) {
+        throw new Error(
+          result.message ||
+            "You do not have permission to view the media library."
+        );
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(
@@ -109,14 +116,15 @@ function AdminMedia() {
         Array.isArray(result.data) ? result.data : []
       );
     } catch (err) {
-      setError(
+      showNotification(
         err.message ||
-          "Unable to connect to the server. Please try again."
+          "Unable to connect to the server. Please try again.",
+        "error"
       );
     } finally {
       setLoading(false);
     }
-  }, [handleSessionError]);
+  }, [handleUnauthorized, showNotification]);
 
   useEffect(() => {
     loadMedia();
@@ -179,14 +187,18 @@ function AdminMedia() {
     if (!file) return;
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setError(
-        "Unsupported image format. Please select JPEG, PNG, WEBP, GIF or AVIF."
+      showNotification(
+        "Unsupported image format. Please select JPEG, PNG, WEBP, GIF or AVIF.",
+        "error"
       );
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      setError("Image size must not exceed 10 MB.");
+      showNotification(
+        "Image size must not exceed 10 MB.",
+        "error"
+      );
       return;
     }
 
@@ -197,8 +209,6 @@ function AdminMedia() {
 
     try {
       setUploading(true);
-      setError("");
-      setSuccess("");
 
       const response = await fetch(
         `${API_URL}/api/media/upload`,
@@ -209,13 +219,16 @@ function AdminMedia() {
         }
       );
 
-      if (handleSessionError(response)) {
-        throw new Error(
-          "Your admin session has expired. Please sign in again."
-        );
-      }
+      if (handleUnauthorized(response)) return;
 
       const result = await response.json();
+
+      if (response.status === 403) {
+        throw new Error(
+          result.message ||
+            "You do not have permission to upload media."
+        );
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(
@@ -223,10 +236,17 @@ function AdminMedia() {
         );
       }
 
-      setSuccess("Image uploaded successfully.");
+      showNotification(
+        "Image uploaded successfully.",
+        "success"
+      );
+
       await loadMedia();
     } catch (err) {
-      setError(err.message || "Unable to upload image.");
+      showNotification(
+        err.message || "Unable to upload image.",
+        "error"
+      );
     } finally {
       setUploading(false);
     }
@@ -239,11 +259,15 @@ function AdminMedia() {
   async function handleCopyUrl(url) {
     try {
       await navigator.clipboard.writeText(url);
-      setSuccess("Image URL copied to clipboard.");
-      setError("");
+
+      showNotification(
+        "Image URL copied to clipboard.",
+        "success"
+      );
     } catch {
-      setError(
-        "Unable to copy the image URL. Please copy it from the preview."
+      showNotification(
+        "Unable to copy the image URL. Please copy it from the preview.",
+        "error"
       );
     }
   }
@@ -261,8 +285,6 @@ function AdminMedia() {
 
     try {
       setDeletingId(item._id);
-      setError("");
-      setSuccess("");
 
       const response = await fetch(
         `${API_URL}/api/media/admin/${item._id}`,
@@ -272,13 +294,16 @@ function AdminMedia() {
         }
       );
 
-      if (handleSessionError(response)) {
-        throw new Error(
-          "Your admin session has expired. Please sign in again."
-        );
-      }
+      if (handleUnauthorized(response)) return;
 
       const result = await response.json();
+
+      if (response.status === 403) {
+        throw new Error(
+          result.message ||
+            "You do not have permission to delete media."
+        );
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(
@@ -290,10 +315,17 @@ function AdminMedia() {
         setSelectedMedia(null);
       }
 
-      setSuccess("Image deleted successfully.");
+      showNotification(
+        "Image deleted successfully.",
+        "success"
+      );
+
       await loadMedia();
     } catch (err) {
-      setError(err.message || "Unable to delete image.");
+      showNotification(
+        err.message || "Unable to delete image.",
+        "error"
+      );
     } finally {
       setDeletingId(null);
     }
@@ -354,34 +386,6 @@ function AdminMedia() {
           />
         </div>
       </div>
-
-      {/* ALERTS */}
-
-      {success && (
-        <div className="admin-media-alert success" role="status">
-          {success}
-
-          <button
-            type="button"
-            onClick={() => setSuccess("")}
-          >
-            ×
-          </button>
-        </div>
-      )}
-
-      {error && (
-        <div className="admin-media-alert error" role="alert">
-          {error}
-
-          <button
-            type="button"
-            onClick={() => setError("")}
-          >
-            ×
-          </button>
-        </div>
-      )}
 
       {/* STATISTICS */}
 
@@ -508,22 +512,11 @@ function AdminMedia() {
                   onClick={() => setSelectedMedia(item)}
                   title="Preview image"
                 >
-                <img
+                  <img
                     src={item.url}
                     alt={item.originalName}
                     loading="lazy"
-                    onLoad={(event) => {
-                        console.log("Image loaded:", item.url);
-                        console.log(
-                        "Image dimensions:",
-                        event.currentTarget.naturalWidth,
-                        event.currentTarget.naturalHeight
-                        );
-                    }}
-                    onError={() => {
-                        console.error("Image failed to load:", item.url);
-                        }}
-                />
+                  />
 
                   <span className="admin-media-preview-overlay">
                     View Image

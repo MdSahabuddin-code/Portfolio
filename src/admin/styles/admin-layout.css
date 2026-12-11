@@ -33,6 +33,97 @@
   padding: 38px;
 }
 
+
+/* ========================================
+   ADMIN NOTIFICATIONS
+======================================== */
+
+.admin-notification {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+
+  width: min(390px, calc(100vw - 32px));
+  padding: 17px 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  background: #222;
+  color: #f3efe6;
+
+  border: 1px solid rgba(214, 189, 139, 0.35);
+  border-left: 3px solid #d6bd8b;
+  border-radius: 8px;
+
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+
+  animation: adminNotificationEnter 0.25s ease;
+}
+
+.admin-notification-message {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-notification-success {
+  border-left-color: #72b98b;
+}
+
+.admin-notification-error {
+  border-left-color: #dc7777;
+}
+
+.admin-notification-warning {
+  border-left-color: #d6a85f;
+}
+
+.admin-notification-info {
+  border-left-color: #8daed6;
+}
+
+.admin-notification-close {
+  flex-shrink: 0;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: #aaa;
+
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+}
+
+.admin-notification-close:hover {
+  color: #fff;
+}
+
+@keyframes adminNotificationEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-notification {
+    top: 14px;
+    right: 16px;
+  }
+}
+
+
 /* RESPONSIVE */
 
 @media (max-width: 768px) {

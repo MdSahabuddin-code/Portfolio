@@ -8,7 +8,7 @@ import { useAdminAuth } from "../context/AdminAuthContext";
 import "../styles/admin-sidebar.css";
 
 function AdminSidebar() {
-  const { isSuperAdmin } = useAdminAuth();
+  const { isSuperAdmin, hasPermission } = useAdminAuth();
 
   const navigation = [
     {
@@ -18,6 +18,7 @@ function AdminSidebar() {
           name: "Dashboard",
           path: "/admin",
           icon: "◫",
+          allowed: true,
         },
       ],
     },
@@ -28,45 +29,48 @@ function AdminSidebar() {
           name: "Projects",
           path: "/admin/projects",
           icon: "▧",
+          permission: "projects:view",
         },
         {
           name: "Categories",
           path: "/admin/categories",
           icon: "◈",
+          permission: "categories:view",
         },
         {
           name: "Team Members",
           path: "/admin/team",
           icon: "♙",
+          permission: "team_members:view",
         },
         {
           name: "Media Library",
           path: "/admin/media",
           icon: "▤",
+          permission: "media:view",
         },
         {
           name: "Emails",
           path: "/admin/emails",
           icon: "✉",
+          permission: "contacts:view",
         },
       ],
     },
     {
       title: "SYSTEM",
       items: [
-        ...(isSuperAdmin
-          ? [
-              {
-                name: "Admin Users",
-                path: "/admin/users",
-                icon: "♟",
-              },
-            ]
-          : []),
+        {
+          name: "Admin Users",
+          path: "/admin/users",
+          icon: "♟",
+          allowed: isSuperAdmin,
+        },
         {
           name: "System Health",
           path: "/admin/system-health",
           icon: "⌁",
+          permission: "system:view",
         },
       ],
     },
@@ -77,14 +81,36 @@ function AdminSidebar() {
           name: "Settings",
           path: "/admin/settings",
           icon: "⚙",
+          permission: "settings:view",
         },
       ],
     },
   ];
 
+  const visibleNavigation = navigation
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => {
+        if (item.allowed !== undefined) {
+          return item.allowed;
+        }
+
+        if (item.permission) {
+          return (
+            isSuperAdmin ||
+            hasPermission(item.permission)
+          );
+        }
+
+        return false;
+      }),
+    }))
+    .filter((group) => group.items.length > 0);
+
   return (
     <aside className="admin-sidebar">
       {/* BRAND */}
+
       <div className="admin-sidebar-brand">
         <div className="admin-brand-mark">
           <img src={logo} alt="S-DevWorks Logo" />
@@ -99,8 +125,9 @@ function AdminSidebar() {
       <div className="admin-sidebar-divider" />
 
       {/* NAVIGATION */}
+
       <nav className="admin-sidebar-navigation">
-        {navigation.map((group) => (
+        {visibleNavigation.map((group) => (
           <div className="admin-nav-group" key={group.title}>
             <span className="admin-nav-heading">
               {group.title}
@@ -127,6 +154,7 @@ function AdminSidebar() {
       </nav>
 
       {/* BOTTOM */}
+
       <div className="admin-sidebar-bottom">
         <div className="admin-sidebar-status">
           <span className="admin-status-dot" />

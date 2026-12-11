@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { useAdminNotification } from "../context/AdminNotificationContext";
+
 import "../styles/admin-settings.css";
 
 const API_URL =
@@ -26,6 +28,7 @@ function formatUptime(seconds = 0) {
 
 function AdminSettings() {
   const navigate = useNavigate();
+  const { showNotification } = useAdminNotification();
 
   const [profile, setProfile] = useState({
     name: "",
@@ -34,8 +37,6 @@ function AdminSettings() {
 
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileSaving, setProfileSaving] = useState(false);
-  const [profileError, setProfileError] = useState("");
-  const [profileSuccess, setProfileSuccess] = useState("");
 
   const [password, setPassword] = useState({
     currentPassword: "",
@@ -44,26 +45,36 @@ function AdminSettings() {
   });
 
   const [passwordSaving, setPasswordSaving] = useState(false);
-  const [passwordError, setPasswordError] = useState("");
-  const [passwordSuccess, setPasswordSuccess] = useState("");
   const [showPasswords, setShowPasswords] = useState(false);
 
   // SYSTEM INFORMATION
+
   const [systemInfo, setSystemInfo] = useState(null);
   const [systemLoading, setSystemLoading] = useState(true);
   const [systemRefreshing, setSystemRefreshing] = useState(false);
-  const [systemError, setSystemError] = useState("");
+
+  // ========================================
+  // SESSION AND PERMISSION HANDLING
+  // ========================================
 
   const handleSessionError = useCallback(
-    (response) => {
-      if (response.status === 401 || response.status === 403) {
+    (response, message = "") => {
+      if (response.status === 401) {
         navigate("/admin/login", { replace: true });
+        return true;
+      }
+
+      if (response.status === 403) {
+        showNotification(
+          message || "You don't have permission to perform this action.",
+          "error"
+        );
         return true;
       }
 
       return false;
     },
-    [navigate]
+    [navigate, showNotification]
   );
 
   // ========================================
@@ -80,9 +91,9 @@ function AdminSettings() {
           credentials: "include",
         });
 
-        if (handleSessionError(response)) return;
-
         const result = await response.json();
+
+        if (handleSessionError(response, result.message)) return;
 
         if (!response.ok || !result.success) {
           throw new Error(
@@ -98,8 +109,9 @@ function AdminSettings() {
         }
       } catch (err) {
         if (active) {
-          setProfileError(
-            err.message || "Unable to load administrator profile."
+          showNotification(
+            err.message || "Unable to load administrator profile.",
+            "error"
           );
         }
       } finally {
@@ -114,7 +126,7 @@ function AdminSettings() {
     return () => {
       active = false;
     };
-  }, [handleSessionError]);
+  }, [handleSessionError, showNotification]);
 
   // ========================================
   // FETCH LIVE SYSTEM INFORMATION
@@ -129,16 +141,14 @@ function AdminSettings() {
           setSystemLoading(true);
         }
 
-        setSystemError("");
-
         const response = await fetch(`${API_URL}/api/system/info`, {
           method: "GET",
           credentials: "include",
         });
 
-        if (handleSessionError(response)) return;
-
         const result = await response.json();
+
+        if (handleSessionError(response, result.message)) return;
 
         if (!response.ok || !result.success) {
           throw new Error(
@@ -147,21 +157,28 @@ function AdminSettings() {
         }
 
         setSystemInfo(result.data);
+
+        if (isRefresh) {
+          showNotification(
+            "System information refreshed successfully.",
+            "success"
+          );
+        }
       } catch (err) {
-        setSystemError(
-          err.message || "Unable to retrieve system information."
+        showNotification(
+          err.message || "Unable to retrieve system information.",
+          "error"
         );
       } finally {
         setSystemLoading(false);
         setSystemRefreshing(false);
       }
     },
-    [handleSessionError]
+    [handleSessionError, showNotification]
   );
 
   useEffect(() => {
     fetchSystemInformation();
-
   }, [fetchSystemInformation]);
 
   // ========================================
@@ -175,9 +192,6 @@ function AdminSettings() {
       ...current,
       [name]: value,
     }));
-
-    setProfileError("");
-    setProfileSuccess("");
   }
 
   // ========================================
@@ -186,9 +200,6 @@ function AdminSettings() {
 
   async function handleProfileSubmit(event) {
     event.preventDefault();
-
-    setProfileError("");
-    setProfileSuccess("");
 
     try {
       setProfileSaving(true);
@@ -205,9 +216,9 @@ function AdminSettings() {
         }),
       });
 
-      if (handleSessionError(response)) return;
-
       const result = await response.json();
+
+      if (handleSessionError(response, result.message)) return;
 
       if (!response.ok || !result.success) {
         throw new Error(
@@ -228,10 +239,14 @@ function AdminSettings() {
         })
       );
 
-      setProfileSuccess("Profile updated successfully.");
+      showNotification(
+        "Profile updated successfully.",
+        "success"
+      );
     } catch (err) {
-      setProfileError(
-        err.message || "Something went wrong. Please try again."
+      showNotification(
+        err.message || "Something went wrong. Please try again.",
+        "error"
       );
     } finally {
       setProfileSaving(false);
@@ -249,9 +264,6 @@ function AdminSettings() {
       ...current,
       [name]: value,
     }));
-
-    setPasswordError("");
-    setPasswordSuccess("");
   }
 
   // ========================================
@@ -261,18 +273,19 @@ function AdminSettings() {
   async function handlePasswordSubmit(event) {
     event.preventDefault();
 
-    setPasswordError("");
-    setPasswordSuccess("");
-
     if (password.newPassword.length < 8) {
-      setPasswordError(
-        "Your new password must contain at least 8 characters."
+      showNotification(
+        "Your new password must contain at least 8 characters.",
+        "error"
       );
       return;
     }
 
     if (password.newPassword !== password.confirmPassword) {
-      setPasswordError("New password and confirmation do not match.");
+      showNotification(
+        "New password and confirmation do not match.",
+        "error"
+      );
       return;
     }
 
@@ -296,6 +309,8 @@ function AdminSettings() {
 
       const result = await response.json();
 
+      if (handleSessionError(response, result.message)) return;
+
       if (!response.ok || !result.success) {
         throw new Error(
           result.message || "Unable to change password."
@@ -308,16 +323,18 @@ function AdminSettings() {
         confirmPassword: "",
       });
 
-      setPasswordSuccess(
-        "Password changed successfully. Redirecting you to login..."
+      showNotification(
+        "Password changed successfully. Redirecting you to login...",
+        "success"
       );
 
       window.setTimeout(() => {
         navigate("/admin/login", { replace: true });
       }, 1800);
     } catch (err) {
-      setPasswordError(
-        err.message || "Unable to change password. Please try again."
+      showNotification(
+        err.message || "Unable to change password. Please try again.",
+        "error"
       );
     } finally {
       setPasswordSaving(false);
@@ -428,18 +445,6 @@ function AdminSettings() {
             </div>
 
           </div>
-
-          {profileError && (
-            <div className="admin-settings-alert error" role="alert">
-              {profileError}
-            </div>
-          )}
-
-          {profileSuccess && (
-            <div className="admin-settings-alert success" role="status">
-              {profileSuccess}
-            </div>
-          )}
 
           <div className="admin-settings-form-footer">
             <button
@@ -563,18 +568,6 @@ function AdminSettings() {
             </p>
           </div>
 
-          {passwordError && (
-            <div className="admin-settings-alert error" role="alert">
-              {passwordError}
-            </div>
-          )}
-
-          {passwordSuccess && (
-            <div className="admin-settings-alert success" role="status">
-              {passwordSuccess}
-            </div>
-          )}
-
           <div className="admin-settings-form-footer">
             <button
               type="submit"
@@ -648,10 +641,6 @@ function AdminSettings() {
           <div className="admin-settings-state">
             <div className="admin-settings-loader" />
             <p>Retrieving live system information...</p>
-          </div>
-        ) : systemError ? (
-          <div className="admin-settings-alert error" role="alert">
-            {systemError}
           </div>
         ) : systemInfo ? (
           <>
@@ -736,7 +725,11 @@ function AdminSettings() {
               </p>
             </div>
           </>
-        ) : null}
+        ) : (
+          <div className="admin-settings-state">
+            <p>System information is currently unavailable.</p>
+          </div>
+        )}
 
       </section>
 

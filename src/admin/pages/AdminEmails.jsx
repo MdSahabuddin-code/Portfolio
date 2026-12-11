@@ -14,6 +14,8 @@ import {
   deleteContactMessage,
 } from "../services/adminContactService";
 
+import { useAdminNotification } from "../context/AdminNotificationContext";
+
 import "../styles/admin-emails.css";
 
 const PAGE_LIMIT = 20;
@@ -52,14 +54,12 @@ function getStatusLabel(status) {
 
 function AdminEmails() {
   const navigate = useNavigate();
+  const { showNotification } = useAdminNotification();
 
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [saving, setSaving] = useState(false);
-
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
@@ -80,13 +80,39 @@ function AdminEmails() {
   const [totalPages, setTotalPages] = useState(1);
 
   // ========================================
+  // ERROR HANDLING
+  // ========================================
+
+  const handleRequestError = useCallback(
+    (err, fallbackMessage) => {
+      if (err.status === 401) {
+        navigate("/admin/login", { replace: true });
+        return;
+      }
+
+      if (err.status === 403) {
+        showNotification(
+          err.message || "You don't have permission to perform this action.",
+          "error"
+        );
+        return;
+      }
+
+      showNotification(
+        err.message || fallbackMessage,
+        "error"
+      );
+    },
+    [navigate, showNotification]
+  );
+
+  // ========================================
   // LOAD ENQUIRIES
   // ========================================
 
   const loadMessages = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
       const result = await getContactMessages({
         page,
@@ -97,16 +123,11 @@ function AdminEmails() {
       setTotal(result.total || 0);
       setTotalPages(Math.max(result.totalPages || 1, 1));
     } catch (err) {
-      if (err.status === 401 || err.status === 403) {
-        navigate("/admin/login", { replace: true });
-        return;
-      }
-
-      setError(err.message || "Unable to load enquiries.");
+      handleRequestError(err, "Unable to load enquiries.");
     } finally {
       setLoading(false);
     }
-  }, [page, navigate]);
+  }, [page, handleRequestError]);
 
   useEffect(() => {
     loadMessages();
@@ -154,7 +175,6 @@ function AdminEmails() {
 
   async function openMessage(message) {
     setLoadingDetails(true);
-    setError("");
 
     try {
       let currentMessage = message;
@@ -181,12 +201,7 @@ function AdminEmails() {
       setSelectedMessage(currentMessage);
       setAdminNote(currentMessage.adminNote || "");
     } catch (err) {
-      if (err.status === 401 || err.status === 403) {
-        navigate("/admin/login", { replace: true });
-        return;
-      }
-
-      setError(err.message || "Unable to open this enquiry.");
+      handleRequestError(err, "Unable to open this enquiry.");
     } finally {
       setLoadingDetails(false);
     }
@@ -201,8 +216,6 @@ function AdminEmails() {
 
     try {
       setSaving(true);
-      setError("");
-      setSuccess("");
 
       const result = await updateContactMessage(selectedMessage._id, {
         status,
@@ -223,14 +236,12 @@ function AdminEmails() {
         )
       );
 
-      setSuccess(`Enquiry marked as ${getStatusLabel(status).toLowerCase()}.`);
+      showNotification(
+        `Enquiry marked as ${getStatusLabel(status).toLowerCase()}.`,
+        "success"
+      );
     } catch (err) {
-      if (err.status === 401 || err.status === 403) {
-        navigate("/admin/login", { replace: true });
-        return;
-      }
-
-      setError(err.message || "Unable to update enquiry status.");
+      handleRequestError(err, "Unable to update enquiry status.");
     } finally {
       setSaving(false);
     }
@@ -245,8 +256,6 @@ function AdminEmails() {
 
     try {
       setSaving(true);
-      setError("");
-      setSuccess("");
 
       const result = await updateContactMessage(selectedMessage._id, {
         adminNote,
@@ -267,14 +276,12 @@ function AdminEmails() {
         )
       );
 
-      setSuccess("Private note saved successfully.");
+      showNotification(
+        "Private note saved successfully.",
+        "success"
+      );
     } catch (err) {
-      if (err.status === 401 || err.status === 403) {
-        navigate("/admin/login", { replace: true });
-        return;
-      }
-
-      setError(err.message || "Unable to save the private note.");
+      handleRequestError(err, "Unable to save the private note.");
     } finally {
       setSaving(false);
     }
@@ -302,14 +309,15 @@ function AdminEmails() {
     const phone = manualForm.phone.trim();
 
     if (!email && !phone) {
-      setError("Please provide at least an email address or phone number.");
+      showNotification(
+        "Please provide at least an email address or phone number.",
+        "error"
+      );
       return;
     }
 
     try {
       setSaving(true);
-      setError("");
-      setSuccess("");
 
       await createContactMessage({
         ...manualForm,
@@ -334,14 +342,12 @@ function AdminEmails() {
         await loadMessages();
       }
 
-      setSuccess("Manual enquiry added successfully.");
+      showNotification(
+        "Manual enquiry added successfully.",
+        "success"
+      );
     } catch (err) {
-      if (err.status === 401 || err.status === 403) {
-        navigate("/admin/login", { replace: true });
-        return;
-      }
-
-      setError(err.message || "Unable to add manual enquiry.");
+      handleRequestError(err, "Unable to add manual enquiry.");
     } finally {
       setSaving(false);
     }
@@ -360,8 +366,6 @@ function AdminEmails() {
 
     try {
       setSaving(true);
-      setError("");
-      setSuccess("");
 
       await deleteContactMessage(message._id);
 
@@ -369,7 +373,10 @@ function AdminEmails() {
         setSelectedMessage(null);
       }
 
-      setSuccess("Enquiry deleted successfully.");
+      showNotification(
+        "Enquiry deleted successfully.",
+        "success"
+      );
 
       if (messages.length === 1 && page > 1) {
         setPage((previous) => previous - 1);
@@ -377,12 +384,7 @@ function AdminEmails() {
         await loadMessages();
       }
     } catch (err) {
-      if (err.status === 401 || err.status === 403) {
-        navigate("/admin/login", { replace: true });
-        return;
-      }
-
-      setError(err.message || "Unable to delete enquiry.");
+      handleRequestError(err, "Unable to delete enquiry.");
     } finally {
       setSaving(false);
     }
@@ -438,35 +440,12 @@ function AdminEmails() {
           <button
             type="button"
             className="admin-emails-add-btn"
-            onClick={() => {
-              setError("");
-              setShowManualForm(true);
-            }}
+            onClick={() => setShowManualForm(true)}
           >
             + Add Enquiry
           </button>
         </div>
       </div>
-
-      {/* ALERTS */}
-
-      {success && (
-        <div className="admin-emails-alert success" role="status">
-          {success}
-          <button type="button" onClick={() => setSuccess("")}>
-            ×
-          </button>
-        </div>
-      )}
-
-      {error && (
-        <div className="admin-emails-alert error" role="alert">
-          {error}
-          <button type="button" onClick={() => setError("")}>
-            ×
-          </button>
-        </div>
-      )}
 
       {/* STATISTICS */}
 
@@ -595,7 +574,9 @@ function AdminEmails() {
 
                         <div>
                           <strong>{item.name}</strong>
-                          <small>{item.email || item.phone || "No contact details"}</small>
+                          <small>
+                            {item.email || item.phone || "No contact details"}
+                          </small>
                         </div>
                       </div>
                     </td>

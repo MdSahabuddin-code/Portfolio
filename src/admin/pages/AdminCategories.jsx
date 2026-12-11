@@ -2,10 +2,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { useAdminNotification } from "../context/AdminNotificationContext";
+
 import "../styles/admin-categories.css";
 
-const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5001";
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5001"
+).replace(/\/$/, "");
 
 const EMPTY_FORM = {
   name: "",
@@ -25,13 +28,12 @@ function formatDate(date) {
 
 function AdminCategories() {
   const navigate = useNavigate();
+  const { showNotification } = useAdminNotification();
 
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
@@ -40,9 +42,11 @@ function AdminCategories() {
   const [editingCategory, setEditingCategory] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
 
-  const handleSessionError = useCallback(
+  // Only 401 means the admin session is unauthenticated.
+  // 403 means the admin lacks the required permission.
+  const handleUnauthorized = useCallback(
     (response) => {
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         navigate("/admin/login", { replace: true });
         return true;
       }
@@ -52,10 +56,12 @@ function AdminCategories() {
     [navigate]
   );
 
+  const getPermissionMessage = (action) =>
+    `You don't have permission to ${action} categories. Please contact a Super Admin.`;
+
   const loadCategories = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
       const response = await fetch(
         `${API_URL}/api/categories/admin/all`,
@@ -65,13 +71,15 @@ function AdminCategories() {
         }
       );
 
-      if (handleSessionError(response)) {
-        throw new Error(
-          "Your admin session has expired. Please sign in again."
-        );
-      }
+      if (handleUnauthorized(response)) return;
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 403) {
+        showNotification(getPermissionMessage("view"), "error");
+        setCategories([]);
+        return;
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Unable to load categories.");
@@ -81,14 +89,14 @@ function AdminCategories() {
         Array.isArray(result.data) ? result.data : []
       );
     } catch (err) {
-      setError(
-        err.message ||
-          "Unable to connect to the server. Please try again."
+      showNotification(
+        err.message || "Unable to connect to the server.",
+        "error"
       );
     } finally {
       setLoading(false);
     }
-  }, [handleSessionError]);
+  }, [handleUnauthorized, showNotification]);
 
   useEffect(() => {
     loadCategories();
@@ -125,8 +133,6 @@ function AdminCategories() {
   function openCreateForm() {
     setEditingCategory(null);
     setForm({ ...EMPTY_FORM });
-    setError("");
-    setSuccess("");
     setShowForm(true);
   }
 
@@ -139,8 +145,6 @@ function AdminCategories() {
       isActive: Boolean(category.isActive),
     });
 
-    setError("");
-    setSuccess("");
     setShowForm(true);
   }
 
@@ -150,7 +154,6 @@ function AdminCategories() {
     setShowForm(false);
     setEditingCategory(null);
     setForm({ ...EMPTY_FORM });
-    setError("");
   }
 
   function handleChange(event) {
@@ -166,7 +169,7 @@ function AdminCategories() {
     event.preventDefault();
 
     if (!form.name.trim()) {
-      setError("Please enter a category name.");
+      showNotification("Please enter a category name.", "error");
       return;
     }
 
@@ -176,12 +179,10 @@ function AdminCategories() {
       isActive: form.isActive,
     };
 
+    const isEditing = Boolean(editingCategory);
+
     try {
       setSaving(true);
-      setError("");
-      setSuccess("");
-
-      const isEditing = Boolean(editingCategory);
 
       const url = isEditing
         ? `${API_URL}/api/categories/admin/${editingCategory._id}`
@@ -196,13 +197,17 @@ function AdminCategories() {
         body: JSON.stringify(payload),
       });
 
-      if (handleSessionError(response)) {
-        throw new Error(
-          "Your admin session has expired. Please sign in again."
-        );
-      }
+      if (handleUnauthorized(response)) return;
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 403) {
+        showNotification(
+          getPermissionMessage(isEditing ? "edit" : "create"),
+          "error"
+        );
+        return;
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(
@@ -215,15 +220,19 @@ function AdminCategories() {
       setEditingCategory(null);
       setForm({ ...EMPTY_FORM });
 
-      setSuccess(
+      showNotification(
         isEditing
           ? "Category updated successfully."
-          : "Category created successfully."
+          : "Category created successfully.",
+        "success"
       );
 
       await loadCategories();
     } catch (err) {
-      setError(err.message || "Something went wrong. Please try again.");
+      showNotification(
+        err.message || "Something went wrong. Please try again.",
+        "error"
+      );
     } finally {
       setSaving(false);
     }
@@ -240,8 +249,6 @@ function AdminCategories() {
 
     try {
       setUpdatingId(category._id);
-      setError("");
-      setSuccess("");
 
       const response = await fetch(
         `${API_URL}/api/categories/admin/${category._id}`,
@@ -257,25 +264,35 @@ function AdminCategories() {
         }
       );
 
-      if (handleSessionError(response)) {
+      if (handleUnauthorized(response)) return;
+
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 403) {
+        showNotification(
+          getPermissionMessage("edit"),
+          "error"
+        );
+        return;
+      }
+
+      if (!response.ok || !result.success) {
         throw new Error(
-          "Your admin session has expired. Please sign in again."
+          result.message || "Unable to update category status."
         );
       }
 
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Unable to update category status.");
-      }
-
-      setSuccess(
-        `Category ${action}d successfully.`
+      showNotification(
+        `Category ${action}d successfully.`,
+        "success"
       );
 
       await loadCategories();
     } catch (err) {
-      setError(err.message || "Unable to update category status.");
+      showNotification(
+        err.message || "Unable to update category status.",
+        "error"
+      );
     } finally {
       setUpdatingId(null);
     }
@@ -289,9 +306,6 @@ function AdminCategories() {
     if (!confirmed) return;
 
     try {
-      setError("");
-      setSuccess("");
-
       const response = await fetch(
         `${API_URL}/api/categories/admin/${category._id}`,
         {
@@ -300,29 +314,40 @@ function AdminCategories() {
         }
       );
 
-      if (handleSessionError(response)) {
+      if (handleUnauthorized(response)) return;
+
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 403) {
+        showNotification(
+          getPermissionMessage("delete"),
+          "error"
+        );
+        return;
+      }
+
+      if (!response.ok || !result.success) {
         throw new Error(
-          "Your admin session has expired. Please sign in again."
+          result.message || "Unable to delete category."
         );
       }
 
-      const result = await response.json();
+      showNotification(
+        "Category deleted successfully.",
+        "success"
+      );
 
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Unable to delete category.");
-      }
-
-      setSuccess("Category deleted successfully.");
       await loadCategories();
     } catch (err) {
-      setError(err.message || "Unable to delete category.");
+      showNotification(
+        err.message || "Unable to delete category.",
+        "error"
+      );
     }
   }
 
   return (
     <section className="admin-categories">
-      {/* PAGE HEADING */}
-
       <div className="admin-categories-heading">
         <div>
           <span className="admin-categories-eyebrow">
@@ -345,30 +370,6 @@ function AdminCategories() {
         </button>
       </div>
 
-      {/* ALERTS */}
-
-      {success && (
-        <div className="admin-categories-alert success" role="status">
-          {success}
-
-          <button type="button" onClick={() => setSuccess("")}>
-            ×
-          </button>
-        </div>
-      )}
-
-      {error && !showForm && (
-        <div className="admin-categories-alert error" role="alert">
-          {error}
-
-          <button type="button" onClick={() => setError("")}>
-            ×
-          </button>
-        </div>
-      )}
-
-      {/* STATISTICS */}
-
       <div className="admin-categories-stats">
         <article className="admin-category-stat">
           <span>TOTAL CATEGORIES</span>
@@ -389,8 +390,6 @@ function AdminCategories() {
         </article>
       </div>
 
-      {/* WORKSPACE */}
-
       <div className="admin-categories-workspace">
         <div className="admin-categories-toolbar">
           <div>
@@ -409,8 +408,6 @@ function AdminCategories() {
             />
           </div>
         </div>
-
-        {/* FILTERS */}
 
         <div className="admin-categories-filters">
           {[
@@ -433,8 +430,6 @@ function AdminCategories() {
             {filteredCategories.length === 1 ? "CATEGORY" : "CATEGORIES"}
           </span>
         </div>
-
-        {/* CONTENT */}
 
         {loading ? (
           <div className="admin-categories-state">
@@ -553,8 +548,6 @@ function AdminCategories() {
         )}
       </div>
 
-      {/* CREATE / EDIT MODAL */}
-
       {showForm && (
         <div
           className="admin-category-modal-backdrop"
@@ -593,12 +586,6 @@ function AdminCategories() {
                 ×
               </button>
             </div>
-
-            {error && (
-              <div className="admin-categories-alert error" role="alert">
-                {error}
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} className="admin-category-form">
               <div className="admin-category-form-grid">
