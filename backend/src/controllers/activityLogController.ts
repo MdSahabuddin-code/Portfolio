@@ -8,6 +8,8 @@ import ActivityLog, {
   ActivityAction,
 } from "../models/ActivityLog";
 
+import { logActivity } from "../services/activityLogService";
+
 // ========================================
 // VALID FILTER VALUES
 // ========================================
@@ -19,6 +21,7 @@ const ALLOWED_MODULES: ActivityModule[] = [
   "team_members",
   "media",
   "admin_users",
+  "activity_logs",
 ];
 
 const ALLOWED_ACTIONS: ActivityAction[] = [
@@ -33,6 +36,7 @@ const ALLOWED_ACTIONS: ActivityAction[] = [
   "activate",
   "deactivate",
   "upload",
+  "download",
 ];
 
 // ========================================
@@ -268,6 +272,52 @@ export const exportActivityLogsPDF = async (
 
     doc.pipe(res);
 
+    // ========================================
+    // RECORD SUCCESSFUL PDF DOWNLOAD
+    // ========================================
+
+    const downloadMetadata = {
+      recordCount: logs.length,
+      filters: {
+        module:
+          typeof req.query.module === "string"
+            ? req.query.module
+            : "",
+        action:
+          typeof req.query.action === "string"
+            ? req.query.action
+            : "",
+        admin:
+          typeof req.query.admin === "string"
+            ? req.query.admin
+            : "",
+        search:
+          typeof req.query.search === "string"
+            ? req.query.search
+            : "",
+        startDate:
+          typeof req.query.startDate === "string"
+            ? req.query.startDate
+            : "",
+        endDate:
+          typeof req.query.endDate === "string"
+            ? req.query.endDate
+            : "",
+      },
+    };
+
+    res.once("finish", () => {
+      void logActivity(req, res, {
+        module: "activity_logs",
+        action: "download",
+        description: `${
+          res.locals.admin?.name || "Administrator"
+        } downloaded Activity Log PDF (${logs.length} records)`,
+        targetName: "Activity Log PDF",
+        metadata: downloadMetadata,
+      });
+    });
+
     const pageWidth = doc.page.width;
     const pageHeight = doc.page.height;
     const left = 30;
@@ -321,6 +371,13 @@ export const exportActivityLogsPDF = async (
       pageNumber: number,
       totalPages: number
     ) => {
+      // Temporarily disable the bottom margin
+      // to prevent PDFKit from creating extra pages.
+
+      const previousBottomMargin = doc.page.margins.bottom;
+
+      doc.page.margins.bottom = 0;
+
       doc
         .font("Helvetica")
         .fontSize(8)
@@ -332,8 +389,11 @@ export const exportActivityLogsPDF = async (
           {
             width: availableWidth,
             align: "center",
+            lineBreak: false,
           }
         );
+
+      doc.page.margins.bottom = previousBottomMargin;
     };
 
     // ========================================
@@ -421,7 +481,6 @@ export const exportActivityLogsPDF = async (
       { title: "Target", width: 145 },
     ];
 
-    // Scale columns to fit the available page width.
     const originalWidth = columns.reduce(
       (sum, column) => sum + column.width,
       0
@@ -498,10 +557,14 @@ export const exportActivityLogsPDF = async (
         Math.max(...heights) + rowPadding * 2;
 
       // Start a new page when necessary.
+
       if (y + rowHeight > pageHeight - 50) {
         doc.addPage();
+
         addHeader();
+
         y = 85;
+
         drawTableHeader();
       }
 
@@ -561,13 +624,20 @@ export const exportActivityLogsPDF = async (
     // PAGE NUMBERS
     // ========================================
 
-    const pages = doc.bufferedPageRange();
+    // Capture actual report pages before adding footers.
 
-    for (let index = 0; index < pages.count; index++) {
+    const pages = doc.bufferedPageRange();
+    const totalPages = pages.count;
+
+    for (let index = 0; index < totalPages; index++) {
       doc.switchToPage(pages.start + index);
 
-      addFooter(index + 1, pages.count);
+      addFooter(index + 1, totalPages);
     }
+
+    // ========================================
+    // FINISH PDF
+    // ========================================
 
     doc.end();
   } catch (error) {

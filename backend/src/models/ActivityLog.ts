@@ -1,13 +1,22 @@
 
 import mongoose, { Document, Schema } from "mongoose";
 
+// ========================================
+// ACTIVITY MODULES
+// ========================================
+
 export type ActivityModule =
   | "auth"
   | "projects"
   | "categories"
   | "team_members"
   | "media"
-  | "admin_users";
+  | "admin_users"
+  | "activity_logs";
+
+// ========================================
+// ACTIVITY ACTIONS
+// ========================================
 
 export type ActivityAction =
   | "login"
@@ -20,7 +29,12 @@ export type ActivityAction =
   | "unpublish"
   | "activate"
   | "deactivate"
-  | "upload";
+  | "upload"
+  | "download";
+
+// ========================================
+// ACTIVITY LOG INTERFACE
+// ========================================
 
 export interface IActivityLog extends Document {
   createdAt: Date;
@@ -38,6 +52,10 @@ export interface IActivityLog extends Document {
   userAgent?: string;
   metadata?: Record<string, unknown>;
 }
+
+// ========================================
+// ACTIVITY LOG SCHEMA
+// ========================================
 
 const activityLogSchema = new Schema<IActivityLog>(
   {
@@ -70,6 +88,7 @@ const activityLogSchema = new Schema<IActivityLog>(
         "team_members",
         "media",
         "admin_users",
+        "activity_logs",
       ],
     },
 
@@ -88,6 +107,7 @@ const activityLogSchema = new Schema<IActivityLog>(
         "activate",
         "deactivate",
         "upload",
+        "download",
       ],
     },
 
@@ -128,9 +148,17 @@ const activityLogSchema = new Schema<IActivityLog>(
   }
 );
 
+// ========================================
+// INDEXES
+// ========================================
+
 activityLogSchema.index({ createdAt: -1 });
 activityLogSchema.index({ admin: 1, createdAt: -1 });
 activityLogSchema.index({ module: 1, action: 1, createdAt: -1 });
+
+// ========================================
+// MODEL
+// ========================================
 
 const ActivityLog = mongoose.model<IActivityLog>(
   "ActivityLog",

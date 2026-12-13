@@ -29,6 +29,7 @@ import AdminEmails from "./admin/pages/AdminEmails";
 import AdminSettings from "./admin/pages/AdminSettings";
 import AdminSystemHealth from "./admin/pages/AdminSystemHealth";
 import AdminUsers from "./admin/pages/AdminUser";
+import AdminActivityLogs from "./admin/pages/AdminActivityLogs";
 
 function App() {
   return (
@@ -88,10 +89,12 @@ function App() {
             
             {/* Admin Users */}
             <Route 
-              path="users" 
-              element={<AdminUsers />} 
+              path="users" element={<AdminUsers />} 
             />
             
+            {/* Activity Logs */}
+            <Route path="activity-logs" element={<AdminActivityLogs />} />
+
             {/* Admin Settings */}
             <Route path="settings" element={<AdminSettings />} />
 

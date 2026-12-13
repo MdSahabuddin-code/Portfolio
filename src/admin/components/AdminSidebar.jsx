@@ -64,6 +64,12 @@ function AdminSidebar() {
           name: "Admin Users",
           path: "/admin/users",
           icon: "♟",
+          permission: "admin_users:view",
+        },
+        {
+          name: "Activity Log",
+          path: "/admin/activity-logs",
+          icon: "◷",
           allowed: isSuperAdmin,
         },
         {
@@ -109,8 +115,6 @@ function AdminSidebar() {
 
   return (
     <aside className="admin-sidebar">
-      {/* BRAND */}
-
       <div className="admin-sidebar-brand">
         <div className="admin-brand-mark">
           <img src={logo} alt="S-DevWorks Logo" />
@@ -123,8 +127,6 @@ function AdminSidebar() {
       </div>
 
       <div className="admin-sidebar-divider" />
-
-      {/* NAVIGATION */}
 
       <nav className="admin-sidebar-navigation">
         {visibleNavigation.map((group) => (
@@ -152,8 +154,6 @@ function AdminSidebar() {
           </div>
         ))}
       </nav>
-
-      {/* BOTTOM */}
 
       <div className="admin-sidebar-bottom">
         <div className="admin-sidebar-status">
