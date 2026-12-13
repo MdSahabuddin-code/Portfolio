@@ -94,6 +94,10 @@ function AdminUser() {
   const [editingAdmin, setEditingAdmin] = useState(null);
   const [form, setForm] = useState(emptyForm);
 
+  // ========================================
+  // LOAD ADMINISTRATORS
+  // ========================================
+
   const loadAdmins = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -140,6 +144,10 @@ function AdminUser() {
     loadAdmins();
   }, [loadAdmins]);
 
+  // ========================================
+  // ADMINISTRATOR STATISTICS
+  // ========================================
+
   const stats = useMemo(() => {
     return {
       total: admins.length,
@@ -150,6 +158,10 @@ function AdminUser() {
       ).length,
     };
   }, [admins]);
+
+  // ========================================
+  // SEARCH AND FILTER
+  // ========================================
 
   const filteredAdmins = useMemo(() => {
     return admins.filter((item) => {
@@ -170,6 +182,10 @@ function AdminUser() {
       return matchesSearch && matchesRole && matchesStatus;
     });
   }, [admins, search, roleFilter, statusFilter]);
+
+  // ========================================
+  // CREATE / EDIT MODAL
+  // ========================================
 
   const openCreateModal = () => {
     setEditingAdmin(null);
@@ -215,7 +231,10 @@ function AdminUser() {
     }));
   };
 
-  // Manage individual permissions and their View dependency.
+  // ========================================
+  // INDIVIDUAL PERMISSION MANAGEMENT
+  // ========================================
+
   const togglePermission = (permission) => {
     setForm((previous) => {
       const [module, action] = permission.split(":");
@@ -280,7 +299,10 @@ function AdminUser() {
     });
   };
 
-  // Select or deselect all visible permissions in a module.
+  // ========================================
+  // PERMISSION GROUP MANAGEMENT
+  // ========================================
+
   const togglePermissionGroup = (group, visiblePermissions) => {
     const groupPermissions = visiblePermissions.map(
       (permission) => `${group.key}:${permission}`
@@ -306,7 +328,6 @@ function AdminUser() {
         ];
       }
 
-      // Every selected non-view permission requires View.
       const hasOtherAction = updatedPermissions.some(
         (permission) =>
           permission.startsWith(`${group.key}:`) &&
@@ -329,7 +350,10 @@ function AdminUser() {
     });
   };
 
-  // Change role and clean up permissions when necessary.
+  // ========================================
+  // ROLE CHANGE
+  // ========================================
+
   const handleRoleChange = (role) => {
     setForm((previous) => {
       let permissions = previous.permissions;
@@ -349,6 +373,10 @@ function AdminUser() {
       };
     });
   };
+
+  // ========================================
+  // CREATE / UPDATE ADMINISTRATOR
+  // ========================================
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -461,6 +489,10 @@ function AdminUser() {
     }
   };
 
+  // ========================================
+  // ACTIVATE / DEACTIVATE ADMINISTRATOR
+  // ========================================
+
   const handleStatusChange = async (item) => {
     const nextStatus = !item.isActive;
 
@@ -528,6 +560,88 @@ function AdminUser() {
     }
   };
 
+  // ========================================
+  // PERMANENTLY DELETE ADMINISTRATOR
+  // ========================================
+
+  const handleDeleteAdmin = async (item) => {
+    const isCurrentAdmin =
+      String(item.id) === String(currentAdmin?.id);
+
+    if (isCurrentAdmin) {
+      showNotification(
+        "You cannot delete your own administrator account.",
+        "error"
+      );
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `PERMANENT ACCOUNT DELETION\n\n` +
+        `Are you sure you want to permanently delete this administrator?\n\n` +
+        `Name: ${item.name}\n` +
+        `Email: ${item.email}\n\n` +
+        `This action cannot be undone. Existing Activity Log records will be preserved.`
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setBusyAdminId(item.id);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/admin-users/${item.id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
+
+      if (response.status === 401) {
+        showNotification(
+          "Your session has expired. Please log in again.",
+          "warning"
+        );
+        return;
+      }
+
+      if (response.status === 403) {
+        showNotification(
+          "You don't have permission to delete administrator accounts.",
+          "error"
+        );
+        return;
+      }
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to delete administrator account."
+        );
+      }
+
+      showNotification(
+        result.message || "Administrator account deleted successfully.",
+        "success"
+      );
+
+      await loadAdmins();
+    } catch (err) {
+      showNotification(
+        err.message || "Unable to delete administrator account.",
+        "error"
+      );
+    } finally {
+      setBusyAdminId(null);
+    }
+  };
+
+  // ========================================
+  // ACCESS CONTROL
+  // ========================================
+
   if (!isSuperAdmin) {
     return (
       <div className="admin-users-page">
@@ -545,6 +659,10 @@ function AdminUser() {
   const isEditingOwnAccount =
     editingAdmin &&
     String(editingAdmin.id) === String(currentAdmin?.id);
+
+  // ========================================
+  // PAGE UI
+  // ========================================
 
   return (
     <div className="admin-users-page">
@@ -682,6 +800,8 @@ function AdminUser() {
                   const isCurrentAdmin =
                     String(item.id) === String(currentAdmin?.id);
 
+                  const isBusy = busyAdminId === item.id;
+
                   return (
                     <tr key={item.id}>
                       <td>
@@ -748,6 +868,7 @@ function AdminUser() {
                           <button
                             className="admin-users-edit-btn"
                             onClick={() => openEditModal(item)}
+                            disabled={isBusy}
                           >
                             Edit
                           </button>
@@ -756,22 +877,31 @@ function AdminUser() {
                             className={`admin-users-status-btn ${
                               item.isActive ? "deactivate" : "activate"
                             }`}
-                            disabled={
-                              isCurrentAdmin || busyAdminId === item.id
-                            }
+                            disabled={isCurrentAdmin || isBusy}
                             title={
                               isCurrentAdmin
-                                ? "You cannot deactivate your own account."
+                                ? "You cannot change your own account status."
                                 : ""
                             }
                             onClick={() => handleStatusChange(item)}
                           >
-                            {busyAdminId === item.id
+                            {isBusy
                               ? "Please wait..."
                               : item.isActive
                                 ? "Deactivate"
                                 : "Activate"}
                           </button>
+
+                          {!isCurrentAdmin && (
+                            <button
+                              className="admin-users-delete-btn"
+                              disabled={isBusy}
+                              title="Permanently delete this administrator"
+                              onClick={() => handleDeleteAdmin(item)}
+                            >
+                              {isBusy ? "Please wait..." : "Delete"}
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

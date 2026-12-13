@@ -98,6 +98,32 @@ const getAllPermissions = (): AdminPermission[] => {
   return [...ALLOWED_PERMISSIONS];
 };
 
+// Convert role identifiers into readable names.
+const formatRole = (role: AdminRole): string => {
+  const roleNames: Record<AdminRole, string> = {
+    super_admin: "Super Admin",
+    admin: "Admin",
+    editor: "Editor",
+    viewer: "Viewer",
+  };
+
+  return roleNames[role];
+};
+
+// Compare permission arrays without depending on their order.
+const havePermissionsChanged = (
+  previous: AdminPermission[],
+  updated: AdminPermission[]
+): boolean => {
+  const previousSorted = [...previous].sort();
+  const updatedSorted = [...updated].sort();
+
+  return (
+    JSON.stringify(previousSorted) !==
+    JSON.stringify(updatedSorted)
+  );
+};
+
 const getAdminData = (admin: any) => ({
   id: admin._id,
   name: admin.name,
@@ -347,10 +373,7 @@ export const updateAdminUser = async (
       return;
     }
 
-    // ------------------------------------
     // UPDATE NAME
-    // ------------------------------------
-
     if (name !== undefined) {
       if (typeof name !== "string") {
         res.status(400).json({
@@ -373,10 +396,7 @@ export const updateAdminUser = async (
       admin.name = trimmedName;
     }
 
-    // ------------------------------------
     // UPDATE EMAIL
-    // ------------------------------------
-
     if (email !== undefined) {
       if (typeof email !== "string") {
         res.status(400).json({
@@ -416,10 +436,7 @@ export const updateAdminUser = async (
       admin.email = normalizedEmail;
     }
 
-    // ------------------------------------
     // UPDATE ROLE
-    // ------------------------------------
-
     if (role !== undefined) {
       if (!isValidRole(role)) {
         res.status(400).json({
@@ -452,11 +469,11 @@ export const updateAdminUser = async (
       admin.role = role;
     }
 
-    // ------------------------------------
     // UPDATE PERMISSIONS
-    // ------------------------------------
-
-    if (permissions !== undefined && !isValidPermissions(permissions)) {
+    if (
+      permissions !== undefined &&
+      !isValidPermissions(permissions)
+    ) {
       res.status(400).json({
         success: false,
         message: "One or more permissions are invalid.",
@@ -466,26 +483,79 @@ export const updateAdminUser = async (
 
     if (admin.role === "super_admin") {
       // Super Admin always receives every permission.
-      // Ignore partial permission lists from the frontend.
       admin.permissions = getAllPermissions();
     } else if (permissions !== undefined) {
       admin.permissions = permissions;
     }
 
-    // ------------------------------------
-    // SAVE
-    // ------------------------------------
-
     await admin.save();
 
-    // ------------------------------------
-    // ACTIVITY LOG
-    // ------------------------------------
+    // ========================================
+    // GENERATE ACCURATE ACTIVITY DESCRIPTION
+    // ========================================
 
+    const roleChanged = previousRole !== admin.role;
+
+    const permissionsChanged = havePermissionsChanged(
+      previousPermissions,
+      admin.permissions ?? []
+    );
+
+    const nameChanged = previousName !== admin.name;
+    const emailChanged = previousEmail !== admin.email;
+
+    const profileFieldsChanged =
+      nameChanged || emailChanged;
+
+    const descriptions: string[] = [];
+
+    // ROLE CHANGE DESCRIPTION
+    if (roleChanged) {
+      if (
+        previousRole !== "super_admin" &&
+        admin.role === "super_admin"
+      ) {
+        descriptions.push(
+          `Promoted administrator "${admin.name}" from ${formatRole(previousRole)} to Super Admin`
+        );
+      } else if (
+        previousRole === "super_admin" &&
+        admin.role !== "super_admin"
+      ) {
+        descriptions.push(
+          `Demoted Super Admin "${admin.name}" to ${formatRole(admin.role)}`
+        );
+      } else {
+        descriptions.push(
+          `Changed administrator "${admin.name}" role from ${formatRole(previousRole)} to ${formatRole(admin.role)}`
+        );
+      }
+    }
+
+    // PERMISSION CHANGE DESCRIPTION
+    if (permissionsChanged) {
+      descriptions.push(
+        `Updated permissions for administrator "${admin.name}"`
+      );
+    }
+
+    // NAME OR EMAIL CHANGE DESCRIPTION
+    if (profileFieldsChanged) {
+      descriptions.push(
+        `Updated administrator account details for "${admin.name}"`
+      );
+    }
+
+    const activityDescription =
+      descriptions.length > 0
+        ? descriptions.join("; ")
+        : `Updated admin account "${admin.name}"`;
+
+    // ACTIVITY LOG
     await logActivity(req, res, {
       module: "admin_users",
       action: "update",
-      description: `Updated admin account "${admin.name}"`,
+      description: activityDescription,
       targetId: admin._id.toString(),
       targetName: admin.name,
       metadata: {
@@ -493,10 +563,16 @@ export const updateAdminUser = async (
         previousEmail,
         previousRole,
         previousPermissions,
+
         updatedName: admin.name,
         updatedEmail: admin.email,
         updatedRole: admin.role,
         updatedPermissions: admin.permissions,
+
+        roleChanged,
+        permissionsChanged,
+        profileFieldsChanged,
+
         updatedFields: Object.keys(req.body ?? {}),
       },
     });
@@ -629,6 +705,115 @@ export const updateAdminUserStatus = async (
     res.status(500).json({
       success: false,
       message: "Unable to update admin account status.",
+    });
+  }
+};
+
+// ========================================
+// DELETE: ADMIN USER
+// DELETE /api/admin-users/:id
+// ========================================
+
+export const deleteAdminUser = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const id = getSingleRouteParam(req.params.id);
+
+    // Validate account ID.
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid admin account ID.",
+      });
+      return;
+    }
+
+    const admin = await Admin.findById(id);
+
+    if (!admin) {
+      res.status(404).json({
+        success: false,
+        message: "Admin account not found.",
+      });
+      return;
+    }
+
+    const currentAdminId = res.locals.admin?.id;
+
+    // Prevent deleting the currently logged-in account.
+    if (currentAdminId === admin._id.toString()) {
+      res.status(403).json({
+        success: false,
+        message: "You cannot delete your own account.",
+      });
+      return;
+    }
+
+    // Protect the last active Super Admin.
+    if (admin.role === "super_admin" && admin.isActive) {
+      const activeSuperAdmins = await Admin.countDocuments({
+        role: "super_admin",
+        isActive: true,
+      });
+
+      if (activeSuperAdmins <= 1) {
+        res.status(400).json({
+          success: false,
+          message: "The last active Super Admin cannot be deleted.",
+        });
+        return;
+      }
+    }
+
+    // Preserve account details for the deletion activity record.
+    const deletedAdmin = {
+      id: admin._id.toString(),
+      name: admin.name,
+      email: admin.email,
+      role: admin.role,
+      isActive: admin.isActive,
+      permissions: admin.permissions ?? [],
+    };
+
+    // Permanently delete only the Admin document.
+    // Existing ActivityLog documents remain untouched.
+    await Admin.deleteOne({
+      _id: admin._id,
+    });
+
+    // Record the deletion separately.
+    await logActivity(req, res, {
+      module: "admin_users",
+      action: "delete",
+      description: `Permanently deleted admin account "${deletedAdmin.name}"`,
+      targetId: deletedAdmin.id,
+      targetName: deletedAdmin.name,
+      metadata: {
+        email: deletedAdmin.email,
+        role: deletedAdmin.role,
+        isActive: deletedAdmin.isActive,
+        permissions: deletedAdmin.permissions,
+        deletionType: "permanent",
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: `Admin account "${deletedAdmin.name}" deleted successfully.`,
+      data: {
+        id: deletedAdmin.id,
+        name: deletedAdmin.name,
+        email: deletedAdmin.email,
+      },
+    });
+  } catch (error) {
+    console.error("Delete admin user error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to delete admin account.",
     });
   }
 };
