@@ -1,3 +1,4 @@
+
 import { Request, Response } from "express";
 import fs from "fs/promises";
 import path from "path";
@@ -5,6 +6,7 @@ import path from "path";
 import Media from "../models/Media";
 import Project from "../models/Projects";
 import TeamMember from "../models/TeamMember";
+import { logActivity } from "../services/activityLogService";
 
 // ========================================
 // ALLOWED IMAGE FORMATS
@@ -35,7 +37,6 @@ export const uploadMedia = async (
   const uploadedFile = req.file;
 
   try {
-    // Check whether a file was uploaded
     if (!uploadedFile) {
       res.status(400).json({
         success: false,
@@ -44,7 +45,6 @@ export const uploadMedia = async (
       return;
     }
 
-    // Validate media category
     const category =
       typeof req.body.category === "string"
         ? req.body.category.trim()
@@ -58,7 +58,6 @@ export const uploadMedia = async (
       return;
     }
 
-    // Verify actual file format using file signature
     const { fileTypeFromFile } = await import("file-type");
 
     const detectedType = await fileTypeFromFile(
@@ -76,7 +75,6 @@ export const uploadMedia = async (
       return;
     }
 
-    // Ensure detected format matches declared MIME type
     if (detectedType.mime !== uploadedFile.mimetype) {
       res.status(400).json({
         success: false,
@@ -85,7 +83,6 @@ export const uploadMedia = async (
       return;
     }
 
-    // Generate public image URL
     const baseUrl = (
       process.env.API_PUBLIC_URL ||
       `${req.protocol}://${req.get("host")}`
@@ -93,7 +90,6 @@ export const uploadMedia = async (
 
     const imageUrl = `${baseUrl}/uploads/media/${uploadedFile.filename}`;
 
-    // Save media information in MongoDB
     const media = await Media.create({
       filename: uploadedFile.filename,
       originalName: path.basename(uploadedFile.originalname),
@@ -101,6 +97,20 @@ export const uploadMedia = async (
       mimeType: detectedType.mime,
       size: uploadedFile.size,
       category,
+    });
+
+    await logActivity(req, res, {
+      module: "media",
+      action: "upload",
+      description: `Uploaded media "${media.originalName}"`,
+      targetId: media._id.toString(),
+      targetName: media.originalName,
+      metadata: {
+        filename: media.filename,
+        category: media.category,
+        mimeType: media.mimeType,
+        size: media.size,
+      },
     });
 
     res.status(201).json({
@@ -116,7 +126,6 @@ export const uploadMedia = async (
       message: "Failed to upload media",
     });
   } finally {
-    // Remove physical file if it was not registered in MongoDB
     if (uploadedFile) {
       const savedMedia = await Media.exists({
         filename: uploadedFile.filename,
@@ -128,7 +137,6 @@ export const uploadMedia = async (
     }
   }
 };
-
 
 // ========================================
 // GET ALL MEDIA (ADMIN)
@@ -143,7 +151,6 @@ export const getAllMedia = async (
 
     const filter: Record<string, unknown> = {};
 
-    // Filter by category
     if (
       typeof category === "string" &&
       ["team", "project", "general"].includes(category)
@@ -151,7 +158,6 @@ export const getAllMedia = async (
       filter.category = category;
     }
 
-    // Search by original filename
     if (typeof search === "string" && search.trim()) {
       filter.originalName = {
         $regex: search.trim(),
@@ -178,7 +184,6 @@ export const getAllMedia = async (
   }
 };
 
-
 // ========================================
 // DELETE MEDIA (ADMIN)
 // ========================================
@@ -190,7 +195,6 @@ export const deleteMedia = async (
   try {
     const id = req.params.id;
 
-    // Validate MongoDB ID
     if (
       typeof id !== "string" ||
       !Media.schema.path("_id") ||
@@ -203,7 +207,6 @@ export const deleteMedia = async (
       return;
     }
 
-    // Find media record
     const media = await Media.findById(id);
 
     if (!media) {
@@ -214,7 +217,6 @@ export const deleteMedia = async (
       return;
     }
 
-    // Check whether a project uses this image
     const projectUsingImage = await Project.findOne({
       $or: [
         { thumbnail: media.url },
@@ -225,12 +227,12 @@ export const deleteMedia = async (
     if (projectUsingImage) {
       res.status(409).json({
         success: false,
-        message: "This image is being used by a project. Remove it from the project before deleting.",
+        message:
+          "This image is being used by a project. Remove it from the project before deleting.",
       });
       return;
     }
 
-    // Check whether a team member uses this image
     const teamMemberUsingImage = await TeamMember.findOne({
       image: media.url,
     });
@@ -238,12 +240,15 @@ export const deleteMedia = async (
     if (teamMemberUsingImage) {
       res.status(409).json({
         success: false,
-        message: "This image is being used by a team member. Remove it from the team member before deleting.",
+        message:
+          "This image is being used by a team member. Remove it from the team member before deleting.",
       });
       return;
     }
 
-    // Delete physical image file
+    const mediaName = media.originalName;
+    const mediaId = media._id.toString();
+
     const filePath = path.join(
       process.cwd(),
       "uploads",
@@ -253,8 +258,21 @@ export const deleteMedia = async (
 
     await fs.unlink(filePath);
 
-    // Delete media metadata from MongoDB
     await media.deleteOne();
+
+    await logActivity(req, res, {
+      module: "media",
+      action: "delete",
+      description: `Deleted media "${mediaName}"`,
+      targetId: mediaId,
+      targetName: mediaName,
+      metadata: {
+        filename: media.filename,
+        category: media.category,
+        mimeType: media.mimeType,
+        size: media.size,
+      },
+    });
 
     res.status(200).json({
       success: true,

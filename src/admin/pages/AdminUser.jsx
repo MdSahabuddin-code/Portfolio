@@ -56,16 +56,6 @@ const PERMISSION_GROUPS = [
     key: "system",
     permissions: ["view"],
   },
-  {
-    title: "Admin Users",
-    key: "admin_users",
-    permissions: ["view", "create", "edit", "deactivate"],
-  },
-  {
-    title: "Roles",
-    key: "roles",
-    permissions: ["view", "manage"],
-  },
 ];
 
 const emptyForm = {

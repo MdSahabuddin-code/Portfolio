@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import {
@@ -15,7 +14,7 @@ const router = Router();
 
 // Authentication
 router.post("/login", loginAdmin);
-router.post("/logout", logoutAdmin);
+router.post("/logout", protectAdmin, logoutAdmin);
 
 // Current admin profile
 router.get("/me", protectAdmin, getCurrentAdmin);

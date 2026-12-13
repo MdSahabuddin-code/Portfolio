@@ -8,6 +8,8 @@ import {
   hashPassword,
 } from "../services/authService";
 
+import { logActivity } from "../services/activityLogService";
+
 const COOKIE_NAME = "sdevworks_admin_token";
 
 const cookieOptions = {
@@ -35,13 +37,20 @@ export const loginAdmin = async (req: Request, res: Response) => {
       return;
     }
 
-    const shouldRemember = rememberMe === true;
+    const normalizedEmail = email.trim().toLowerCase();
 
     const admin = await Admin.findOne({
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
     }).select("+passwordHash");
 
     if (!admin || !admin.isActive) {
+      await logActivity(req, res, {
+        module: "auth",
+        action: "failed_login",
+        description: `Failed login attempt for ${normalizedEmail}`,
+        targetName: normalizedEmail,
+      });
+
       res.status(401).json({
         success: false,
         message: "Invalid email or password",
@@ -55,12 +64,22 @@ export const loginAdmin = async (req: Request, res: Response) => {
     );
 
     if (!isPasswordValid) {
+      await logActivity(req, res, {
+        module: "auth",
+        action: "failed_login",
+        description: `Failed login attempt for ${normalizedEmail}`,
+        targetId: admin._id.toString(),
+        targetName: admin.name,
+      });
+
       res.status(401).json({
         success: false,
         message: "Invalid email or password",
       });
       return;
     }
+
+    const shouldRemember = rememberMe === true;
 
     // Generate token using the admin's database role
     const token = generateAuthToken(
@@ -76,6 +95,23 @@ export const loginAdmin = async (req: Request, res: Response) => {
     res.cookie(COOKIE_NAME, token, {
       ...cookieOptions,
       ...rememberCookieOptions,
+    });
+
+    // Record successful login
+    res.locals.admin = {
+      id: admin._id.toString(),
+      name: admin.name,
+      email: admin.email,
+      role: admin.role,
+      permissions: admin.permissions,
+    };
+
+    await logActivity(req, res, {
+      module: "auth",
+      action: "login",
+      description: `${admin.name} logged in successfully`,
+      targetId: admin._id.toString(),
+      targetName: admin.name,
     });
 
     res.status(200).json({
@@ -100,10 +136,18 @@ export const loginAdmin = async (req: Request, res: Response) => {
 };
 
 // POST: Admin Logout
-export const logoutAdmin = (
-  _req: Request,
+export const logoutAdmin = async (
+  req: Request,
   res: Response
 ) => {
+  await logActivity(req, res, {
+    module: "auth",
+    action: "logout",
+    description: `${res.locals.admin?.name || "Administrator"} logged out`,
+    targetId: res.locals.admin?.id,
+    targetName: res.locals.admin?.name,
+  });
+
   res.clearCookie(COOKIE_NAME, cookieOptions);
 
   res.status(200).json({

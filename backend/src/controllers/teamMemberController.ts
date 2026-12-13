@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import mongoose from "mongoose";
 
 import TeamMember from "../models/TeamMember";
+import { logActivity } from "../services/activityLogService";
 
 // ========================================
 // GET PUBLIC TEAM MEMBERS
@@ -78,7 +79,6 @@ export const createTeamMember = async (
       displayOrder,
     } = req.body;
 
-    // Validate name
     if (!name || typeof name !== "string" || !name.trim()) {
       res.status(400).json({
         success: false,
@@ -87,7 +87,6 @@ export const createTeamMember = async (
       return;
     }
 
-    // Validate role
     if (!role || typeof role !== "string" || !role.trim()) {
       res.status(400).json({
         success: false,
@@ -96,7 +95,6 @@ export const createTeamMember = async (
       return;
     }
 
-    // Validate bio
     if (bio !== undefined && typeof bio !== "string") {
       res.status(400).json({
         success: false,
@@ -105,7 +103,6 @@ export const createTeamMember = async (
       return;
     }
 
-    // Validate image
     if (image !== undefined && typeof image !== "string") {
       res.status(400).json({
         success: false,
@@ -114,7 +111,6 @@ export const createTeamMember = async (
       return;
     }
 
-    // Validate skills
     if (
       skills !== undefined &&
       (!Array.isArray(skills) ||
@@ -130,7 +126,6 @@ export const createTeamMember = async (
       return;
     }
 
-    // Validate social links
     if (
       socialLinks !== undefined &&
       (!socialLinks ||
@@ -144,7 +139,6 @@ export const createTeamMember = async (
       return;
     }
 
-    // Validate isActive
     if (
       isActive !== undefined &&
       typeof isActive !== "boolean"
@@ -156,7 +150,6 @@ export const createTeamMember = async (
       return;
     }
 
-    // Validate displayOrder
     if (
       displayOrder !== undefined &&
       (!Number.isInteger(displayOrder) || displayOrder < 0)
@@ -168,7 +161,6 @@ export const createTeamMember = async (
       return;
     }
 
-    // Create team member
     const member = await TeamMember.create({
       name: name.trim(),
       role: role.trim(),
@@ -178,6 +170,14 @@ export const createTeamMember = async (
       socialLinks,
       isActive,
       displayOrder,
+    });
+
+    await logActivity(req, res, {
+      module: "team_members",
+      action: "create",
+      description: `Created team member "${member.name}"`,
+      targetId: member._id.toString(),
+      targetName: member.name,
     });
 
     res.status(201).json({
@@ -206,7 +206,6 @@ export const updateTeamMember = async (
   try {
     const id = req.params.id;
 
-    // Validate MongoDB ID
     if (
       typeof id !== "string" ||
       !mongoose.Types.ObjectId.isValid(id)
@@ -228,6 +227,9 @@ export const updateTeamMember = async (
       return;
     }
 
+    const previousName = member.name;
+    const previousIsActive = member.isActive;
+
     const {
       name,
       role,
@@ -239,7 +241,6 @@ export const updateTeamMember = async (
       displayOrder,
     } = req.body;
 
-    // Validate name
     if (
       name !== undefined &&
       (typeof name !== "string" || !name.trim())
@@ -251,7 +252,6 @@ export const updateTeamMember = async (
       return;
     }
 
-    // Validate role
     if (
       role !== undefined &&
       (typeof role !== "string" || !role.trim())
@@ -263,7 +263,6 @@ export const updateTeamMember = async (
       return;
     }
 
-    // Validate bio
     if (bio !== undefined && typeof bio !== "string") {
       res.status(400).json({
         success: false,
@@ -272,7 +271,6 @@ export const updateTeamMember = async (
       return;
     }
 
-    // Validate image
     if (image !== undefined && typeof image !== "string") {
       res.status(400).json({
         success: false,
@@ -281,7 +279,6 @@ export const updateTeamMember = async (
       return;
     }
 
-    // Validate skills
     if (
       skills !== undefined &&
       (!Array.isArray(skills) ||
@@ -297,7 +294,6 @@ export const updateTeamMember = async (
       return;
     }
 
-    // Validate social links
     if (
       socialLinks !== undefined &&
       (!socialLinks ||
@@ -311,7 +307,6 @@ export const updateTeamMember = async (
       return;
     }
 
-    // Validate isActive
     if (
       isActive !== undefined &&
       typeof isActive !== "boolean"
@@ -323,7 +318,6 @@ export const updateTeamMember = async (
       return;
     }
 
-    // Validate displayOrder
     if (
       displayOrder !== undefined &&
       (!Number.isInteger(displayOrder) || displayOrder < 0)
@@ -335,7 +329,6 @@ export const updateTeamMember = async (
       return;
     }
 
-    // Update basic fields
     if (name !== undefined) member.name = name.trim();
     if (role !== undefined) member.role = role.trim();
     if (bio !== undefined) member.bio = bio.trim();
@@ -345,7 +338,6 @@ export const updateTeamMember = async (
       member.skills = skills.map((skill: string) => skill.trim());
     }
 
-    // Update social links
     if (socialLinks !== undefined) {
       const allowedKeys = ["github", "linkedin", "website"];
 
@@ -395,6 +387,30 @@ export const updateTeamMember = async (
 
     await member.save();
 
+    await logActivity(req, res, {
+      module: "team_members",
+      action: "update",
+      description: `Updated team member "${member.name}"`,
+      targetId: member._id.toString(),
+      targetName: member.name,
+      metadata: {
+        previousName,
+      },
+    });
+
+    if (
+      isActive !== undefined &&
+      previousIsActive !== member.isActive
+    ) {
+      await logActivity(req, res, {
+        module: "team_members",
+        action: member.isActive ? "activate" : "deactivate",
+        description: `${member.isActive ? "Activated" : "Deactivated"} team member "${member.name}"`,
+        targetId: member._id.toString(),
+        targetName: member.name,
+      });
+    }
+
     res.status(200).json({
       success: true,
       message: "Team member updated successfully",
@@ -421,7 +437,6 @@ export const deleteTeamMember = async (
   try {
     const id = req.params.id;
 
-    // Validate MongoDB ID
     if (
       typeof id !== "string" ||
       !mongoose.Types.ObjectId.isValid(id)
@@ -443,7 +458,18 @@ export const deleteTeamMember = async (
       return;
     }
 
+    const memberName = member.name;
+    const memberId = member._id.toString();
+
     await member.deleteOne();
+
+    await logActivity(req, res, {
+      module: "team_members",
+      action: "delete",
+      description: `Deleted team member "${memberName}"`,
+      targetId: memberId,
+      targetName: memberName,
+    });
 
     res.status(200).json({
       success: true,

@@ -2,6 +2,7 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Project from "../models/Projects";
+import { logActivity } from "../services/activityLogService";
 
 // Generate a unique URL-friendly slug
 const generateUniqueSlug = async (
@@ -168,6 +169,24 @@ export const createProject = async (req: Request, res: Response) => {
       published: published === true,
     });
 
+    await logActivity(req, res, {
+      module: "projects",
+      action: "create",
+      description: `Created project: ${project.title}`,
+      targetId: project._id.toString(),
+      targetName: project.title,
+    });
+
+    if (project.published) {
+      await logActivity(req, res, {
+        module: "projects",
+        action: "publish",
+        description: `Published project: ${project.title}`,
+        targetId: project._id.toString(),
+        targetName: project.title,
+      });
+    }
+
     res.status(201).json({
       success: true,
       message: "Project created successfully",
@@ -214,6 +233,7 @@ export const updateProject = async (req: Request, res: Response) => {
       return;
     }
 
+    const wasPublished = existingProject.published;
     const body = req.body;
 
     const updates: {
@@ -304,6 +324,33 @@ export const updateProject = async (req: Request, res: Response) => {
       }
     );
 
+    if (!updatedProject) {
+      res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+      return;
+    }
+
+    await logActivity(req, res, {
+      module: "projects",
+      action: "update",
+      description: `Updated project: ${updatedProject.title}`,
+      targetId: updatedProject._id.toString(),
+      targetName: updatedProject.title,
+    });
+
+    // Record publishing status changes separately
+    if (body.published !== undefined && wasPublished !== updatedProject.published) {
+      await logActivity(req, res, {
+        module: "projects",
+        action: updatedProject.published ? "publish" : "unpublish",
+        description: `${updatedProject.published ? "Published" : "Unpublished"} project: ${updatedProject.title}`,
+        targetId: updatedProject._id.toString(),
+        targetName: updatedProject.title,
+      });
+    }
+
     res.status(200).json({
       success: true,
       message: "Project updated successfully",
@@ -349,6 +396,14 @@ export const deleteProject = async (req: Request, res: Response) => {
       });
       return;
     }
+
+    await logActivity(req, res, {
+      module: "projects",
+      action: "delete",
+      description: `Deleted project: ${project.title}`,
+      targetId: project._id.toString(),
+      targetName: project.title,
+    });
 
     res.status(200).json({
       success: true,

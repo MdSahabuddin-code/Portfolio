@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 
 import Category from "../models/Category";
 import Project from "../models/Projects";
+import { logActivity } from "../services/activityLogService";
 
 // ========================================
 // GENERATE UNIQUE CATEGORY SLUG
@@ -48,7 +49,6 @@ const getCategoryId = (req: Request): string | undefined => {
 
 // ========================================
 // GET: FETCH ACTIVE CATEGORIES (PUBLIC)
-// GET /api/categories
 // ========================================
 
 export const getCategories = async (
@@ -77,7 +77,6 @@ export const getCategories = async (
 
 // ========================================
 // GET: FETCH ALL CATEGORIES (ADMIN)
-// GET /api/categories/admin/all
 // ========================================
 
 export const getAllCategories = async (
@@ -105,7 +104,6 @@ export const getAllCategories = async (
 
 // ========================================
 // POST: CREATE CATEGORY (ADMIN)
-// POST /api/categories/admin/create
 // ========================================
 
 export const createCategory = async (
@@ -148,7 +146,6 @@ export const createCategory = async (
     const trimmedName = name.trim();
     const nameKey = trimmedName.toLowerCase();
 
-    // Prevent duplicate category names.
     const existingCategory = await Category.findOne({
       nameKey,
     });
@@ -171,6 +168,14 @@ export const createCategory = async (
       isActive: isActive !== false,
     });
 
+    await logActivity(req, res, {
+      module: "categories",
+      action: "create",
+      description: `Created category: ${category.name}`,
+      targetId: category._id.toString(),
+      targetName: category.name,
+    });
+
     res.status(201).json({
       success: true,
       message: "Category created successfully",
@@ -179,7 +184,6 @@ export const createCategory = async (
   } catch (error) {
     console.error("Create category error:", error);
 
-    // Handle MongoDB duplicate key errors.
     if (
       typeof error === "object" &&
       error !== null &&
@@ -202,7 +206,6 @@ export const createCategory = async (
 
 // ========================================
 // PUT: UPDATE CATEGORY (ADMIN)
-// PUT /api/categories/admin/:id
 // ========================================
 
 export const updateCategory = async (
@@ -231,8 +234,9 @@ export const updateCategory = async (
     }
 
     const { name, description, isActive } = req.body;
+    const previousName = category.name;
+    const previousIsActive = category.isActive;
 
-    // Update category name.
     if (name !== undefined) {
       if (typeof name !== "string" || !name.trim()) {
         res.status(400).json({
@@ -245,7 +249,6 @@ export const updateCategory = async (
       const trimmedName = name.trim();
       const nameKey = trimmedName.toLowerCase();
 
-      // Check for duplicate names.
       const duplicate = await Category.findOne({
         nameKey,
         _id: { $ne: id },
@@ -272,7 +275,6 @@ export const updateCategory = async (
       }
     }
 
-    // Update description.
     if (description !== undefined) {
       if (typeof description !== "string") {
         res.status(400).json({
@@ -285,7 +287,6 @@ export const updateCategory = async (
       category.description = description.trim();
     }
 
-    // Update active status.
     if (isActive !== undefined) {
       if (typeof isActive !== "boolean") {
         res.status(400).json({
@@ -299,6 +300,24 @@ export const updateCategory = async (
     }
 
     await category.save();
+
+    await logActivity(req, res, {
+      module: "categories",
+      action: "update",
+      description: `Updated category: ${category.name}`,
+      targetId: category._id.toString(),
+      targetName: category.name,
+    });
+
+    if (previousIsActive !== category.isActive) {
+      await logActivity(req, res, {
+        module: "categories",
+        action: category.isActive ? "activate" : "deactivate",
+        description: `${category.isActive ? "Activated" : "Deactivated"} category: ${category.name}`,
+        targetId: category._id.toString(),
+        targetName: category.name,
+      });
+    }
 
     res.status(200).json({
       success: true,
@@ -330,7 +349,6 @@ export const updateCategory = async (
 
 // ========================================
 // DELETE: DELETE CATEGORY (ADMIN)
-// DELETE /api/categories/admin/:id
 // ========================================
 
 export const deleteCategory = async (
@@ -358,7 +376,6 @@ export const deleteCategory = async (
       return;
     }
 
-    // Prevent deleting categories assigned to projects.
     const assignedProjects = await Project.countDocuments({
       category: category.name,
     });
@@ -373,6 +390,14 @@ export const deleteCategory = async (
     }
 
     await category.deleteOne();
+
+    await logActivity(req, res, {
+      module: "categories",
+      action: "delete",
+      description: `Deleted category: ${category.name}`,
+      targetId: category._id.toString(),
+      targetName: category.name,
+    });
 
     res.status(200).json({
       success: true,

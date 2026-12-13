@@ -8,6 +8,7 @@ import Admin, {
 } from "../models/Admin";
 
 import { hashPassword } from "../services/authService";
+import { logActivity } from "../services/activityLogService";
 
 // ========================================
 // ALLOWED ROLES AND PERMISSIONS
@@ -86,8 +87,6 @@ const isValidPermissions = (
   );
 };
 
-// Express route params may be typed as string | string[].
-// This helper safely extracts one ID.
 const getSingleRouteParam = (
   value: string | string[]
 ): string => {
@@ -249,6 +248,19 @@ export const createAdminUser = async (
       role,
       permissions: assignedPermissions,
       isActive: true,
+    });
+
+    await logActivity(req, res, {
+      module: "admin_users",
+      action: "create",
+      description: `Created admin account "${admin.name}"`,
+      targetId: admin._id.toString(),
+      targetName: admin.name,
+      metadata: {
+        email: admin.email,
+        role: admin.role,
+        permissions: admin.permissions,
+      },
     });
 
     res.status(201).json({
@@ -417,7 +429,6 @@ export const updateAdminUser = async (
 
       admin.role = role;
 
-      // Super Admins bypass individual permissions.
       if (role === "super_admin") {
         admin.permissions = [];
       }
@@ -443,7 +454,27 @@ export const updateAdminUser = async (
       admin.permissions = permissions;
     }
 
+    const previousName = admin.name;
+    const previousEmail = admin.email;
+    const previousRole = admin.role;
+    const previousPermissions = [...admin.permissions];
+
     await admin.save();
+
+    await logActivity(req, res, {
+      module: "admin_users",
+      action: "update",
+      description: `Updated admin account "${admin.name}"`,
+      targetId: admin._id.toString(),
+      targetName: admin.name,
+      metadata: {
+        previousName,
+        previousEmail,
+        previousRole,
+        previousPermissions,
+        updatedFields: Object.keys(req.body ?? {}),
+      },
+    });
 
     res.status(200).json({
       success: true,
@@ -540,9 +571,25 @@ export const updateAdminUserStatus = async (
       }
     }
 
+    const previousIsActive = admin.isActive;
+
     admin.isActive = isActive;
 
     await admin.save();
+
+    if (previousIsActive !== admin.isActive) {
+      await logActivity(req, res, {
+        module: "admin_users",
+        action: admin.isActive ? "activate" : "deactivate",
+        description: `${admin.isActive ? "Activated" : "Deactivated"} admin account "${admin.name}"`,
+        targetId: admin._id.toString(),
+        targetName: admin.name,
+        metadata: {
+          email: admin.email,
+          role: admin.role,
+        },
+      });
+    }
 
     res.status(200).json({
       success: true,
