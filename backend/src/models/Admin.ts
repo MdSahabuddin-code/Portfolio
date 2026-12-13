@@ -30,6 +30,8 @@ export type AdminPermission =
   | "settings:view"
   | "settings:edit"
   | "system:view"
+  | "seo:view"
+  | "seo:edit"
   | "admin_users:view"
   | "admin_users:create"
   | "admin_users:edit"

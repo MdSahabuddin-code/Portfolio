@@ -56,6 +56,11 @@ const PERMISSION_GROUPS = [
     key: "system",
     permissions: ["view"],
   },
+  {
+    title: "SEO Management",
+    key: "seo",
+    permissions: ["view", "edit"],
+  },
 ];
 
 const emptyForm = {

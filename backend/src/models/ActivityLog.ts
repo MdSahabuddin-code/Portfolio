@@ -12,6 +12,7 @@ export type ActivityModule =
   | "team_members"
   | "media"
   | "admin_users"
+  | "seo"
   | "activity_logs";
 
 // ========================================
@@ -89,6 +90,7 @@ const activityLogSchema = new Schema<IActivityLog>(
         "team_members",
         "media",
         "admin_users",
+        "seo",
         "activity_logs",
       ],
     },

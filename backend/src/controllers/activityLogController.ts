@@ -21,6 +21,7 @@ const ALLOWED_MODULES: ActivityModule[] = [
   "team_members",
   "media",
   "admin_users",
+  "seo",
   "activity_logs",
 ];
 
@@ -371,9 +372,6 @@ export const exportActivityLogsPDF = async (
       pageNumber: number,
       totalPages: number
     ) => {
-      // Temporarily disable the bottom margin
-      // to prevent PDFKit from creating extra pages.
-
       const previousBottomMargin = doc.page.margins.bottom;
 
       doc.page.margins.bottom = 0;
@@ -556,8 +554,6 @@ export const exportActivityLogsPDF = async (
       const rowHeight =
         Math.max(...heights) + rowPadding * 2;
 
-      // Start a new page when necessary.
-
       if (y + rowHeight > pageHeight - 50) {
         doc.addPage();
 
@@ -623,8 +619,6 @@ export const exportActivityLogsPDF = async (
     // ========================================
     // PAGE NUMBERS
     // ========================================
-
-    // Capture actual report pages before adding footers.
 
     const pages = doc.bufferedPageRange();
     const totalPages = pages.count;

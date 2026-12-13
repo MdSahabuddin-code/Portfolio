@@ -17,6 +17,7 @@ import contactRoutes from "./routes/contactRoutes";
 import systemRoutes from "./routes/systemRoutes";
 import adminUserRoutes from "./routes/adminUserRoutes";
 import activityLogRoutes from "./routes/activityLogRoutes";
+import seoRoutes from "./routes/seoRoutes";
 
 dotenv.config();
 
@@ -64,6 +65,7 @@ app.use("/api/contact", contactRoutes);
 app.use("/api/system", systemRoutes);
 app.use("/api/admin-users", adminUserRoutes);
 app.use("/api/activity-logs", activityLogRoutes);
+app.use("/api/seo", seoRoutes);
 
 // ========================================
 // HEALTH CHECK

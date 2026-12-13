@@ -10,6 +10,7 @@ import About from "./pages/about";
 import Projects from "./pages/Projects";
 import Services from "./pages/services";
 import Contact from "./pages/contact";
+import NotFound from "./pages/NotFound";
 
 // Admin Authentication
 import AdminLogin from "./admin/pages/AdminLogin";
@@ -30,6 +31,7 @@ import AdminSettings from "./admin/pages/AdminSettings";
 import AdminSystemHealth from "./admin/pages/AdminSystemHealth";
 import AdminUsers from "./admin/pages/AdminUser";
 import AdminActivityLogs from "./admin/pages/AdminActivityLogs";
+import AdminSEO from "./admin/pages/AdminSeo";
 
 function App() {
   return (
@@ -65,7 +67,7 @@ function App() {
           }
         >
           <Route path="/admin" element={<AdminLayout />}>
-            
+
             {/* Dashboard */}
             <Route index element={<AdminDashboard />} />
 
@@ -84,14 +86,15 @@ function App() {
             {/* Emails Management */}
             <Route path="emails" element={<AdminEmails />} />
 
+            {/* SEO Management */}
+            <Route path="seo" element={<AdminSeo />} />
+
             {/* System Health */}
             <Route path="system-health" element={<AdminSystemHealth />} />
-            
+
             {/* Admin Users */}
-            <Route 
-              path="users" element={<AdminUsers />} 
-            />
-            
+            <Route path="users" element={<AdminUsers />} />
+
             {/* Activity Logs */}
             <Route path="activity-logs" element={<AdminActivityLogs />} />
 
@@ -100,6 +103,13 @@ function App() {
 
           </Route>
         </Route>
+
+        {/* ==============================
+            404 - PAGE NOT FOUND
+        ============================== */}
+
+        <Route path="*" element={<NotFound />} />
+
       </Routes>
     </BrowserRouter>
   );

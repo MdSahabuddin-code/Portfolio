@@ -1,10 +1,70 @@
-
 import { Request, Response } from "express";
 import mongoose from "mongoose";
-import Project from "../models/Projects";
+import Project, { IProjectSEO } from "../models/Projects";
 import { logActivity } from "../services/activityLogService";
 
-// Generate a unique URL-friendly slug
+// ========================================
+// SEO PERMISSION CHECK
+// ========================================
+
+const canManageSEO = (res: Response): boolean => {
+  const admin = res.locals.admin;
+
+  return (
+    admin?.role === "super_admin" ||
+    (admin?.permissions ?? []).includes("seo:edit")
+  );
+};
+
+// ========================================
+// SEO DATA VALIDATION
+// ========================================
+
+const normalizeSEO = (seo: unknown): IProjectSEO | null => {
+  if (!seo || typeof seo !== "object" || Array.isArray(seo)) {
+    return null;
+  }
+
+  const data = seo as Record<string, unknown>;
+
+  const stringFields = [
+    "metaTitle",
+    "metaDescription",
+    "focusKeyword",
+    "canonicalUrl",
+    "ogTitle",
+    "ogDescription",
+    "ogImage",
+  ];
+
+  const normalized: IProjectSEO = {};
+
+  for (const field of stringFields) {
+    if (data[field] !== undefined) {
+      if (typeof data[field] !== "string") {
+        return null;
+      }
+
+      normalized[field as keyof IProjectSEO] =
+        (data[field] as string).trim() as never;
+    }
+  }
+
+  if (data.noIndex !== undefined) {
+    if (typeof data.noIndex !== "boolean") {
+      return null;
+    }
+
+    normalized.noIndex = data.noIndex;
+  }
+
+  return normalized;
+};
+
+// ========================================
+// SLUG GENERATION
+// ========================================
+
 const generateUniqueSlug = async (
   title: string,
   excludeId?: string
@@ -32,7 +92,10 @@ const generateUniqueSlug = async (
   return slug;
 };
 
-// Normalize Express route parameter to a single string
+// ========================================
+// ROUTE PARAMETER
+// ========================================
+
 const getProjectId = (req: Request): string | undefined => {
   const id = req.params.id;
 
@@ -43,7 +106,10 @@ const getProjectId = (req: Request): string | undefined => {
   return id;
 };
 
-// GET: Fetch all published projects (Public)
+// ========================================
+// GET: ALL PUBLISHED PROJECTS (PUBLIC)
+// ========================================
+
 export const getProjects = async (_req: Request, res: Response) => {
   try {
     const projects = await Project.find({ published: true })
@@ -64,7 +130,10 @@ export const getProjects = async (_req: Request, res: Response) => {
   }
 };
 
-// GET: Fetch a single published project by slug (Public)
+// ========================================
+// GET: SINGLE PROJECT BY SLUG (PUBLIC)
+// ========================================
+
 export const getProjectBySlug = async (
   req: Request,
   res: Response
@@ -97,7 +166,10 @@ export const getProjectBySlug = async (
   }
 };
 
-// GET: Fetch all projects, including drafts (Admin)
+// ========================================
+// GET: ALL PROJECTS (ADMIN)
+// ========================================
+
 export const getAllProjects = async (_req: Request, res: Response) => {
   try {
     const projects = await Project.find()
@@ -118,7 +190,10 @@ export const getAllProjects = async (_req: Request, res: Response) => {
   }
 };
 
-// POST: Create a project (Admin)
+// ========================================
+// POST: CREATE PROJECT (ADMIN)
+// ========================================
+
 export const createProject = async (req: Request, res: Response) => {
   try {
     const {
@@ -134,6 +209,7 @@ export const createProject = async (req: Request, res: Response) => {
       images,
       featured,
       published,
+      seo,
     } = req.body;
 
     if (
@@ -149,6 +225,31 @@ export const createProject = async (req: Request, res: Response) => {
         message: "Title, description and category are required",
       });
       return;
+    }
+
+    let normalizedSEO: IProjectSEO | undefined;
+
+    if (seo !== undefined) {
+      if (!canManageSEO(res)) {
+        res.status(403).json({
+          success: false,
+          message: "You do not have permission to manage SEO.",
+          requiredPermission: "seo:edit",
+        });
+        return;
+      }
+
+      const result = normalizeSEO(seo);
+
+      if (!result) {
+        res.status(400).json({
+          success: false,
+          message: "Invalid SEO data.",
+        });
+        return;
+      }
+
+      normalizedSEO = result;
     }
 
     const slug = await generateUniqueSlug(title);
@@ -167,6 +268,7 @@ export const createProject = async (req: Request, res: Response) => {
       images: Array.isArray(images) ? images : [],
       featured: featured === true,
       published: published === true,
+      ...(normalizedSEO ? { seo: normalizedSEO } : {}),
     });
 
     await logActivity(req, res, {
@@ -202,7 +304,10 @@ export const createProject = async (req: Request, res: Response) => {
   }
 };
 
-// PUT: Update a project (Admin)
+// ========================================
+// PUT: UPDATE PROJECT (ADMIN)
+// ========================================
+
 export const updateProject = async (req: Request, res: Response) => {
   try {
     const id = getProjectId(req);
@@ -250,8 +355,10 @@ export const updateProject = async (req: Request, res: Response) => {
       images?: string[];
       featured?: boolean;
       published?: boolean;
+      seo?: IProjectSEO;
     } = {};
 
+    // Project title
     if (body.title !== undefined) {
       if (typeof body.title !== "string" || !body.title.trim()) {
         res.status(400).json({
@@ -315,6 +422,30 @@ export const updateProject = async (req: Request, res: Response) => {
       updates.published = body.published === true;
     }
 
+    // SEO permission is checked independently
+    if (body.seo !== undefined) {
+      if (!canManageSEO(res)) {
+        res.status(403).json({
+          success: false,
+          message: "You do not have permission to manage SEO.",
+          requiredPermission: "seo:edit",
+        });
+        return;
+      }
+
+      const normalizedSEO = normalizeSEO(body.seo);
+
+      if (!normalizedSEO) {
+        res.status(400).json({
+          success: false,
+          message: "Invalid SEO data.",
+        });
+        return;
+      }
+
+      updates.seo = normalizedSEO;
+    }
+
     const updatedProject = await Project.findByIdAndUpdate(
       id,
       updates,
@@ -341,7 +472,10 @@ export const updateProject = async (req: Request, res: Response) => {
     });
 
     // Record publishing status changes separately
-    if (body.published !== undefined && wasPublished !== updatedProject.published) {
+    if (
+      body.published !== undefined &&
+      wasPublished !== updatedProject.published
+    ) {
       await logActivity(req, res, {
         module: "projects",
         action: updatedProject.published ? "publish" : "unpublish",
@@ -366,7 +500,10 @@ export const updateProject = async (req: Request, res: Response) => {
   }
 };
 
-// DELETE: Delete a project (Admin)
+// ========================================
+// DELETE: PROJECT (ADMIN)
+// ========================================
+
 export const deleteProject = async (req: Request, res: Response) => {
   try {
     const id = getProjectId(req);

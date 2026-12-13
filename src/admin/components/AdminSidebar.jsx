@@ -55,6 +55,12 @@ function AdminSidebar() {
           icon: "✉",
           permission: "contacts:view",
         },
+        {
+          name: "SEO Management",
+          path: "/admin/seo",
+          icon: "⌕",
+          permission: "seo:view",
+      },
       ],
     },
     {

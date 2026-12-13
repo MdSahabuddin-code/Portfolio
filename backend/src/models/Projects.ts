@@ -1,7 +1,24 @@
-
 import mongoose, { Schema, Document } from "mongoose";
 
-// 1. Define the structure of a project
+// ========================================
+// PROJECT SEO INTERFACE
+// ========================================
+
+export interface IProjectSEO {
+  metaTitle?: string;
+  metaDescription?: string;
+  focusKeyword?: string;
+  canonicalUrl?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  noIndex?: boolean;
+}
+
+// ========================================
+// PROJECT INTERFACE
+// ========================================
+
 export interface IProject extends Document {
   title: string;
   slug: string;
@@ -20,9 +37,69 @@ export interface IProject extends Document {
 
   featured: boolean;
   published: boolean;
+
+  seo?: IProjectSEO;
 }
 
-// 2. Create the MongoDB schema
+// ========================================
+// PROJECT SEO SCHEMA
+// ========================================
+
+const projectSEOSchema = new Schema<IProjectSEO>(
+  {
+    metaTitle: {
+      type: String,
+      trim: true,
+      maxlength: 70,
+    },
+
+    metaDescription: {
+      type: String,
+      trim: true,
+      maxlength: 170,
+    },
+
+    focusKeyword: {
+      type: String,
+      trim: true,
+    },
+
+    canonicalUrl: {
+      type: String,
+      trim: true,
+    },
+
+    ogTitle: {
+      type: String,
+      trim: true,
+      maxlength: 70,
+    },
+
+    ogDescription: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+    },
+
+    ogImage: {
+      type: String,
+      trim: true,
+    },
+
+    noIndex: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
+// ========================================
+// PROJECT SCHEMA
+// ========================================
+
 const projectSchema = new Schema<IProject>(
   {
     title: {
@@ -97,13 +174,21 @@ const projectSchema = new Schema<IProject>(
       type: Boolean,
       default: false,
     },
+
+    seo: {
+      type: projectSEOSchema,
+      default: undefined,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-// 3. Create and export the Project model
+// ========================================
+// EXPORT PROJECT MODEL
+// ========================================
+
 const Project = mongoose.model<IProject>("Project", projectSchema);
 
 export default Project;
