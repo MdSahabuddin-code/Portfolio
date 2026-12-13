@@ -30,7 +30,8 @@ export type ActivityAction =
   | "activate"
   | "deactivate"
   | "upload"
-  | "download";
+  | "download"
+  | "password_reset";
 
 // ========================================
 // ACTIVITY LOG INTERFACE
@@ -108,6 +109,7 @@ const activityLogSchema = new Schema<IActivityLog>(
         "deactivate",
         "upload",
         "download",
+        "password_reset",
       ],
     },
 

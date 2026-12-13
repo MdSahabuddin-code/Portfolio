@@ -19,7 +19,10 @@ const cookieOptions = {
   path: "/",
 };
 
-// POST: Admin Login
+// ========================================
+// POST: ADMIN LOGIN
+// ========================================
+
 export const loginAdmin = async (req: Request, res: Response) => {
   try {
     const { email, password, rememberMe } = req.body ?? {};
@@ -81,7 +84,6 @@ export const loginAdmin = async (req: Request, res: Response) => {
 
     const shouldRemember = rememberMe === true;
 
-    // Generate token using the admin's database role
     const token = generateAuthToken(
       admin._id.toString(),
       admin.role,
@@ -97,7 +99,6 @@ export const loginAdmin = async (req: Request, res: Response) => {
       ...rememberCookieOptions,
     });
 
-    // Record successful login
     res.locals.admin = {
       id: admin._id.toString(),
       name: admin.name,
@@ -135,7 +136,10 @@ export const loginAdmin = async (req: Request, res: Response) => {
   }
 };
 
-// POST: Admin Logout
+// ========================================
+// POST: ADMIN LOGOUT
+// ========================================
+
 export const logoutAdmin = async (
   req: Request,
   res: Response
@@ -156,18 +160,67 @@ export const logoutAdmin = async (
   });
 };
 
-// GET: Currently Logged-in Admin
-export const getCurrentAdmin = (
+// ========================================
+// GET: CURRENTLY LOGGED-IN ADMIN
+// ========================================
+
+export const getCurrentAdmin = async (
   _req: Request,
   res: Response
 ) => {
-  res.status(200).json({
-    success: true,
-    data: res.locals.admin,
-  });
+  try {
+    const adminId = res.locals.admin?.id;
+
+    if (!adminId) {
+      res.status(401).json({
+        success: false,
+        message: "Authentication required.",
+      });
+      return;
+    }
+
+    // Include isActive because it is checked below.
+    const admin = await Admin.findById(adminId).select(
+      "name email role permissions recoveryEmail recoveryEmailVerifiedAt isActive"
+    );
+
+    if (!admin || !admin.isActive) {
+      res.status(401).json({
+        success: false,
+        message: "Admin account not found.",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        id: admin._id,
+        name: admin.name,
+        email: admin.email,
+        role: admin.role,
+        permissions: admin.permissions,
+        recoveryEmail: admin.recoveryEmail || "",
+        recoveryEmailVerified: Boolean(
+          admin.recoveryEmail && admin.recoveryEmailVerifiedAt
+        ),
+        recoveryEmailVerifiedAt: admin.recoveryEmailVerifiedAt || null,
+      },
+    });
+  } catch (error) {
+    console.error("Get current admin error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to retrieve administrator information.",
+    });
+  }
 };
 
-// PUT: Update Admin Profile
+// ========================================
+// PUT: UPDATE ADMIN PROFILE
+// ========================================
+
 export const updateAdminProfile = async (
   req: Request,
   res: Response
@@ -277,7 +330,10 @@ export const updateAdminProfile = async (
   }
 };
 
-// PUT: Change Admin Password
+// ========================================
+// PUT: CHANGE ADMIN PASSWORD
+// ========================================
+
 export const changeAdminPassword = async (
   req: Request,
   res: Response
@@ -334,7 +390,6 @@ export const changeAdminPassword = async (
       return;
     }
 
-    // Verify the current password
     const isCurrentPasswordValid = await comparePassword(
       currentPassword,
       admin.passwordHash
@@ -348,7 +403,6 @@ export const changeAdminPassword = async (
       return;
     }
 
-    // Prevent reusing the current password
     const isSamePassword = await comparePassword(
       newPassword,
       admin.passwordHash
@@ -362,17 +416,14 @@ export const changeAdminPassword = async (
       return;
     }
 
-    // Hash and save the new password
     admin.passwordHash = await hashPassword(newPassword);
 
-    // Store a second-aligned timestamp for JWT session invalidation
     admin.passwordChangedAt = new Date(
       Math.floor(Date.now() / 1000) * 1000
     );
 
     await admin.save();
 
-    // Clear the current session so the admin must log in again
     res.clearCookie(COOKIE_NAME, cookieOptions);
 
     res.status(200).json({

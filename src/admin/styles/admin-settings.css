@@ -236,26 +236,32 @@
 .admin-settings-form-footer {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   margin-top: 25px;
   padding-top: 20px;
   border-top: 1px solid rgba(243, 239, 230, 0.08);
 }
 
-.admin-settings-primary-btn {
+.admin-settings-primary-btn,
+.admin-settings-secondary-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 43px;
   padding: 0 19px;
-  border: 1px solid var(--settings-gold);
   border-radius: 4px;
-  background: var(--settings-gold);
-  color: #171717;
   font-family: inherit;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.25s ease, color 0.25s ease;
+  transition: background 0.25s ease, color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.admin-settings-primary-btn {
+  border: 1px solid var(--settings-gold);
+  background: var(--settings-gold);
+  color: #171717;
 }
 
 .admin-settings-primary-btn:hover:not(:disabled) {
@@ -263,9 +269,148 @@
   color: var(--settings-gold);
 }
 
-.admin-settings-primary-btn:disabled {
+.admin-settings-primary-btn:disabled,
+.admin-settings-secondary-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.admin-settings-secondary-btn {
+  border: 1px solid rgba(243, 239, 230, 0.18);
+  background: transparent;
+  color: var(--settings-text);
+}
+
+.admin-settings-secondary-btn:hover:not(:disabled) {
+  border-color: var(--settings-gold);
+  color: var(--settings-gold);
+}
+
+/* ========================================
+   RECOVERY EMAIL
+======================================== */
+
+.admin-settings-recovery-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 21px 25px;
+  border-bottom: 1px solid rgba(243, 239, 230, 0.07);
+  background: rgba(214, 189, 139, 0.025);
+}
+
+.admin-settings-recovery-status > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.admin-settings-recovery-label {
+  color: var(--settings-muted);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+}
+
+.admin-settings-recovery-status strong {
+  overflow-wrap: anywhere;
+  color: var(--settings-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.admin-settings-recovery-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.admin-settings-recovery-badge.is-verified {
+  border-color: rgba(131, 169, 137, 0.3);
+  background: rgba(131, 169, 137, 0.07);
+  color: #a5c5a9;
+}
+
+.admin-settings-recovery-badge.is-unverified {
+  border-color: rgba(214, 189, 139, 0.25);
+  background: rgba(214, 189, 139, 0.06);
+  color: var(--settings-gold);
+}
+
+.admin-settings-recovery-meta {
+  padding: 0 25px;
+  margin: 12px 0 0;
+  color: var(--settings-muted);
+  font-size: 9px;
+}
+
+.admin-settings-recovery-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px 16px;
+  margin-top: 20px;
+  border: 1px solid rgba(214, 189, 139, 0.12);
+  border-radius: 4px;
+  background: rgba(214, 189, 139, 0.035);
+}
+
+.admin-settings-recovery-note > span {
+  flex-shrink: 0;
+  color: var(--settings-gold);
+  font-size: 13px;
+}
+
+.admin-settings-recovery-note p {
+  margin: 0;
+  color: var(--settings-muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* OTP VERIFICATION */
+
+.admin-settings-otp-form {
+  padding-top: 22px;
+}
+
+.admin-settings-otp-message {
+  padding: 16px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(214, 189, 139, 0.15);
+  border-radius: 4px;
+  background: rgba(214, 189, 139, 0.035);
+}
+
+.admin-settings-otp-message > span {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--settings-gold);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.admin-settings-otp-message p {
+  margin: 0 0 7px;
+  color: var(--settings-muted);
+  font-size: 10px;
+}
+
+.admin-settings-otp-message strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--settings-text);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 /* SYSTEM INFORMATION */
@@ -301,6 +446,7 @@
   color: var(--settings-text);
   font-size: 11px;
   font-weight: 500;
+  line-height: 1.6;
 }
 
 .admin-settings-system-note {
@@ -333,7 +479,6 @@
   border-radius: 50%;
   animation: adminSettingsSpin 0.8s linear infinite;
 }
-
 
 /* ========================================
    LIVE SYSTEM INFORMATION
@@ -394,10 +539,6 @@
   background: transparent;
 }
 
-.admin-settings-info-item strong {
-  line-height: 1.6;
-}
-
 /* RESPONSIVE SYSTEM TOOLBAR */
 
 @media (max-width: 600px) {
@@ -411,7 +552,6 @@
     width: 100%;
   }
 }
-
 
 @keyframes adminSettingsSpin {
   to {
@@ -475,8 +615,19 @@
     flex-direction: column;
   }
 
-  .admin-settings-primary-btn {
+  .admin-settings-primary-btn,
+  .admin-settings-secondary-btn {
     width: 100%;
+  }
+
+  .admin-settings-recovery-status {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 19px 17px;
+  }
+
+  .admin-settings-recovery-meta {
+    padding: 0 17px;
   }
 
   .admin-settings-information {

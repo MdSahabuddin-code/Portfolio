@@ -45,6 +45,13 @@ export interface IAdmin extends Document {
   permissions: AdminPermission[];
   isActive: boolean;
   passwordChangedAt?: Date;
+
+  // Verified recovery email
+  recoveryEmail?: string;
+  recoveryEmailVerifiedAt?: Date | null;
+
+  // Pending recovery email awaiting OTP verification
+  pendingRecoveryEmail?: string;
 }
 
 const adminSchema = new Schema<IAdmin>(
@@ -89,10 +96,56 @@ const adminSchema = new Schema<IAdmin>(
       type: Date,
       default: null,
     },
+
+    // Verified recovery email
+    recoveryEmail: {
+      type: String,
+      lowercase: true,
+      trim: true,
+      default: null,
+    },
+
+    recoveryEmailVerifiedAt: {
+      type: Date,
+      default: null,
+    },
+
+    // Pending recovery email
+    pendingRecoveryEmail: {
+      type: String,
+      lowercase: true,
+      trim: true,
+      default: null,
+    },
   },
   { timestamps: true }
 );
 
-const Admin = mongoose.model<IAdmin>("Admin", adminSchema);
+// ========================================
+// INDEXES
+// ========================================
+
+// Only verified recovery emails must be unique.
+// Unverified and null recovery emails are excluded.
+adminSchema.index(
+  { recoveryEmail: 1 },
+  {
+    unique: true,
+    name: "unique_verified_recovery_email",
+    partialFilterExpression: {
+      recoveryEmail: { $type: "string" },
+      recoveryEmailVerifiedAt: { $type: "date" },
+    },
+  }
+);
+
+// ========================================
+// MODEL
+// ========================================
+
+const Admin = mongoose.model<IAdmin>(
+  "Admin",
+  adminSchema
+);
 
 export default Admin;

@@ -93,6 +93,11 @@ const getSingleRouteParam = (
   return Array.isArray(value) ? value[0] ?? "" : value;
 };
 
+// Super Admin always receives every available permission.
+const getAllPermissions = (): AdminPermission[] => {
+  return [...ALLOWED_PERMISSIONS];
+};
+
 const getAdminData = (admin: any) => ({
   id: admin._id,
   name: admin.name,
@@ -206,7 +211,6 @@ export const createAdminUser = async (
       return;
     }
 
-    // Only existing Super Admins can create accounts.
     // New accounts cannot be created as Super Admins.
     if (!isValidRole(role) || role === "super_admin") {
       res.status(400).json({
@@ -325,6 +329,12 @@ export const updateAdminUser = async (
       permissions,
     } = req.body ?? {};
 
+    // Preserve original values for activity logging.
+    const previousName = admin.name;
+    const previousEmail = admin.email;
+    const previousRole = admin.role;
+    const previousPermissions = [...(admin.permissions ?? [])];
+
     // Admins cannot change their own role or permissions.
     if (
       currentAdminId === admin._id.toString() &&
@@ -336,6 +346,10 @@ export const updateAdminUser = async (
       });
       return;
     }
+
+    // ------------------------------------
+    // UPDATE NAME
+    // ------------------------------------
 
     if (name !== undefined) {
       if (typeof name !== "string") {
@@ -358,6 +372,10 @@ export const updateAdminUser = async (
 
       admin.name = trimmedName;
     }
+
+    // ------------------------------------
+    // UPDATE EMAIL
+    // ------------------------------------
 
     if (email !== undefined) {
       if (typeof email !== "string") {
@@ -398,6 +416,10 @@ export const updateAdminUser = async (
       admin.email = normalizedEmail;
     }
 
+    // ------------------------------------
+    // UPDATE ROLE
+    // ------------------------------------
+
     if (role !== undefined) {
       if (!isValidRole(role)) {
         res.status(400).json({
@@ -428,38 +450,37 @@ export const updateAdminUser = async (
       }
 
       admin.role = role;
-
-      if (role === "super_admin") {
-        admin.permissions = [];
-      }
     }
 
-    if (permissions !== undefined) {
-      if (!isValidPermissions(permissions)) {
-        res.status(400).json({
-          success: false,
-          message: "One or more permissions are invalid.",
-        });
-        return;
-      }
+    // ------------------------------------
+    // UPDATE PERMISSIONS
+    // ------------------------------------
 
-      if (admin.role === "super_admin") {
-        res.status(400).json({
-          success: false,
-          message: "Super Admins do not need individual permissions.",
-        });
-        return;
-      }
+    if (permissions !== undefined && !isValidPermissions(permissions)) {
+      res.status(400).json({
+        success: false,
+        message: "One or more permissions are invalid.",
+      });
+      return;
+    }
 
+    if (admin.role === "super_admin") {
+      // Super Admin always receives every permission.
+      // Ignore partial permission lists from the frontend.
+      admin.permissions = getAllPermissions();
+    } else if (permissions !== undefined) {
       admin.permissions = permissions;
     }
 
-    const previousName = admin.name;
-    const previousEmail = admin.email;
-    const previousRole = admin.role;
-    const previousPermissions = [...admin.permissions];
+    // ------------------------------------
+    // SAVE
+    // ------------------------------------
 
     await admin.save();
+
+    // ------------------------------------
+    // ACTIVITY LOG
+    // ------------------------------------
 
     await logActivity(req, res, {
       module: "admin_users",
@@ -472,6 +493,10 @@ export const updateAdminUser = async (
         previousEmail,
         previousRole,
         previousPermissions,
+        updatedName: admin.name,
+        updatedEmail: admin.email,
+        updatedRole: admin.role,
+        updatedPermissions: admin.permissions,
         updatedFields: Object.keys(req.body ?? {}),
       },
     });

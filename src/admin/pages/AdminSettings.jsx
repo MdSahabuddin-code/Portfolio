@@ -38,6 +38,20 @@ function AdminSettings() {
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileSaving, setProfileSaving] = useState(false);
 
+  // RECOVERY EMAIL
+
+  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [recoveryEmailVerified, setRecoveryEmailVerified] = useState(false);
+  const [recoveryEmailVerifiedAt, setRecoveryEmailVerifiedAt] = useState(null);
+
+  const [recoveryEmailInput, setRecoveryEmailInput] = useState("");
+  const [recoveryOtp, setRecoveryOtp] = useState("");
+  const [recoveryOtpStep, setRecoveryOtpStep] = useState(false);
+  const [pendingRecoveryEmail, setPendingRecoveryEmail] = useState("");
+
+  const [recoveryRequesting, setRecoveryRequesting] = useState(false);
+  const [recoveryVerifying, setRecoveryVerifying] = useState(false);
+
   const [password, setPassword] = useState({
     currentPassword: "",
     newPassword: "",
@@ -106,6 +120,14 @@ function AdminSettings() {
             name: result.data.name || "",
             email: result.data.email || "",
           });
+
+          setRecoveryEmail(result.data.recoveryEmail || "");
+          setRecoveryEmailVerified(
+            result.data.recoveryEmailVerified === true
+          );
+          setRecoveryEmailVerifiedAt(
+            result.data.recoveryEmailVerifiedAt || null
+          );
         }
       } catch (err) {
         if (active) {
@@ -251,6 +273,152 @@ function AdminSettings() {
     } finally {
       setProfileSaving(false);
     }
+  }
+
+  // ========================================
+  // REQUEST RECOVERY EMAIL OTP
+  // ========================================
+
+  async function handleRecoveryEmailRequest(event) {
+    event.preventDefault();
+
+    const normalizedEmail = recoveryEmailInput.trim().toLowerCase();
+
+    if (!normalizedEmail) {
+      showNotification("Please enter a recovery email address.", "error");
+      return;
+    }
+
+    if (normalizedEmail === profile.email.trim().toLowerCase()) {
+      showNotification(
+        "Recovery email must be different from your login email.",
+        "error"
+      );
+      return;
+    }
+
+    try {
+      setRecoveryRequesting(true);
+
+      const response = await fetch(
+        `${API_URL}/api/auth/recovery/email/request-otp`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            recoveryEmail: normalizedEmail,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (handleSessionError(response, result.message)) return;
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to send verification OTP."
+        );
+      }
+
+      setPendingRecoveryEmail(normalizedEmail);
+      setRecoveryOtp("");
+      setRecoveryOtpStep(true);
+
+      showNotification(
+        result.message ||
+          "Verification OTP sent to your recovery email.",
+        "success"
+      );
+    } catch (err) {
+      showNotification(
+        err.message || "Unable to send verification OTP.",
+        "error"
+      );
+    } finally {
+      setRecoveryRequesting(false);
+    }
+  }
+
+  // ========================================
+  // VERIFY RECOVERY EMAIL OTP
+  // ========================================
+
+  async function handleRecoveryEmailVerify(event) {
+    event.preventDefault();
+
+    if (!/^\d{6}$/.test(recoveryOtp.trim())) {
+      showNotification(
+        "Please enter a valid 6-digit verification OTP.",
+        "error"
+      );
+      return;
+    }
+
+    try {
+      setRecoveryVerifying(true);
+
+      const response = await fetch(
+        `${API_URL}/api/auth/recovery/email/verify-otp`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            otp: recoveryOtp.trim(),
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (handleSessionError(response, result.message)) return;
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to verify recovery email."
+        );
+      }
+
+      setRecoveryEmail(result.recoveryEmail || pendingRecoveryEmail);
+      setRecoveryEmailVerified(
+        result.recoveryEmailVerified === true
+      );
+      setRecoveryEmailVerifiedAt(new Date().toISOString());
+
+      setRecoveryEmailInput("");
+      setRecoveryOtp("");
+      setPendingRecoveryEmail("");
+      setRecoveryOtpStep(false);
+
+      showNotification(
+        result.message || "Recovery email verified successfully.",
+        "success"
+      );
+    } catch (err) {
+      showNotification(
+        err.message || "Unable to verify recovery email.",
+        "error"
+      );
+    } finally {
+      setRecoveryVerifying(false);
+    }
+  }
+
+  // ========================================
+  // CANCEL RECOVERY EMAIL VERIFICATION
+  // ========================================
+
+  function handleCancelRecoveryVerification() {
+    setRecoveryOtp("");
+    setRecoveryEmailInput("");
+    setPendingRecoveryEmail("");
+    setRecoveryOtpStep(false);
   }
 
   // ========================================
@@ -456,6 +624,187 @@ function AdminSettings() {
             </button>
           </div>
         </form>
+
+      </section>
+
+      {/* ========================================
+          RECOVERY EMAIL SECTION
+      ======================================== */}
+
+      <section className="admin-settings-workspace">
+
+        <div className="admin-settings-toolbar">
+          <div>
+            <span className="admin-settings-eyebrow">
+              ACCOUNT RECOVERY
+            </span>
+
+            <h2>Recovery Email</h2>
+
+            <p>
+              Set a separate email address to recover your administrator
+              account if you forget your password.
+            </p>
+          </div>
+
+          <div className="admin-settings-section-icon">
+            ✉
+          </div>
+        </div>
+
+        <div className="admin-settings-recovery-status">
+          <div>
+            <span className="admin-settings-recovery-label">
+              CURRENT RECOVERY EMAIL
+            </span>
+
+            <strong>
+              {recoveryEmail || "No recovery email configured"}
+            </strong>
+          </div>
+
+          <span
+            className={`admin-settings-recovery-badge ${
+              recoveryEmailVerified ? "is-verified" : "is-unverified"
+            }`}
+          >
+            <span className="admin-settings-status-dot" />
+            {recoveryEmailVerified ? "Verified" : "Not verified"}
+          </span>
+        </div>
+
+        {recoveryEmailVerified && recoveryEmailVerifiedAt && (
+          <p className="admin-settings-recovery-meta">
+            Verified on{" "}
+            {new Date(recoveryEmailVerifiedAt).toLocaleString("en-IN")}
+          </p>
+        )}
+
+        {!recoveryOtpStep ? (
+          <form
+            className="admin-settings-form"
+            onSubmit={handleRecoveryEmailRequest}
+          >
+            <div className="admin-settings-form-grid">
+
+              <div className="admin-settings-field full">
+                <label htmlFor="recovery-email">
+                  {recoveryEmailVerified
+                    ? "NEW RECOVERY EMAIL ADDRESS"
+                    : "RECOVERY EMAIL ADDRESS"}
+                  {" *"}
+                </label>
+
+                <input
+                  id="recovery-email"
+                  type="email"
+                  value={recoveryEmailInput}
+                  onChange={(event) =>
+                    setRecoveryEmailInput(event.target.value)
+                  }
+                  placeholder="Enter a separate recovery email address"
+                  maxLength={254}
+                  required
+                />
+
+                <small>
+                  This address must be different from your administrator
+                  login email. An OTP will be sent to verify ownership.
+                </small>
+              </div>
+
+            </div>
+
+            <div className="admin-settings-recovery-note">
+              <span>ⓘ</span>
+
+              <p>
+                {recoveryEmailVerified
+                  ? "Your current verified recovery email will remain active until the new email address is successfully verified."
+                  : "Password recovery will not be available until you configure and verify a recovery email address."}
+              </p>
+            </div>
+
+            <div className="admin-settings-form-footer">
+              <button
+                type="submit"
+                className="admin-settings-primary-btn"
+                disabled={recoveryRequesting}
+              >
+                {recoveryRequesting
+                  ? "Sending OTP..."
+                  : recoveryEmailVerified
+                    ? "Verify New Email"
+                    : "Send Verification OTP"}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <form
+            className="admin-settings-form admin-settings-otp-form"
+            onSubmit={handleRecoveryEmailVerify}
+          >
+            <div className="admin-settings-otp-message">
+              <span>VERIFICATION IN PROGRESS</span>
+
+              <p>
+                A verification OTP has been sent to:
+              </p>
+
+              <strong>{pendingRecoveryEmail}</strong>
+            </div>
+
+            <div className="admin-settings-form-grid">
+
+              <div className="admin-settings-field full">
+                <label htmlFor="recovery-otp">
+                  SIX-DIGIT VERIFICATION OTP *
+                </label>
+
+                <input
+                  id="recovery-otp"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={recoveryOtp}
+                  onChange={(event) =>
+                    setRecoveryOtp(
+                      event.target.value.replace(/\D/g, "").slice(0, 6)
+                    )
+                  }
+                  placeholder="Enter your 6-digit OTP"
+                  maxLength={6}
+                  pattern="[0-9]{6}"
+                  required
+                />
+
+                <small>
+                  Enter the latest OTP sent to your recovery email.
+                </small>
+              </div>
+
+            </div>
+
+            <div className="admin-settings-form-footer">
+              <button
+                type="button"
+                className="admin-settings-secondary-btn"
+                onClick={handleCancelRecoveryVerification}
+                disabled={recoveryVerifying}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                className="admin-settings-primary-btn"
+                disabled={recoveryVerifying || recoveryOtp.length !== 6}
+              >
+                {recoveryVerifying ? "Verifying..." : "Verify Recovery Email"}
+              </button>
+            </div>
+          </form>
+        )}
 
       </section>
 

@@ -6,6 +6,14 @@ import {
   buildContactEmailText,
 } from "../utils/contactEmailTemplate";
 
+import {
+  buildRecoveryOTPEmail,
+} from "../utils/recoveryOTPTemplate";
+
+// ========================================
+// TYPES
+// ========================================
+
 interface ContactNotificationData {
   name: string;
   email: string;
@@ -14,6 +22,18 @@ interface ContactNotificationData {
   ipAddress?: string | null;
   submittedAt: Date;
 }
+
+interface RecoveryOTPEmailData {
+  email: string;
+  otp: string;
+  purpose:
+    | "recovery_email_verification"
+    | "password_reset";
+}
+
+// ========================================
+// EMAIL TRANSPORTER
+// ========================================
 
 function createTransporter() {
   const { GMAIL_USER, GMAIL_APP_PASSWORD } = process.env;
@@ -35,15 +55,24 @@ function createTransporter() {
   });
 }
 
+// ========================================
+// CONTACT EMAIL RECEIVERS
+// ========================================
+
 function getContactReceivers(): string[] {
-  const configuredRecipients = process.env.CONTACT_RECEIVER_EMAILS;
+  const configuredRecipients =
+    process.env.CONTACT_RECEIVER_EMAILS;
 
   if (configuredRecipients) {
     try {
-      const parsed: unknown = JSON.parse(configuredRecipients);
+      const parsed: unknown = JSON.parse(
+        configuredRecipients
+      );
 
       if (!Array.isArray(parsed)) {
-        console.warn("CONTACT_RECEIVER_EMAILS must be a JSON array.");
+        console.warn(
+          "CONTACT_RECEIVER_EMAILS must be a JSON array."
+        );
         return [];
       }
 
@@ -54,29 +83,45 @@ function getContactReceivers(): string[] {
         );
 
       if (recipients.length !== parsed.length) {
-        console.warn("Some contact recipient email addresses are invalid.");
+        console.warn(
+          "Some contact recipient email addresses are invalid."
+        );
       }
 
       return [...new Set(recipients)];
     } catch {
-      console.warn("CONTACT_RECEIVER_EMAILS contains invalid JSON.");
+      console.warn(
+        "CONTACT_RECEIVER_EMAILS contains invalid JSON."
+      );
       return [];
     }
   }
 
   const fallback = process.env.CONTACT_RECEIVER_EMAIL;
+
   return fallback ? [fallback.trim()] : [];
 }
+
+// ========================================
+// CONTACT FORM EMAIL
+// ========================================
 
 export async function sendContactNotification(
   data: ContactNotificationData
 ): Promise<boolean> {
   const { GMAIL_USER } = process.env;
+
   const transporter = createTransporter();
   const receivers = getContactReceivers();
 
-  if (!transporter || !GMAIL_USER || receivers.length === 0) {
-    console.warn("Contact email notification skipped: SMTP configuration missing.");
+  if (
+    !transporter ||
+    !GMAIL_USER ||
+    receivers.length === 0
+  ) {
+    console.warn(
+      "Contact email notification skipped: SMTP configuration missing."
+    );
     return false;
   }
 
@@ -95,7 +140,56 @@ export async function sendContactNotification(
 
     return true;
   } catch (error) {
-    console.error("Failed to send contact notification:", error);
+    console.error(
+      "Failed to send contact notification:",
+      error
+    );
+
+    return false;
+  }
+}
+
+// ========================================
+// RECOVERY OTP EMAIL
+// ========================================
+
+export async function sendRecoveryOTPEmail(
+  data: RecoveryOTPEmailData
+): Promise<boolean> {
+  const { GMAIL_USER } = process.env;
+
+  const transporter = createTransporter();
+
+  if (!transporter || !GMAIL_USER) {
+    console.error(
+      "Recovery OTP email failed: SMTP configuration missing."
+    );
+
+    return false;
+  }
+
+  try {
+    const template = buildRecoveryOTPEmail({
+      otp: data.otp,
+      purpose: data.purpose,
+    });
+
+    await transporter.sendMail({
+      from: `"S-DevWorks Security" <${GMAIL_USER}>`,
+      to: data.email,
+      subject: template.subject,
+      text: template.text,
+      html: template.html,
+    });
+
+    return true;
+  } catch (error) {
+    // Never log OTP values or email contents.
+    console.error(
+      "Failed to send recovery OTP email:",
+      error
+    );
+
     return false;
   }
 }
