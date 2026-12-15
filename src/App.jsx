@@ -1,10 +1,17 @@
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-// Public Website Layout
-import MainLayout from "./layout/MainLayout";
+// ======================================================
+// 01. PUBLIC WEBSITE LAYOUT & MAINTENANCE GATE
+// ======================================================
 
-// Public Pages
+import MainLayout from "./layout/MainLayout";
+import MaintenanceGate from "./components/MaintenanceGate";
+
+// ======================================================
+// 02. PUBLIC WEBSITE PAGES
+// ======================================================
+
 import Home from "./pages/home";
 import About from "./pages/about";
 import Projects from "./pages/Projects";
@@ -12,15 +19,24 @@ import Services from "./pages/services";
 import Contact from "./pages/contact";
 import NotFound from "./pages/NotFound";
 
-// Admin Authentication
+// ======================================================
+// 03. ADMIN AUTHENTICATION
+// ======================================================
+
 import AdminLogin from "./admin/pages/AdminLogin";
 import ProtectedAdminRoute from "./admin/components/ProtectedAdminRoute";
 import { AdminAuthProvider } from "./admin/context/AdminAuthContext";
 
-// Admin Layout
+// ======================================================
+// 04. ADMIN LAYOUT
+// ======================================================
+
 import AdminLayout from "./admin/components/AdminLayout";
 
-// Admin Pages
+// ======================================================
+// 05. ADMIN PAGES
+// ======================================================
+
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import AdminProjects from "./admin/pages/AdminProjects";
 import AdminCategories from "./admin/pages/AdminCategories";
@@ -32,32 +48,49 @@ import AdminSystemHealth from "./admin/pages/AdminSystemHealth";
 import AdminUsers from "./admin/pages/AdminUser";
 import AdminActivityLogs from "./admin/pages/AdminActivityLogs";
 import AdminSeo from "./admin/pages/AdminSeo";
+import AdminMaintenanceMode from "./admin/pages/AdminMaintenanceMode";
+
+// ======================================================
+// 06. MAIN APPLICATION COMPONENT
+// ======================================================
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* ==============================
-            PUBLIC WEBSITE ROUTES
-        ============================== */}
 
-        <Route element={<MainLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/contact" element={<Contact />} />
+        {/* ==================================================
+            07. PUBLIC WEBSITE ROUTES
+            Maintenance Gate checks the public API status.
+            If enabled, visitors see the Maintenance Page.
+            If disabled, the normal website loads.
+        ================================================== */}
+
+        <Route element={<MaintenanceGate />}>
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/contact" element={<Contact />} />
+          </Route>
         </Route>
 
-        {/* ==============================
-            ADMIN LOGIN
-        ============================== */}
+        {/* ==================================================
+            08. ADMIN LOGIN
+            Always accessible during maintenance.
+        ================================================== */}
 
-        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route
+          path="/admin/login"
+          element={<AdminLogin />}
+        />
 
-        {/* ==============================
-            PROTECTED ADMIN ROUTES
-        ============================== */}
+        {/* ==================================================
+            09. PROTECTED ADMIN ROUTES
+            Admin dashboard remains accessible during
+            maintenance mode.
+        ================================================== */}
 
         <Route
           element={
@@ -68,51 +101,98 @@ function App() {
         >
           <Route path="/admin" element={<AdminLayout />}>
 
-            {/* Dashboard */}
-            <Route index element={<AdminDashboard />} />
+            {/* ---------- 09.1 DASHBOARD ---------- */}
+            <Route
+              index
+              element={<AdminDashboard />}
+            />
 
-            {/* Projects Management */}
-            <Route path="projects" element={<AdminProjects />} />
+            {/* ---------- 09.2 PROJECTS MANAGEMENT ---------- */}
+            <Route
+              path="projects"
+              element={<AdminProjects />}
+            />
 
-            {/* Categories Management */}
-            <Route path="categories" element={<AdminCategories />} />
+            {/* ---------- 09.3 CATEGORIES MANAGEMENT ---------- */}
+            <Route
+              path="categories"
+              element={<AdminCategories />}
+            />
 
-            {/* Team Members Management */}
-            <Route path="team" element={<AdminTeamMembers />} />
+            {/* ---------- 09.4 TEAM MEMBERS MANAGEMENT ---------- */}
+            <Route
+              path="team"
+              element={<AdminTeamMembers />}
+            />
 
-            {/* Media Library */}
-            <Route path="media" element={<AdminMedia />} />
+            {/* ---------- 09.5 MEDIA LIBRARY ---------- */}
+            <Route
+              path="media"
+              element={<AdminMedia />}
+            />
 
-            {/* Emails Management */}
-            <Route path="emails" element={<AdminEmails />} />
+            {/* ---------- 09.6 EMAILS MANAGEMENT ---------- */}
+            <Route
+              path="emails"
+              element={<AdminEmails />}
+            />
 
-            {/* SEO Management */}
-            <Route path="seo" element={<AdminSeo />} />
+            {/* ---------- 09.7 SEO MANAGEMENT ---------- */}
+            <Route
+              path="seo"
+              element={<AdminSeo />}
+            />
 
-            {/* System Health */}
-            <Route path="system-health" element={<AdminSystemHealth />} />
+            {/* ---------- 09.8 MAINTENANCE MODE ---------- */}
+            <Route
+              path="maintenance"
+              element={<AdminMaintenanceMode />}
+            />
 
-            {/* Admin Users */}
-            <Route path="users" element={<AdminUsers />} />
+            {/* ---------- 09.9 SYSTEM HEALTH ---------- */}
+            <Route
+              path="system-health"
+              element={<AdminSystemHealth />}
+            />
 
-            {/* Activity Logs */}
-            <Route path="activity-logs" element={<AdminActivityLogs />} />
+            {/* ---------- 09.10 ADMIN USERS ---------- */}
+            <Route
+              path="users"
+              element={<AdminUsers />}
+            />
 
-            {/* Admin Settings */}
-            <Route path="settings" element={<AdminSettings />} />
+            {/* ---------- 09.11 ACTIVITY LOGS ---------- */}
+            <Route
+              path="activity-logs"
+              element={<AdminActivityLogs />}
+            />
+
+            {/* ---------- 09.12 ADMIN SETTINGS ---------- */}
+            <Route
+              path="settings"
+              element={<AdminSettings />}
+            />
 
           </Route>
         </Route>
 
-        {/* ==============================
-            404 - PAGE NOT FOUND
-        ============================== */}
+        {/* ==================================================
+            10. 404 - PAGE NOT FOUND
+            Unmatched routes display the Not Found page.
+        ================================================== */}
 
-        <Route path="*" element={<NotFound />} />
+        <Route
+          path="*"
+          element={<NotFound />}
+        />
 
       </Routes>
     </BrowserRouter>
   );
 }
+
+// ======================================================
+// 11. EXPORT APP
+// ======================================================
 
 export default App;

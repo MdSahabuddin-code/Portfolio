@@ -1,11 +1,19 @@
 
 import mongoose, { Document, Schema } from "mongoose";
 
+// ========================================
+// ADMIN ROLES
+// ========================================
+
 export type AdminRole =
   | "super_admin"
   | "admin"
   | "editor"
   | "viewer";
+
+// ========================================
+// ADMIN PERMISSIONS
+// ========================================
 
 export type AdminPermission =
   | "projects:view"
@@ -32,12 +40,18 @@ export type AdminPermission =
   | "system:view"
   | "seo:view"
   | "seo:edit"
+  | "maintenance:view"
+  | "maintenance:edit"
   | "admin_users:view"
   | "admin_users:create"
   | "admin_users:edit"
   | "admin_users:deactivate"
   | "roles:view"
   | "roles:manage";
+
+// ========================================
+// ADMIN INTERFACE
+// ========================================
 
 export interface IAdmin extends Document {
   name: string;
@@ -47,14 +61,14 @@ export interface IAdmin extends Document {
   permissions: AdminPermission[];
   isActive: boolean;
   passwordChangedAt?: Date;
-
-  // Verified recovery email
   recoveryEmail?: string;
   recoveryEmailVerifiedAt?: Date | null;
-
-  // Pending recovery email awaiting OTP verification
   pendingRecoveryEmail?: string;
 }
+
+// ========================================
+// ADMIN SCHEMA
+// ========================================
 
 const adminSchema = new Schema<IAdmin>(
   {
@@ -99,7 +113,6 @@ const adminSchema = new Schema<IAdmin>(
       default: null,
     },
 
-    // Verified recovery email
     recoveryEmail: {
       type: String,
       lowercase: true,
@@ -112,7 +125,6 @@ const adminSchema = new Schema<IAdmin>(
       default: null,
     },
 
-    // Pending recovery email
     pendingRecoveryEmail: {
       type: String,
       lowercase: true,
@@ -120,15 +132,15 @@ const adminSchema = new Schema<IAdmin>(
       default: null,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
 // ========================================
-// INDEXES
+// RECOVERY EMAIL INDEX
 // ========================================
 
-// Only verified recovery emails must be unique.
-// Unverified and null recovery emails are excluded.
 adminSchema.index(
   { recoveryEmail: 1 },
   {
@@ -145,9 +157,6 @@ adminSchema.index(
 // MODEL
 // ========================================
 
-const Admin = mongoose.model<IAdmin>(
-  "Admin",
-  adminSchema
-);
+const Admin = mongoose.model<IAdmin>("Admin", adminSchema);
 
 export default Admin;

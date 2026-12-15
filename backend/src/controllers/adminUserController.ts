@@ -54,6 +54,9 @@ const ALLOWED_PERMISSIONS: AdminPermission[] = [
   "seo:view",
   "seo:edit",
 
+  "maintenance:view",
+  "maintenance:edit",
+
   "admin_users:view",
   "admin_users:create",
   "admin_users:edit",

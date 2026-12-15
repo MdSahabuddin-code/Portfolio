@@ -84,6 +84,12 @@ function AdminSidebar() {
           icon: "⌁",
           permission: "system:view",
         },
+        {
+          name: "Maintenance Mode",
+          path: "/admin/maintenance",
+          icon: "⚒",
+          permission: "maintenance:view",
+        },
       ],
     },
     {

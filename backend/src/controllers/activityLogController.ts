@@ -1,6 +1,5 @@
 
 import { Request, Response } from "express";
-import mongoose from "mongoose";
 import PDFDocument from "pdfkit";
 
 import ActivityLog, {
@@ -8,203 +7,112 @@ import ActivityLog, {
   ActivityAction,
 } from "../models/ActivityLog";
 
-import { logActivity } from "../services/activityLogService";
-
 // ========================================
-// VALID FILTER VALUES
+// QUERY HELPERS
 // ========================================
 
-const ALLOWED_MODULES: ActivityModule[] = [
-  "auth",
-  "projects",
-  "categories",
-  "team_members",
-  "media",
-  "admin_users",
-  "seo",
-  "activity_logs",
-];
+const getQueryString = (
+  value: unknown
+): string => {
+  return typeof value === "string" ? value.trim() : "";
+};
 
-const ALLOWED_ACTIONS: ActivityAction[] = [
-  "login",
-  "logout",
-  "failed_login",
-  "create",
-  "update",
-  "delete",
-  "publish",
-  "unpublish",
-  "activate",
-  "deactivate",
-  "upload",
-  "download",
-];
-
-// ========================================
-// SHARED FILTER BUILDER
-// ========================================
-
-const buildActivityFilter = (query: Request["query"]) => {
-  const {
-    module,
-    action,
-    admin,
-    search,
-    startDate,
-    endDate,
-  } = query;
-
+const buildActivityLogFilter = (query: Request["query"]) => {
   const filter: Record<string, any> = {};
 
-  if (
-    module !== undefined &&
-    (typeof module !== "string" ||
-      !ALLOWED_MODULES.includes(module as ActivityModule))
-  ) {
-    throw new Error("Invalid activity module.");
+  const module = getQueryString(query.module);
+  const action = getQueryString(query.action);
+  const search = getQueryString(query.search);
+  const admin = getQueryString(query.admin);
+  const from = getQueryString(query.from);
+  const to = getQueryString(query.to);
+
+  if (module) {
+    filter.module = module;
   }
 
-  if (
-    action !== undefined &&
-    (typeof action !== "string" ||
-      !ALLOWED_ACTIONS.includes(action as ActivityAction))
-  ) {
-    throw new Error("Invalid activity action.");
+  if (action) {
+    filter.action = action;
   }
 
-  if (
-    admin !== undefined &&
-    (typeof admin !== "string" ||
-      !mongoose.Types.ObjectId.isValid(admin))
-  ) {
-    throw new Error("Invalid administrator ID.");
+  if (admin) {
+    filter.admin = admin;
   }
 
-  if (module) filter.module = module;
-  if (action) filter.action = action;
-  if (admin) filter.admin = admin;
-
-  if (startDate || endDate) {
-    const createdAt: {
-      $gte?: Date;
-      $lte?: Date;
-    } = {};
-
-    if (typeof startDate === "string") {
-      const start = new Date(startDate);
-
-      if (Number.isNaN(start.getTime())) {
-        throw new Error("Invalid start date.");
-      }
-
-      createdAt.$gte = start;
-    }
-
-    if (typeof endDate === "string") {
-      const end = new Date(endDate);
-
-      if (Number.isNaN(end.getTime())) {
-        throw new Error("Invalid end date.");
-      }
-
-      end.setHours(23, 59, 59, 999);
-      createdAt.$lte = end;
-    }
-
-    if (
-      createdAt.$gte &&
-      createdAt.$lte &&
-      createdAt.$gte > createdAt.$lte
-    ) {
-      throw new Error("Start date cannot be after end date.");
-    }
-
-    filter.createdAt = createdAt;
-  }
-
-  if (typeof search === "string" && search.trim()) {
-    const escapedSearch = search.trim().replace(
-      /[.*+?^${}()|[\]\\]/g,
-      "\\$&"
+  if (search) {
+    const searchRegex = new RegExp(
+      search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i"
     );
-
-    const searchRegex = new RegExp(escapedSearch, "i");
 
     filter.$or = [
       { adminName: searchRegex },
       { adminEmail: searchRegex },
       { description: searchRegex },
       { targetName: searchRegex },
+      { targetId: searchRegex },
     ];
+  }
+
+  if (from || to) {
+    filter.createdAt = {};
+
+    if (from) {
+      const fromDate = new Date(from);
+
+      if (!Number.isNaN(fromDate.getTime())) {
+        filter.createdAt.$gte = fromDate;
+      }
+    }
+
+    if (to) {
+      const toDate = new Date(to);
+
+      if (!Number.isNaN(toDate.getTime())) {
+        toDate.setHours(23, 59, 59, 999);
+        filter.createdAt.$lte = toDate;
+      }
+    }
+
+    if (Object.keys(filter.createdAt).length === 0) {
+      delete filter.createdAt;
+    }
   }
 
   return filter;
 };
 
 // ========================================
-// HANDLE FILTER ERRORS
-// ========================================
-
-const handleFilterError = (
-  error: unknown,
-  res: Response
-): boolean => {
-  const message =
-    error instanceof Error ? error.message : "";
-
-  if (
-    message.startsWith("Invalid") ||
-    message.startsWith("Start date")
-  ) {
-    res.status(400).json({
-      success: false,
-      message,
-    });
-
-    return true;
-  }
-
-  return false;
-};
-
-// ========================================
-// GET: ACTIVITY LOGS
-// GET /api/activity-logs
+// GET ACTIVITY LOGS
 // ========================================
 
 export const getActivityLogs = async (
   req: Request,
   res: Response
-) => {
+): Promise<void> => {
   try {
-    const page = req.query.page ?? "1";
-    const limit = req.query.limit ?? "20";
+    const pageValue = Number(req.query.page);
+    const limitValue = Number(req.query.limit);
 
-    const pageNumber = Number(page);
-    const limitNumber = Number(limit);
+    const page =
+      Number.isFinite(pageValue) && pageValue > 0
+        ? Math.floor(pageValue)
+        : 1;
 
-    if (
-      !Number.isInteger(pageNumber) ||
-      pageNumber < 1 ||
-      !Number.isInteger(limitNumber) ||
-      limitNumber < 1 ||
-      limitNumber > 100
-    ) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid pagination values.",
-      });
-      return;
-    }
+    const limit =
+      Number.isFinite(limitValue) && limitValue > 0
+        ? Math.min(Math.floor(limitValue), 100)
+        : 20;
 
-    const filter = buildActivityFilter(req.query);
-    const skip = (pageNumber - 1) * limitNumber;
+    const skip = (page - 1) * limit;
+
+    const filter = buildActivityLogFilter(req.query);
 
     const [logs, total] = await Promise.all([
       ActivityLog.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(limitNumber)
+        .limit(limit)
         .lean(),
 
       ActivityLog.countDocuments(filter),
@@ -214,17 +122,13 @@ export const getActivityLogs = async (
       success: true,
       data: logs,
       pagination: {
+        page,
+        limit,
         total,
-        page: pageNumber,
-        limit: limitNumber,
-        totalPages: Math.ceil(total / limitNumber),
-        hasNextPage: skip + logs.length < total,
-        hasPreviousPage: pageNumber > 1,
+        totalPages: Math.ceil(total / limit),
       },
     });
   } catch (error) {
-    if (handleFilterError(error, res)) return;
-
     console.error("Get activity logs error:", error);
 
     res.status(500).json({
@@ -235,415 +139,193 @@ export const getActivityLogs = async (
 };
 
 // ========================================
-// GET: EXPORT ACTIVITY LOGS AS PDF
-// GET /api/activity-logs/export/pdf
+// EXPORT ACTIVITY LOGS AS PDF
 // ========================================
 
 export const exportActivityLogsPDF = async (
   req: Request,
   res: Response
-) => {
+): Promise<void> => {
   try {
-    const filter = buildActivityFilter(req.query);
+    const filter = buildActivityLogFilter(req.query);
 
+    // Prevent an excessively large PDF export.
     const logs = await ActivityLog.find(filter)
       .sort({ createdAt: -1 })
+      .limit(5000)
       .lean();
-
-    const generatedAt = new Date();
-
-    res.setHeader("Content-Type", "application/pdf");
-
-    res.setHeader(
-      "Content-Disposition",
-      'attachment; filename="S-DevWorks-Activity-Logs.pdf"'
-    );
 
     const doc = new PDFDocument({
       size: "A4",
-      layout: "landscape",
       margins: {
         top: 45,
         bottom: 45,
-        left: 30,
-        right: 30,
+        left: 45,
+        right: 45,
       },
       bufferPages: true,
+      info: {
+        Title: "S-DevWorks Activity Logs",
+        Author: "S-DevWorks",
+        Subject: "Administrator Activity Report",
+      },
     });
+
+    const filename = `sdevworks-activity-logs-${new Date()
+      .toISOString()
+      .slice(0, 10)}.pdf`;
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${filename}"`
+    );
 
     doc.pipe(res);
 
-    // ========================================
-    // RECORD SUCCESSFUL PDF DOWNLOAD
-    // ========================================
+    // ------------------------------------
+    // DOCUMENT HEADER
+    // ------------------------------------
 
-    const downloadMetadata = {
-      recordCount: logs.length,
-      filters: {
-        module:
-          typeof req.query.module === "string"
-            ? req.query.module
-            : "",
-        action:
-          typeof req.query.action === "string"
-            ? req.query.action
-            : "",
-        admin:
-          typeof req.query.admin === "string"
-            ? req.query.admin
-            : "",
-        search:
-          typeof req.query.search === "string"
-            ? req.query.search
-            : "",
-        startDate:
-          typeof req.query.startDate === "string"
-            ? req.query.startDate
-            : "",
-        endDate:
-          typeof req.query.endDate === "string"
-            ? req.query.endDate
-            : "",
-      },
-    };
+    doc
+      .fontSize(20)
+      .font("Helvetica-Bold")
+      .text("S-DevWorks", { align: "center" });
 
-    res.once("finish", () => {
-      void logActivity(req, res, {
-        module: "activity_logs",
-        action: "download",
-        description: `${
-          res.locals.admin?.name || "Administrator"
-        } downloaded Activity Log PDF (${logs.length} records)`,
-        targetName: "Activity Log PDF",
-        metadata: downloadMetadata,
+    doc
+      .moveDown(0.3)
+      .fontSize(15)
+      .font("Helvetica-Bold")
+      .text("Administrator Activity Logs", {
+        align: "center",
       });
-    });
 
-    const pageWidth = doc.page.width;
-    const pageHeight = doc.page.height;
-    const left = 30;
-    const right = pageWidth - 30;
-    const availableWidth = right - left;
+    doc
+      .moveDown(0.4)
+      .fontSize(9)
+      .font("Helvetica")
+      .text(`Generated: ${new Date().toLocaleString()}`, {
+        align: "center",
+      });
 
-    // ========================================
-    // HEADER
-    // ========================================
+    doc
+      .moveDown(0.3)
+      .text(`Total records: ${logs.length}`, {
+        align: "center",
+      });
 
-    const addHeader = () => {
+    doc.moveDown(1);
+
+    doc
+      .moveTo(45, doc.y)
+      .lineTo(550, doc.y)
+      .stroke();
+
+    doc.moveDown(0.8);
+
+    // ------------------------------------
+    // ACTIVITY LOG ENTRIES
+    // ------------------------------------
+
+    if (logs.length === 0) {
       doc
-        .font("Helvetica-Bold")
-        .fontSize(19)
-        .fillColor("#171717")
-        .text("S-DevWorks", left, 28);
+        .fontSize(11)
+        .text("No activity logs found for the selected filters.", {
+          align: "center",
+        });
+    } else {
+      logs.forEach((log, index) => {
+        const createdAt = log.createdAt
+          ? new Date(log.createdAt).toLocaleString()
+          : "Unknown date";
 
-      doc
-        .font("Helvetica")
-        .fontSize(9)
-        .fillColor("#9B7942")
-        .text("ACTIVITY LOG REPORT", left, 52);
+        const details = [
+          `#${index + 1}  ${createdAt}`,
+          `Administrator: ${log.adminName} (${log.adminEmail})`,
+          `Module: ${log.module}  |  Action: ${log.action}`,
+          `Description: ${log.description}`,
+        ];
 
-      doc
-        .font("Helvetica")
-        .fontSize(8)
-        .fillColor("#555555")
-        .text(
-          `Generated: ${generatedAt.toLocaleString("en-IN")}`,
-          right - 230,
-          35,
-          {
-            width: 230,
-            align: "right",
-          }
-        );
+        if (log.targetName) {
+          details.push(`Target: ${log.targetName}`);
+        }
 
-      doc
-        .moveTo(left, 70)
-        .lineTo(right, 70)
-        .strokeColor("#D6BD8B")
-        .lineWidth(1)
-        .stroke();
-    };
+        if (log.targetId) {
+          details.push(`Target ID: ${log.targetId}`);
+        }
 
-    // ========================================
+        if (log.ipAddress) {
+          details.push(`IP Address: ${log.ipAddress}`);
+        }
+
+        doc
+          .font("Helvetica-Bold")
+          .fontSize(10)
+          .text(details[0]);
+
+        doc
+          .font("Helvetica")
+          .fontSize(9)
+          .text(details.slice(1).join("\n"), {
+            width: 500,
+            lineGap: 3,
+          });
+
+        doc.moveDown(0.6);
+
+        if (index < logs.length - 1) {
+          doc
+            .moveTo(45, doc.y)
+            .lineTo(550, doc.y)
+            .lineWidth(0.5)
+            .strokeColor("#cccccc")
+            .stroke();
+
+          doc.strokeColor("#000000");
+          doc.moveDown(0.6);
+        }
+      });
+    }
+
+    // ------------------------------------
     // FOOTER
-    // ========================================
+    // ------------------------------------
 
-    const addFooter = (
-      pageNumber: number,
-      totalPages: number
-    ) => {
-      const previousBottomMargin = doc.page.margins.bottom;
+    const pages = doc.bufferedPageRange();
 
-      doc.page.margins.bottom = 0;
+    for (
+      let pageIndex = pages.start;
+      pageIndex < pages.start + pages.count;
+      pageIndex++
+    ) {
+      doc.switchToPage(pageIndex);
 
       doc
         .font("Helvetica")
         .fontSize(8)
-        .fillColor("#777777")
         .text(
-          `S-DevWorks | Confidential | Page ${pageNumber} of ${totalPages}`,
-          left,
-          pageHeight - 28,
+          `S-DevWorks | Confidential Administrator Report | Page ${pageIndex + 1} of ${pages.count}`,
+          45,
+          800,
           {
-            width: availableWidth,
+            width: 505,
             align: "center",
             lineBreak: false,
           }
         );
-
-      doc.page.margins.bottom = previousBottomMargin;
-    };
-
-    // ========================================
-    // HELPERS
-    // ========================================
-
-    const formatValue = (value: unknown): string => {
-      if (
-        value === null ||
-        value === undefined ||
-        value === ""
-      ) {
-        return "—";
-      }
-
-      return String(value);
-    };
-
-    // ========================================
-    // REPORT SUMMARY
-    // ========================================
-
-    addHeader();
-
-    doc
-      .font("Helvetica-Bold")
-      .fontSize(11)
-      .fillColor("#171717")
-      .text("Report Summary", left, 85);
-
-    doc
-      .font("Helvetica")
-      .fontSize(9)
-      .fillColor("#444444")
-      .text(`Total records: ${logs.length}`, left, 103);
-
-    const appliedFilters = [
-      req.query.module
-        ? `Module: ${req.query.module}`
-        : "",
-      req.query.action
-        ? `Action: ${req.query.action}`
-        : "",
-      req.query.admin
-        ? `Admin ID: ${req.query.admin}`
-        : "",
-      req.query.search
-        ? `Search: ${req.query.search}`
-        : "",
-      req.query.startDate
-        ? `From: ${req.query.startDate}`
-        : "",
-      req.query.endDate
-        ? `To: ${req.query.endDate}`
-        : "",
-    ].filter(Boolean);
-
-    doc
-      .font("Helvetica")
-      .fontSize(8)
-      .fillColor("#444444")
-      .text(
-        `Filters: ${
-          appliedFilters.length
-            ? appliedFilters.join(" | ")
-            : "None"
-        }`,
-        left,
-        119,
-        {
-          width: availableWidth,
-        }
-      );
-
-    // ========================================
-    // TABLE CONFIGURATION
-    // ========================================
-
-    const columns = [
-      { title: "Date & Time", width: 105 },
-      { title: "Administrator", width: 125 },
-      { title: "Module", width: 75 },
-      { title: "Action", width: 65 },
-      { title: "Description", width: 190 },
-      { title: "Target", width: 145 },
-    ];
-
-    const originalWidth = columns.reduce(
-      (sum, column) => sum + column.width,
-      0
-    );
-
-    columns.forEach((column) => {
-      column.width =
-        (column.width / originalWidth) * availableWidth;
-    });
-
-    const tableX = left;
-    let y = 148;
-    const rowPadding = 5;
-
-    // ========================================
-    // TABLE HEADER
-    // ========================================
-
-    const drawTableHeader = () => {
-      doc
-        .rect(tableX, y, availableWidth, 23)
-        .fill("#171717");
-
-      let x = tableX;
-
-      columns.forEach((column) => {
-        doc
-          .font("Helvetica-Bold")
-          .fontSize(8)
-          .fillColor("#FFFFFF")
-          .text(
-            column.title,
-            x + rowPadding,
-            y + 7,
-            {
-              width: column.width - rowPadding * 2,
-            }
-          );
-
-        x += column.width;
-      });
-
-      y += 23;
-    };
-
-    drawTableHeader();
-
-    // ========================================
-    // TABLE ROWS
-    // ========================================
-
-    logs.forEach((log, index) => {
-      const values = [
-        new Date(log.createdAt).toLocaleString("en-IN"),
-        `${formatValue(log.adminName)}\n${formatValue(log.adminEmail)}`,
-        formatValue(log.module),
-        formatValue(log.action),
-        formatValue(log.description),
-        formatValue(log.targetName),
-      ];
-
-      const heights = values.map((value, columnIndex) =>
-        doc
-          .font("Helvetica")
-          .fontSize(columnIndex === 1 ? 7 : 8)
-          .heightOfString(value, {
-            width:
-              columns[columnIndex].width -
-              rowPadding * 2,
-          })
-      );
-
-      const rowHeight =
-        Math.max(...heights) + rowPadding * 2;
-
-      if (y + rowHeight > pageHeight - 50) {
-        doc.addPage();
-
-        addHeader();
-
-        y = 85;
-
-        drawTableHeader();
-      }
-
-      doc
-        .rect(tableX, y, availableWidth, rowHeight)
-        .fill(index % 2 === 0 ? "#F5F2EC" : "#FFFFFF");
-
-      let x = tableX;
-
-      values.forEach((value, columnIndex) => {
-        doc
-          .font("Helvetica")
-          .fontSize(columnIndex === 1 ? 7 : 8)
-          .fillColor("#333333")
-          .text(
-            value,
-            x + rowPadding,
-            y + rowPadding,
-            {
-              width:
-                columns[columnIndex].width -
-                rowPadding * 2,
-              height: rowHeight - rowPadding * 2,
-            }
-          );
-
-        x += columns[columnIndex].width;
-      });
-
-      doc
-        .moveTo(tableX, y + rowHeight)
-        .lineTo(right, y + rowHeight)
-        .strokeColor("#E0DDD7")
-        .lineWidth(0.5)
-        .stroke();
-
-      y += rowHeight;
-    });
-
-    // ========================================
-    // EMPTY STATE
-    // ========================================
-
-    if (logs.length === 0) {
-      doc
-        .font("Helvetica")
-        .fontSize(10)
-        .fillColor("#777777")
-        .text(
-          "No activity records found for the selected filters.",
-          left,
-          y + 20
-        );
     }
-
-    // ========================================
-    // PAGE NUMBERS
-    // ========================================
-
-    const pages = doc.bufferedPageRange();
-    const totalPages = pages.count;
-
-    for (let index = 0; index < totalPages; index++) {
-      doc.switchToPage(pages.start + index);
-
-      addFooter(index + 1, totalPages);
-    }
-
-    // ========================================
-    // FINISH PDF
-    // ========================================
 
     doc.end();
   } catch (error) {
-    if (handleFilterError(error, res)) return;
-
     console.error("Export activity logs PDF error:", error);
 
     if (!res.headersSent) {
       res.status(500).json({
         success: false,
-        message: "Unable to export activity logs.",
+        message: "Unable to export activity logs PDF.",
       });
+    } else {
+      res.end();
     }
   }
 };

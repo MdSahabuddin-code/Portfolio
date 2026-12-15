@@ -57,6 +57,11 @@ const PERMISSION_GROUPS = [
     permissions: ["view"],
   },
   {
+    title: "Maintenance Mode",
+    key: "maintenance",
+    permissions: ["view", "edit"],
+  },
+  {
     title: "SEO Management",
     key: "seo",
     permissions: ["view", "edit"],
