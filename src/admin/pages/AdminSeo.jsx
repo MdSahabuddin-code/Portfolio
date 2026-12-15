@@ -73,7 +73,13 @@ function AdminSEO() {
 
       setForm({
         ...EMPTY_FORM,
-        ...data,
+        siteTitle: data.siteTitle || "",
+        titleSeparator: data.titleSeparator || "|",
+        metaDescription: data.metaDescription || "",
+        siteUrl: data.siteUrl || "",
+        ogTitle: data.ogTitle || "",
+        ogDescription: data.ogDescription || "",
+        ogImage: data.ogImage || "",
         defaultKeywords: Array.isArray(data.defaultKeywords)
           ? data.defaultKeywords.join(", ")
           : "",
@@ -117,8 +123,11 @@ function AdminSEO() {
       return;
     }
 
+    // Send only editable SEO fields.
+    // Never send MongoDB-managed fields such as _id, id,
+    // key, __v, createdAt or updatedAt.
+
     const payload = {
-      ...form,
       siteTitle: form.siteTitle.trim(),
       titleSeparator: form.titleSeparator.trim(),
       metaDescription: form.metaDescription.trim(),
@@ -130,6 +139,8 @@ function AdminSEO() {
         .split(",")
         .map((keyword) => keyword.trim())
         .filter(Boolean),
+      robotsIndex: form.robotsIndex,
+      robotsFollow: form.robotsFollow,
       googleSiteVerification: form.googleSiteVerification.trim(),
     };
 
@@ -510,7 +521,9 @@ function AdminSEO() {
         <div className="admin-seo-save-bar">
           <div>
             <span className="admin-seo-eyebrow">CONFIGURATION</span>
-            <p>Save your changes to update the website's global SEO settings.</p>
+            <p>
+              Save your changes to update the website's global SEO settings.
+            </p>
           </div>
 
           <button

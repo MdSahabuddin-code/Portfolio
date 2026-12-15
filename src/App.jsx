@@ -31,7 +31,7 @@ import AdminSettings from "./admin/pages/AdminSettings";
 import AdminSystemHealth from "./admin/pages/AdminSystemHealth";
 import AdminUsers from "./admin/pages/AdminUser";
 import AdminActivityLogs from "./admin/pages/AdminActivityLogs";
-import AdminSEO from "./admin/pages/AdminSeo";
+import AdminSeo from "./admin/pages/AdminSeo";
 
 function App() {
   return (
