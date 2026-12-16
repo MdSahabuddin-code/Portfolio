@@ -4,6 +4,8 @@ import HeroSection from "../section/home/HeroSection";
 import StudioIntro from "../section/home/StudioIntro";
 import Founders from "../section/home/Founders";
 import FeaturedProjects from "../section/home/FeaturedProjects";
+import OktoberfestSection from "../section/home/OktoberfestSection";
+import ClientShelfSection from "../section/home/ClientShelfSection";
 import ContactCTA from "../section/home/ContactCTA";
 
 const homeSchema = {
@@ -40,8 +42,10 @@ const Home = () => {
       />
       <HeroSection />
       <StudioIntro />
-      <Founders />
+      <OktoberfestSection />
       <FeaturedProjects />
+      <Founders />
+      <ClientShelfSection />
       <ContactCTA />
     </main>
   );

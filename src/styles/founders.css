@@ -8,7 +8,7 @@
   isolation: isolate;
 
   width: 100%;
-  padding: 130px 30px;
+  padding: 120px clamp(32px, 6%, 96px);
 
   overflow: hidden;
   overflow: clip;
@@ -59,7 +59,7 @@
   z-index: 3;
 
   width: 100%;
-  max-width: 1500px;
+  max-width: 1180px;
   margin: 0 auto;
 }
 
@@ -126,21 +126,28 @@
 .founders-grid {
   display: flex;
   flex-direction: column;
-  gap: 120px;
+  gap: 88px;
 }
 
 .founder-card {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
   align-items: center;
 
-  gap: clamp(45px, 8vw, 130px);
+  gap: clamp(36px, 5vw, 72px);
+  padding: clamp(26px, 3.2vw, 44px);
+  border-radius: 28px;
+  border: 1px solid rgba(214, 189, 139, 0.16);
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 /* SECOND PROFILE REVERSED */
 
 .founder-two {
-  grid-template-columns: 0.9fr 1.1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 340px);
 }
 
 .founder-two .founder-image {
@@ -160,10 +167,12 @@
   isolation: isolate;
 
   width: 100%;
-  aspect-ratio: 4 / 4.6;
+  max-width: 340px;
+  justify-self: center;
+  aspect-ratio: 4 / 4.5;
 
   overflow: hidden;
-  border-radius: 26px;
+  border-radius: 22px;
 
   background: #1d1d1d;
   border: 1px solid rgba(214, 189, 139, 0.24);
@@ -276,13 +285,11 @@
     ),
     #1f1f1f;
 
-  /* Independent parallax */
+  /* Keep portrait flush to frame top/bottom without dark parallax gap */
 
-  translate: 0 var(--parallax-fast, 0px);
+  transform: scale(1.01);
 
-  transform: scale(1.03);
-
-  will-change: transform, translate;
+  will-change: transform;
 
   transition:
     transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
@@ -330,7 +337,7 @@
   height: 100%;
 
   object-fit: cover;
-  object-position: center 4%;
+  object-position: center top;
 
   transition:
     transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
@@ -378,7 +385,7 @@
 ======================================== */
 
 .founder-info {
-  max-width: 470px;
+  max-width: 580px;
 
   translate: 0 var(--parallax-content, 0px);
 
@@ -764,6 +771,12 @@
   color: #171717;
 }
 
+:root[data-theme="light"] .founder-card {
+  border-color: rgba(155, 121, 66, 0.22);
+  background: rgba(255, 255, 255, 0.56);
+  box-shadow: 0 18px 44px rgba(34, 29, 18, 0.08);
+}
+
 :root[data-theme="light"] .founders-background {
   background:
     radial-gradient(
@@ -913,7 +926,7 @@
 
 @media (max-width: 900px) {
   .founders-section {
-    padding: 100px 25px;
+    padding: 96px 24px;
   }
 
   .founders-heading {
@@ -927,18 +940,30 @@
     max-width: 450px;
   }
 
-  .founder-card,
+  .founder-card {
+    grid-template-columns: minmax(210px, 280px) 1fr;
+    gap: 30px;
+    padding: 24px;
+    border-radius: 22px;
+  }
+
   .founder-two {
-    grid-template-columns: 1fr 1fr;
-    gap: 35px;
+    grid-template-columns: 1fr minmax(210px, 280px);
+    gap: 30px;
   }
 
   .founders-grid {
-    gap: 90px;
+    gap: 64px;
   }
 
   .founder-image {
-    border-radius: 20px;
+    max-width: 280px;
+    border-radius: 18px;
+    translate: none;
+  }
+
+  .founder-info {
+    translate: none;
   }
 
   .founder-monogram-initials {
@@ -993,7 +1018,9 @@
   .founder-card,
   .founder-two {
     grid-template-columns: 1fr;
-    gap: 30px;
+    gap: 32px;
+    padding: 20px;
+    border-radius: 20px;
   }
 
   .founder-two .founder-image,
@@ -1002,8 +1029,11 @@
   }
 
   .founder-image {
-    aspect-ratio: 4 / 4.2;
-    border-radius: 16px;
+    max-width: 280px;
+    margin: 0 auto;
+    aspect-ratio: 4 / 4.3;
+    border-radius: 18px;
+    translate: none;
   }
 
   .founder-monogram-initials {
@@ -1174,11 +1204,11 @@
 ======================================== */
 @media (min-width: 1441px) {
   .founders-section {
-    padding: clamp(130px, 9.0278vw, 1387px) clamp(30px, 2.0833vw, 320px);
+    padding: clamp(120px, 8.3333vw, 1280px) clamp(64px, 6.5vw, 998px);
   }
 
   .founders-container {
-    max-width: clamp(1380px, 95.8333vw, 14720px);
+    max-width: clamp(1180px, 80vw, 12288px);
   }
 
   .founders-topline {
@@ -1201,15 +1231,23 @@
   }
 
   .founders-grid {
-    gap: clamp(120px, 8.3333vw, 1280px);
+    gap: clamp(88px, 6.1111vw, 939px);
   }
 
   .founder-card {
-    gap: clamp(130px, 9.0278vw, 1387px);
+    grid-template-columns: clamp(340px, 23.6111vw, 3627px) minmax(0, 1fr);
+    gap: clamp(72px, 5vw, 768px);
+    padding: clamp(44px, 3.0556vw, 469px);
+    border-radius: clamp(28px, 1.9444vw, 299px);
+  }
+
+  .founder-two {
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 23.6111vw, 3627px);
   }
 
   .founder-image {
-    border-radius: clamp(26px, 1.8056vw, 277px);
+    max-width: clamp(340px, 23.6111vw, 3627px);
+    border-radius: clamp(22px, 1.5278vw, 235px);
   }
 
   .founder-monogram {

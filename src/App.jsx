@@ -1,4 +1,5 @@
 
+import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 // ======================================================
@@ -7,17 +8,21 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "./layout/MainLayout";
 import MaintenanceGate from "./components/MaintenanceGate";
+import ScrollToTop from "./components/ScrollToTop";
 
 // ======================================================
 // 02. PUBLIC WEBSITE PAGES
 // ======================================================
 
+// Eager landing page for instant first paint on "/"
 import Home from "./pages/home";
-import About from "./pages/about";
-import Projects from "./pages/Projects";
-import Services from "./pages/services";
-import Contact from "./pages/contact";
-import NotFound from "./pages/NotFound";
+
+// Code-split secondary public routes
+const About = lazy(() => import("./pages/about"));
+const Projects = lazy(() => import("./pages/Projects"));
+const Services = lazy(() => import("./pages/services"));
+const Contact = lazy(() => import("./pages/contact"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 // ======================================================
 // 03. ADMIN AUTHENTICATION
@@ -54,27 +59,49 @@ import AdminMaintenanceMode from "./admin/pages/AdminMaintenanceMode";
 // 06. MAIN APPLICATION COMPONENT
 // ======================================================
 
+const RouteFallback = () => {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    return () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    };
+  }, []);
+
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "var(--bg-color, #171717)",
+      }}
+      aria-busy="true"
+    />
+  );
+};
+
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <ScrollToTop />
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
 
-        {/* ==================================================
-            07. PUBLIC WEBSITE ROUTES
-            Maintenance Gate checks the public API status.
-            If enabled, visitors see the Maintenance Page.
-            If disabled, the normal website loads.
-        ================================================== */}
+          {/* ==================================================
+              07. PUBLIC WEBSITE ROUTES
+              Maintenance Gate checks the public API status.
+              If enabled, visitors see the Maintenance Page.
+              If disabled, the normal website loads.
+          ================================================== */}
 
-        <Route element={<MaintenanceGate />}>
-          <Route element={<MainLayout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/services" element={<Services />} />
-            <Route path="/contact" element={<Contact />} />
+          <Route element={<MaintenanceGate />}>
+            <Route element={<MainLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
           </Route>
-        </Route>
 
         {/* ==================================================
             08. ADMIN LOGIN
@@ -176,17 +203,8 @@ function App() {
           </Route>
         </Route>
 
-        {/* ==================================================
-            10. 404 - PAGE NOT FOUND
-            Unmatched routes display the Not Found page.
-        ================================================== */}
-
-        <Route
-          path="*"
-          element={<NotFound />}
-        />
-
-      </Routes>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

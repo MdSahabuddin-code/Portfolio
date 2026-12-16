@@ -66,11 +66,11 @@
 }
 
 /* ========================================
-   GOLDEN WAVE DIVIDER
-   Animated, theme-reactive top edge
+   3D ISOMETRIC STUDIO BLOCKS HORIZON
+   GitHub-Learn inspired S-DevWorks horizon
 ======================================== */
 
-.footer-wave {
+.footer-cubes-horizon {
   position: absolute;
   z-index: 1;
   top: 40px;
@@ -82,74 +82,138 @@
   overflow: hidden;
   pointer-events: none;
 
-  border-bottom: 1px solid var(--footer-border);
+  border-bottom: 1.5px solid var(--footer-gold);
+  box-shadow: inset 0 -1px 0 rgba(214, 189, 139, 0.25);
 }
 
-.footer-wave-track {
+.footer-cubes-svg {
   position: absolute;
-  top: 0;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.footer-cube-group {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.footer-cube-left {
+  animation: footerCubeFloatA 6.5s ease-in-out infinite;
+}
+
+.footer-cube-center {
+  animation: footerCubeFloatB 5.5s ease-in-out infinite;
+}
+
+.footer-cube-right {
+  animation: footerCubeFloatC 7s ease-in-out infinite;
+}
+
+@keyframes footerCubeFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes footerCubeFloatB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes footerCubeFloatC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+/* ========================================
+   ANIMATED CITYSCAPE, MOVING CAR & CYCLIST
+   Background horizon behind S-DevWorks content
+======================================== */
+
+.footer-bg {
+  position: absolute;
+  bottom: 52px;
   left: 0;
-
-  display: flex;
-  width: 200%;
-  height: 100%;
-
-  will-change: transform;
+  width: 100%;
+  height: 266px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.footer-wave-svg {
-  width: 50%;
-  height: 100%;
-  flex-shrink: 0;
+.footer-vehicles {
+  position: absolute;
+  bottom: 52px;
+  left: 0;
+  width: 100%;
+  height: 266px;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.footer-wave-svg path {
-  transition: fill 0.5s ease;
+.footer-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEigB8iI5tb8WSVBuVUGc9UjjB8O0708X7Fdic_4O1LT4CmLHoiwhanLXiRhe82yw0R7LgACQ2IhZaTY0hhmGi0gYp_Ynb49CVzfmXtYHUVKgXXpWvJ_oYT8cB4vzsnJLe3iCwuzj-w6PeYq_JaHmy_CoGoa6nw0FBo-2xLdOPvsLTh_fmYH2xhkaZ-OGQ/s16000/footer_bg.png")
+    repeat-x center bottom;
+  background-size: auto 100%;
+  opacity: 0.32;
+  transition: opacity 0.4s ease;
 }
 
-.footer-wave-back {
-  animation: footerWaveDrift 32s ease-in-out infinite;
+:root[data-theme="light"] .footer-bg::before {
+  opacity: 0.85;
 }
 
-.footer-wave-back .footer-wave-svg path {
-  fill: var(--footer-gold);
-  opacity: 0.18;
+.footer-bg-one {
+  background: url("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEia0PYPxwT5ifToyP3SNZeQWfJEWrUENYA5IXM6sN5vLwAKvaJS1pQVu8mOFFUa_ET4JuHNTFAxKURFerJYHDUWXLXl1vDofYXuij45JZelYOjEFoCOn7E6Vxu0fwV7ACPzArcno1rYuVxGB7JY6G7__e4_KZW4lTYIaHSLVaVLzklZBLZnQw047oq5-Q/s16000/volks.gif")
+    no-repeat center center;
+  width: 330px;
+  height: 105px;
+  background-size: 100% auto;
+  position: absolute;
+  bottom: 0;
+  left: 30%;
+  opacity: 0.88;
+  animation: footerVehicleDrive 22s linear infinite;
 }
 
-.footer-wave-front {
-  animation: footerWaveDriftReverse 20s ease-in-out infinite;
+.footer-bg-two {
+  background: url("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhyLGwEUVwPK6Vi8xXMymsc-ZXVwLWyXhogZxbcXQYSY55REw_0D4VTQnsVzCrL7nsyjd0P7RVOI5NKJbQ75koZIalD8mqbMquP20fL3DxsWngKkOLOzoOf9sMuxlbyfkIBTsDw5WFUj-YJiI50yzgVjF8cZPHhEjkOP_PRTQXDHEq8AyWpBiJdN9SfQA/s16000/cyclist.gif")
+    no-repeat center center;
+  width: 88px;
+  height: 100px;
+  background-size: 100% auto;
+  position: absolute;
+  bottom: 0;
+  left: 38%;
+  opacity: 0.9;
+  animation: footerVehicleDrive 30s linear infinite;
 }
 
-.footer-wave-front .footer-wave-svg path {
-  fill: var(--footer-gold);
-  opacity: 0.4;
-}
-
-@keyframes footerWaveDrift {
+@keyframes footerVehicleDrive {
   0% {
-    transform: translate(0, 0);
+    left: -25%;
   }
-
-  50% {
-    transform: translate(-25%, -3px);
-  }
-
   100% {
-    transform: translate(-50%, 0);
-  }
-}
-
-@keyframes footerWaveDriftReverse {
-  0% {
-    transform: translate(-50%, 0);
-  }
-
-  50% {
-    transform: translate(-25%, 3px);
-  }
-
-  100% {
-    transform: translate(0, 0);
+    left: 100%;
   }
 }
 
@@ -169,7 +233,7 @@
 
 .footer-top {
   position: relative;
-  z-index: 2;
+  z-index: 3;
 
   display: flex;
   justify-content: space-between;
@@ -246,6 +310,9 @@
 ======================================== */
 
 .footer-links {
+  position: relative;
+  z-index: 3;
+
   display: grid;
   grid-template-columns: 1fr 1fr 1.5fr;
 
@@ -332,6 +399,7 @@
 
 .footer-signature {
   position: relative;
+  z-index: 1;
   width: 100%;
   overflow: hidden;
 
@@ -388,6 +456,9 @@
 ======================================== */
 
 .footer-bottom {
+  position: relative;
+  z-index: 3;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -429,9 +500,28 @@
     letter-spacing: -0.075em;
   }
 
-  .footer-wave {
+  .footer-cubes-horizon {
     top: 30px;
     height: 160px;
+  }
+
+  .footer-cubes-svg {
+    width: max(100%, 940px);
+  }
+
+  .footer-bg,
+  .footer-vehicles {
+    height: 215px;
+  }
+
+  .footer-bg-one {
+    width: 265px;
+    height: 84px;
+  }
+
+  .footer-bg-two {
+    width: 72px;
+    height: 82px;
   }
 }
 
@@ -447,6 +537,7 @@
   .footer-top {
     align-items: flex-start;
     gap: 15px;
+    padding-bottom: 108px;
   }
 
   .footer-logo-img {
@@ -461,15 +552,35 @@
     letter-spacing: 1.5px;
   }
 
-  .footer-wave {
-    top: 25px;
-    height: 125px;
+  .footer-cubes-horizon {
+    top: 126px;
+    height: 92px;
+  }
+
+  .footer-cubes-svg {
+    width: max(100%, 600px);
+  }
+
+  .footer-bg,
+  .footer-vehicles {
+    bottom: 72px;
+    height: 165px;
+  }
+
+  .footer-bg-one {
+    width: 195px;
+    height: 62px;
+  }
+
+  .footer-bg-two {
+    width: 54px;
+    height: 61px;
   }
 
   .footer-links {
     grid-template-columns: 1fr 1fr;
     gap: 40px 20px;
-    padding: 45px 0 50px;
+    padding: 36px 0 48px;
   }
 
   .footer-nav-link {
@@ -511,9 +622,13 @@
     letter-spacing: -0.055em;
   }
 
-  .footer-wave {
-    top: 20px;
-    height: 110px;
+  .footer-cubes-horizon {
+    top: 124px;
+    height: 86px;
+  }
+
+  .footer-cubes-svg {
+    width: 540px;
   }
 }
 
@@ -532,8 +647,14 @@
     opacity: 1;
   }
 
-  .footer-wave-back,
-  .footer-wave-front {
+  .footer-cube-left,
+  .footer-cube-center,
+  .footer-cube-right {
+    animation: none;
+  }
+
+  .footer-bg-one,
+  .footer-bg-two {
     animation: none;
   }
 
@@ -561,9 +682,10 @@
     top: calc(-1 * clamp(180px, 12.5vw, 1920px));
   }
 
-  .footer-wave {
+  .footer-cubes-horizon {
     top: clamp(40px, 2.7778vw, 427px);
     height: clamp(190px, 13.1944vw, 2027px);
+    border-bottom-width: clamp(1.5px, 0.1042vw, 16px);
   }
 
   .footer-container {
@@ -633,5 +755,21 @@
   .footer-copyright,
   .footer-bottom-center {
     font-size: clamp(13.5px, 0.9375vw, 144px);
+  }
+
+  .footer-bg,
+  .footer-vehicles {
+    bottom: clamp(52px, 3.6111vw, 555px);
+    height: clamp(266px, 18.4722vw, 2837px);
+  }
+
+  .footer-bg-one {
+    width: clamp(330px, 22.9167vw, 3520px);
+    height: clamp(105px, 7.2917vw, 1120px);
+  }
+
+  .footer-bg-two {
+    width: clamp(88px, 6.1111vw, 939px);
+    height: clamp(100px, 6.9444vw, 1067px);
   }
 }

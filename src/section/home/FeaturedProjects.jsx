@@ -185,16 +185,16 @@ function FeaturedProjects() {
       const target = targetPositionRef.current;
       const difference = target - current;
 
-      if (Math.abs(difference) < 0.01) {
+      if (Math.abs(difference) < 0.001) {
         currentPositionRef.current = target;
       } else {
-        currentPositionRef.current += difference * 0.1;
+        currentPositionRef.current += difference * 0.12;
       }
 
       applyTrackTransform(currentPositionRef.current);
 
       if (
-        Math.abs(target - currentPositionRef.current) >= 0.01
+        Math.abs(target - currentPositionRef.current) >= 0.001
       ) {
         animationFrameRef.current = requestAnimationFrame(animate);
       } else {
@@ -269,6 +269,15 @@ function FeaturedProjects() {
       applyTrackTransform(currentPositionRef.current);
     };
 
+    const viewportEl = viewportRef.current;
+    const resizeObserver =
+      viewportEl && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(handleResize)
+        : null;
+    if (resizeObserver && viewportEl) {
+      resizeObserver.observe(viewportEl);
+    }
+
     window.addEventListener("resize", handleResize);
 
     if (reducedMotion.matches) {
@@ -276,6 +285,7 @@ function FeaturedProjects() {
 
       return () => {
         window.removeEventListener("resize", handleResize);
+        resizeObserver?.disconnect();
       };
     }
 
@@ -427,6 +437,7 @@ function FeaturedProjects() {
 
     return () => {
       window.removeEventListener("resize", handleResize);
+      resizeObserver?.disconnect();
 
       section.removeEventListener("wheel", handleWheel);
       section.removeEventListener("touchstart", handleTouchStart);
