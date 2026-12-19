@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 
-import { CLIENT_CATEGORIES, CLIENT_STORIES } from "./clientShelfData";
+import { CLIENT_CATEGORIES, CLIENT_STORIES } from "../../services/clientShelfData";
 import "../../styles/client-shelf.css";
 
 const BLOB_DELAYS = [0, 120, 220, 300, 360, 420, 180];

@@ -1,20 +1,70 @@
+
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Young+Serif&display=swap");
+
+/* ========================================
+   OKTOBERFEST SECTION THEME VARIABLES
+======================================== */
+
+:root {
+  --okt-bg: #171717;
+  --okt-text: #F3EFE6;
+  --okt-description: #BDB5A7;
+  --okt-card-bg: #211F1B;
+  --okt-card-bottom: #24211C;
+  --okt-surface: rgba(243, 239, 230, 0.06);
+  --okt-border: rgba(214, 189, 139, 0.25);
+  --okt-accent: #D6BD8B;
+  --okt-accent-strong: #9B7942;
+  --okt-modal-bg: #211F1B;
+  --okt-modal-header: rgba(243, 239, 230, 0.06);
+  --okt-modal-text: #F3EFE6;
+  --okt-modal-description: #BDB5A7;
+  --okt-shadow: rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme="light"] {
+  --okt-bg: #F3EFE6;
+  --okt-text: #171717;
+  --okt-description: #514B42;
+  --okt-card-bg: #F3EFE6;
+  --okt-card-bottom: #E8DECC;
+  --okt-surface: rgba(255, 255, 255, 0.55);
+  --okt-border: rgba(155, 121, 66, 0.25);
+  --okt-accent: #9B7942;
+  --okt-accent-strong: #805F32;
+  --okt-modal-bg: #F3EFE6;
+  --okt-modal-header: rgba(155, 121, 66, 0.08);
+  --okt-modal-text: #171717;
+  --okt-modal-description: #514B42;
+  --okt-shadow: rgba(48, 35, 18, 0.14);
+}
+
+/* ========================================
+   MAIN SECTION
+======================================== */
 
 .okt-section {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   width: 100%;
-  background: #fff;
-  background-image:
-    radial-gradient(at 9.2% 73.7%, #ffddc9 0px, transparent 50%),
-    radial-gradient(at 92.3% 7.6%, #fff9cf 0px, transparent 50%);
-  background-repeat: no-repeat;
-  color: #1f1f1f;
+  background: transparent;
+  color: var(--okt-text);
   font-family: "Nunito", sans-serif;
   overflow-x: clip;
+  transition: color 0.3s ease;
+}
+
+.okt-section > .fireflies-layer {
+  z-index: 0;
+}
+
+.okt-section > :not(.fireflies-layer) {
+  position: relative;
+  z-index: 1;
 }
 
 .okt-section *,
@@ -27,17 +77,18 @@
   font-family: "Nunito", sans-serif;
 }
 
-/* ------ */
-/* INTRO */
+/* ========================================
+   INTRO
+======================================== */
 
 .okt-intro {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   place-items: center;
   width: 100%;
   max-width: 1440px;
-  padding: 56px 40px 40px;
-  min-height: 100dvh;
+  padding: 56px 40px 20px;
+  min-height: auto;
   overflow: hidden;
 }
 
@@ -56,28 +107,28 @@
   gap: 9px;
   padding: 8px 18px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 120, 30, 0.28);
-  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--okt-border);
+  background: var(--okt-surface);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  color: #b84a0c;
+  color: var(--okt-accent);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 2.4px;
-  box-shadow: 0 8px 20px rgba(255, 120, 40, 0.08);
+  box-shadow: 0 8px 20px rgba(155, 121, 66, 0.08);
 }
 
 .okt-eyebrow-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: linear-gradient(45deg, #ffc107, #ff5722);
-  box-shadow: 0 0 10px rgba(255, 110, 30, 0.6);
+  background: var(--okt-accent);
+  box-shadow: 0 0 10px rgba(214, 189, 139, 0.6);
 }
 
 .okt-info h1 {
   margin: 0;
-  color: #14110f;
+  color: var(--okt-text);
   font-family: "Young Serif", serif;
   text-align: center;
   font-size: 3.15rem;
@@ -87,11 +138,15 @@
 
 .okt-info p {
   margin: 0 0 14px;
-  color: #362e29;
+  color: var(--okt-description);
   font-size: 1.08rem;
   line-height: 1.68;
   text-align: center;
 }
+
+/* ========================================
+   INTRO CSS ILLUSTRATIONS
+======================================== */
 
 .okt-split-beer {
   display: flex;
@@ -100,21 +155,23 @@
   justify-content: center;
   width: 100%;
   max-width: 100%;
+  gap: 15px;
 }
 
 .okt-beer {
   display: block;
-  max-width: 100%;
-  width: min(250px, calc((100% - 30px) / 3));
+  flex: 1;
   min-width: 0;
+  width: min(250px, calc((100% - 30px) / 3));
   aspect-ratio: 3 / 4;
-  object-fit: cover;
+  overflow: hidden;
   border-radius: 22px;
-  margin-left: 15px;
-  border: 2px solid rgba(255, 145, 36, 0.85);
+  border: 2px solid var(--okt-accent-strong);
   background: #171717;
   box-shadow: 0 22px 46px rgba(34, 18, 6, 0.18);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s ease;
 }
 
 .okt-beer:first-child {
@@ -127,12 +184,16 @@
 
 .okt-beer:hover {
   transform: translateY(-6px);
-  box-shadow: 0 26px 54px rgba(255, 115, 30, 0.22);
+  box-shadow: 0 26px 54px rgba(155, 121, 66, 0.22);
 }
 
 .okt-beer:nth-child(2):hover {
   transform: translateY(calc(-1.5rem - 6px));
 }
+
+/* ========================================
+   INTRO BUTTON
+======================================== */
 
 .okt-button {
   display: inline-block;
@@ -143,18 +204,14 @@
   border: none;
   outline: none;
   cursor: pointer;
-  background: linear-gradient(
-    45deg,
-    rgba(255, 193, 7, 1) 0%,
-    rgba(255, 87, 34, 1) 100%
-  );
-  box-shadow: 0 10px 26px rgba(255, 105, 30, 0.18);
+  background: linear-gradient(45deg, #9B7942 0%, #D6BD8B 100%);
+  box-shadow: 0 10px 26px rgba(155, 121, 66, 0.18);
   transition: transform 0.32s ease, box-shadow 0.32s ease;
 }
 
 .okt-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(255, 95, 34, 0.28);
+  box-shadow: 0 14px 32px rgba(155, 121, 66, 0.28);
 }
 
 .okt-button-inner {
@@ -163,7 +220,7 @@
   justify-content: center;
   padding: 0.72rem 2.2rem;
   border-radius: 999px;
-  background: #fff;
+  background: var(--okt-bg);
   transition: background 0.35s ease;
 }
 
@@ -171,15 +228,11 @@
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.25;
-  background: linear-gradient(
-    45deg,
-    rgba(255, 193, 7, 1) 0%,
-    rgba(255, 87, 34, 1) 100%
-  );
+  background: linear-gradient(45deg, #D6BD8B 0%, #9B7942 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: #ff6f00;
+  color: var(--okt-accent);
   transition: all 0.35s ease;
 }
 
@@ -191,12 +244,18 @@
   background: none;
   -webkit-background-clip: border-box;
   background-clip: border-box;
+  -webkit-text-fill-color: #171717;
+  color: #171717;
+}
+
+:root[data-theme="light"] .okt-button:hover .okt-button-text {
   -webkit-text-fill-color: #ffffff;
   color: #ffffff;
 }
 
-/* -------- */
-/* CONTENT */
+/* ========================================
+   CONTENT / CARDS
+======================================== */
 
 .okt-content {
   display: grid;
@@ -205,43 +264,60 @@
   align-content: center;
   gap: 44px;
   width: 100%;
-  padding: 50px 40px 64px;
-  min-height: 100dvh;
+  padding: 24px 40px 48px;
+  min-height: auto;
   overflow: hidden;
   scroll-margin-top: 72px;
 }
 
 .okt-card {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1fr;
   grid-template-rows: 50% 50%;
-  border: 1px solid rgba(255, 138, 43, 0.28);
+  border: 1px solid var(--okt-border);
   width: 308px;
   aspect-ratio: 1 / 1;
-  color: #fff;
+  color: var(--okt-text);
   border-radius: 26px;
   overflow: hidden;
-  background: #fff9f3;
+  background: var(--okt-card-bg);
+  cursor: pointer;
   box-shadow:
-    0 18px 42px rgba(34, 18, 6, 0.12),
-    0 4px 12px rgba(255, 120, 40, 0.08);
+    0 18px 42px var(--okt-shadow),
+    0 4px 12px rgba(155, 121, 66, 0.08);
   transition:
     transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.42s ease,
-    border-color 0.35s ease;
+    border-color 0.35s ease,
+    background-color 0.3s ease;
 }
 
 .okt-card:hover,
+.okt-card:focus-visible,
 .okt-card:focus-within {
   transform: translateY(-8px);
-  border-color: rgba(255, 108, 30, 0.65);
+  border-color: var(--okt-accent);
   box-shadow:
-    0 28px 60px rgba(30, 16, 6, 0.18),
-    0 0 28px rgba(255, 155, 45, 0.22);
+    0 28px 60px var(--okt-shadow),
+    0 0 28px rgba(155, 121, 66, 0.22);
 }
 
+.okt-card:focus-visible {
+  outline: 2px solid var(--okt-accent);
+  outline-offset: 4px;
+}
+
+/* ========================================
+   CARD TITLE
+   FIXED IN TOP HALF
+   ILLUSTRATION COVERS IT INITIALLY
+======================================== */
+
 .okt-title {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -250,11 +326,18 @@
   padding: 16px 20px;
   color: #fff;
   background:
-    radial-gradient(circle at 86% 18%, rgba(255, 183, 77, 0.24), transparent 55%),
+    radial-gradient(circle at 86% 18%, rgba(214, 189, 139, 0.18), transparent 55%),
     linear-gradient(155deg, #1f1a16 0%, #12100e 100%);
-  border-bottom: 1px solid rgba(255, 179, 64, 0.24);
+  border-bottom: 1px solid var(--okt-border);
   border-radius: 25px 25px 0 0;
   text-align: center;
+}
+
+:root[data-theme="light"] .okt-title {
+  color: #171717;
+  background:
+    radial-gradient(circle at 86% 18%, rgba(155, 121, 66, 0.14), transparent 55%),
+    linear-gradient(155deg, #F3EFE6 0%, #E8DECC 100%);
 }
 
 .okt-title-meta {
@@ -263,28 +346,32 @@
   gap: 7px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 193, 7, 0.12);
-  border: 1px solid rgba(255, 183, 77, 0.28);
+  background: rgba(214, 189, 139, 0.12);
+  border: 1px solid var(--okt-border);
 }
 
 .okt-card-num {
   font-size: 0.7rem;
   font-weight: 800;
-  color: #ffc107;
+  color: var(--okt-accent);
   letter-spacing: 0.06em;
 }
 
 .okt-card-tag {
   font-size: 0.66rem;
   font-weight: 700;
-  color: #f6e7d4;
+  color: #F3EFE6;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
+:root[data-theme="light"] .okt-card-tag {
+  color: #514B42;
+}
+
 .okt-title h2 {
   margin: 0;
-  color: #fdf9f3;
+  color: #FDF9F3;
   font-family: "Young Serif", serif;
   font-size: 1.32rem;
   font-weight: 400;
@@ -292,61 +379,119 @@
   letter-spacing: -0.01em;
 }
 
-.okt-more {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  place-items: center;
-  background: linear-gradient(135deg, #fffdf9 0%, #fff2e4 100%);
-  border-radius: 0 0 25px 25px;
+:root[data-theme="light"] .okt-title h2 {
+  color: #171717;
 }
 
+/* ========================================
+   CARD ACTION LAYER
+   TRANSPARENT FULL-CARD OVERLAY
+======================================== */
+
+.okt-more {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: block;
+  background: transparent;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* ========================================
+   VIEW DETAILS — EDITORIAL GOLD CTA
+======================================== */
+
 .okt-open-icon {
-  font-size: 1.05rem;
+  font-size: 1rem;
   color: inherit;
-  transition: transform 0.25s ease;
+  transition: transform 0.3s ease;
 }
 
 .okt-modal-open {
+  position: absolute;
+  top: 25%;
+  right: 18px;
+  z-index: 6;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 9px 18px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  color: #b84408;
-  font-size: 0.78rem;
+  gap: 8px;
+
+  padding: 8px 0;
+
+  color: var(--okt-accent);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--okt-accent-strong);
+  border-radius: 0;
+
+  font-family: "Nunito", sans-serif;
+  font-size: 0.76rem;
   font-weight: 800;
-  letter-spacing: 0.09em;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 193, 7, 0.16) 0%,
-    rgba(255, 87, 34, 0.12) 100%
-  );
-  border: 1px solid rgba(255, 120, 30, 0.42);
-  outline: none;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
   cursor: pointer;
-  grid-area: 1 / 2 / span 1 / span 1;
+  pointer-events: auto;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(-50% + 8px));
+
   transition:
-    background 0.3s ease,
+    opacity 0.35s ease,
+    visibility 0s linear 0.35s,
+    transform 0.35s ease,
     color 0.3s ease,
-    border-color 0.3s ease,
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
+    border-color 0.3s ease;
 }
+
+:root[data-theme="light"] .okt-modal-open {
+  color: var(--okt-accent-strong);
+}
+
+/* REVEAL BUTTON WHEN CARD IS INTERACTED WITH */
+
+.okt-card:hover .okt-modal-open,
+.okt-card:focus-within .okt-modal-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+
+  transition:
+    opacity 0.35s ease 0.15s,
+    visibility 0s,
+    transform 0.35s ease 0.15s,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* SUBTLE GOLD HOVER DETAIL */
 
 .okt-modal-open:hover,
 .okt-modal-open:focus-visible {
-  background: linear-gradient(45deg, #ffc107 0%, #ff5722 100%);
-  border-color: transparent;
-  color: #ffffff;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(255, 95, 34, 0.28);
+  color: var(--okt-text);
+  border-color: var(--okt-accent);
 }
 
-.okt-modal-open:hover .okt-open-icon {
-  transform: translate(1px, -1px);
+.okt-modal-open:hover .okt-open-icon,
+.okt-modal-open:focus-visible .okt-open-icon {
+  transform: translate(3px, -3px);
 }
+
+.okt-modal-open:focus-visible {
+  outline: 2px solid var(--okt-accent);
+  outline-offset: 5px;
+}
+
+/* ========================================
+   CARD CSS ILLUSTRATION
+   FULL SIZE INITIALLY
+   SHRINKS TO BOTTOM-LEFT
+======================================== */
 
 .okt-card-img {
   position: absolute;
@@ -354,12 +499,20 @@
   left: 0;
   width: 100%;
   height: 100%;
+  aspect-ratio: auto;
   border-radius: 25px;
-  object-fit: cover;
-  object-position: 50% 50%;
+  overflow: hidden;
   background: #171717;
   z-index: 2;
-  transition: all 450ms cubic-bezier(0.22, 1, 0.36, 1) 160ms;
+  pointer-events: none;
+
+  transition:
+    width 450ms cubic-bezier(0.22, 1, 0.36, 1) 160ms,
+    height 450ms cubic-bezier(0.22, 1, 0.36, 1) 160ms,
+    top 450ms cubic-bezier(0.22, 1, 0.36, 1) 160ms,
+    left 450ms cubic-bezier(0.22, 1, 0.36, 1) 160ms,
+    border-radius 450ms cubic-bezier(0.22, 1, 0.36, 1) 160ms,
+    box-shadow 450ms ease 160ms;
 }
 
 .okt-card:hover > .okt-card-img,
@@ -367,34 +520,29 @@
   width: 50%;
   height: 50%;
   top: 50%;
+  left: 0;
   border-radius: 0 0 0 25px;
   box-shadow: 6px -6px 18px rgba(0, 0, 0, 0.12);
 }
 
-/* ------ */
-/* MODAL */
+/* ========================================
+   MODAL
+======================================== */
 
 .okt-modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(16, 12, 9, 0.62);
+  inset: 0;
+  background: rgba(16, 12, 9, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   z-index: 99999;
-  color: #1f1f1f;
+  color: var(--okt-modal-text);
   animation: oktOpenModal 0.3s ease-in-out 1 normal;
 }
 
 @keyframes oktOpenModal {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .okt-modal-content {
@@ -402,13 +550,15 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: linear-gradient(180deg, #ffffff 0%, #fffaf5 100%);
-  border: 1px solid rgba(255, 152, 48, 0.32);
+  background: var(--okt-modal-bg);
+  color: var(--okt-modal-text);
+  border: 1px solid var(--okt-border);
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.34);
   width: 50%;
   border-radius: 24px;
   z-index: 100000;
   overflow: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .okt-modal-header {
@@ -417,9 +567,9 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  color: #14110f;
+  color: var(--okt-modal-text);
   padding: 18px 26px 14px;
-  background: rgba(255, 245, 232, 0.55);
+  background: var(--okt-modal-header);
 }
 
 .okt-modal-heading-group {
@@ -432,15 +582,19 @@
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: #c44d0a;
+  color: var(--okt-accent-strong);
   text-transform: uppercase;
+}
+
+:root:not([data-theme="light"]) .okt-modal-badge {
+  color: var(--okt-accent);
 }
 
 .okt-modal-title-text {
   font-family: "Young Serif", serif;
   font-size: 1.32rem;
   font-weight: 400;
-  color: #14110f;
+  color: var(--okt-modal-text);
 }
 
 .okt-modal-header::after {
@@ -450,7 +604,7 @@
   left: 0;
   width: 100%;
   height: 1px;
-  background: rgba(255, 138, 43, 0.22);
+  background: var(--okt-border);
 }
 
 .okt-modal-header .okt-modal-close {
@@ -460,22 +614,30 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 138, 43, 0.28);
+  border: 1px solid var(--okt-border);
   outline: 0;
-  background-color: rgba(255, 255, 255, 0.85);
+  background-color: var(--okt-surface);
   cursor: pointer;
   transition: background-color 0.25s ease, transform 0.25s ease;
 }
 
 .okt-modal-header .okt-modal-close:hover {
-  background-color: #fff0e2;
+  background-color: rgba(155, 121, 66, 0.2);
   transform: scale(1.06);
 }
 
 .okt-close-icon {
   font-size: 1.35rem;
-  color: #b84408;
+  color: var(--okt-accent-strong);
 }
+
+:root:not([data-theme="light"]) .okt-close-icon {
+  color: var(--okt-accent);
+}
+
+/* ========================================
+   MODAL BODY
+======================================== */
 
 .okt-modal-body {
   display: flex;
@@ -488,21 +650,22 @@
   overflow-y: auto;
 }
 
-.okt-modal-body > img {
-  max-width: 100%;
-  width: 280px;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 152, 48, 0.28);
-  box-shadow: 0 16px 36px rgba(24, 14, 6, 0.14);
+.okt-modal-body > .service-illustration {
+  flex: 0 0 auto;
+  width: min(100%, 420px);
+  aspect-ratio: 16 / 9;
+  height: auto;
   margin-bottom: 22px;
+  border-radius: 18px;
+  border: 1px solid var(--okt-border);
+  box-shadow: 0 16px 36px var(--okt-shadow);
 }
 
 .okt-modal-body ul {
+  width: 100%;
   margin: 0;
   padding-left: 20px;
-  color: #2b241f;
+  color: var(--okt-modal-description);
   font-size: 1.02rem;
   line-height: 1.72;
 }
@@ -518,24 +681,26 @@
   padding: 12px 0 24px;
 }
 
-/* ---------- */
-/* SCROLLBAR */
+/* ========================================
+   MODAL SCROLLBAR
+======================================== */
 
 .okt-modal-body::-webkit-scrollbar {
   width: 0.55rem;
 }
 
 .okt-modal-body::-webkit-scrollbar-track {
-  background-color: rgba(255, 87, 34, 0.08);
+  background-color: rgba(155, 121, 66, 0.08);
 }
 
 .okt-modal-body::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #ffc107, #ff5722);
+  background: linear-gradient(180deg, #D6BD8B, #9B7942);
   border-radius: 999px;
 }
 
-/* ------ */
-/* FOOTER */
+/* ========================================
+   FOOTER
+======================================== */
 
 .okt-footer {
   display: grid;
@@ -547,22 +712,23 @@
 
 .okt-footer > p {
   margin: 0;
-  color: #2c241e;
+  color: var(--okt-description);
   font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.65;
   text-align: center;
   padding: 26px 38px;
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.66);
-  border: 1px solid rgba(255, 138, 43, 0.24);
+  background: var(--okt-surface);
+  border: 1px solid var(--okt-border);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 16px 38px rgba(255, 120, 40, 0.08);
+  box-shadow: 0 16px 38px var(--okt-shadow);
 }
 
-/* ------ */
-/* MEDIA QUERIES: TABLET -> MOBILE -> 16K */
+/* ========================================
+   TABLET
+======================================== */
 
 @media (max-width: 1100px) {
   .okt-beer {
@@ -574,9 +740,13 @@
   }
 }
 
+/* ========================================
+   SMALL TABLET
+======================================== */
+
 @media (max-width: 800px) {
   .okt-intro {
-    padding: 40px 30px 30px;
+    padding: 40px 30px 16px;
   }
 
   .okt-beer {
@@ -598,7 +768,7 @@
 
   .okt-content {
     gap: 28px;
-    padding: 50px 20px;
+    padding: 20px 20px 40px;
   }
 
   .okt-card {
@@ -633,19 +803,23 @@
   }
 }
 
+/* ========================================
+   MOBILE
+======================================== */
+
 @media (max-width: 550px) {
   .okt-intro {
     grid-template-columns: 1fr;
     grid-template-areas:
       "split-beer"
       "info";
-    padding: 28px 16px;
+    padding: 20px 16px 12px;
     min-height: auto;
   }
 
   .okt-info {
     grid-area: info;
-    padding: 16px 8px 24px;
+    padding: 16px 8px 16px;
   }
 
   .okt-eyebrow {
@@ -665,18 +839,16 @@
 
   .okt-split-beer {
     grid-area: split-beer;
-    margin: 24px auto 12px;
+    margin: 12px auto 8px;
     max-width: 100%;
+    gap: clamp(6px, 2.5vw, 12px);
   }
 
   .okt-beer {
+    flex: 1;
     width: clamp(82px, 26vw, 110px);
-    margin-left: clamp(6px, 2.5vw, 12px);
-    border-radius: 16px;
-  }
-
-  .okt-beer:first-child {
     margin-left: 0;
+    border-radius: 16px;
   }
 
   .okt-beer:nth-child(2) {
@@ -685,7 +857,7 @@
 
   .okt-content {
     grid-template-columns: 1fr;
-    padding: 32px 16px;
+    padding: 20px 16px 32px;
     gap: 24px;
     min-height: auto;
   }
@@ -711,13 +883,11 @@
     font-size: 1.15rem;
   }
 
-  .okt-more {
-    border-radius: 0 0 21px 21px;
-  }
-
   .okt-modal-open {
-    padding: 8px 14px;
-    font-size: 0.72rem;
+    right: 12px;
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    gap: 6px;
   }
 
   .okt-modal-content {
@@ -731,8 +901,9 @@
     max-height: calc(100dvh - 160px);
   }
 
-  .okt-modal-body > img {
-    width: min(240px, 100%);
+  .okt-modal-body > .service-illustration {
+    width: 100%;
+    margin-bottom: 18px;
   }
 
   .okt-footer {
@@ -746,22 +917,31 @@
   }
 }
 
-/* ====== LARGE SCREENS UP TO 16K (15360px) ====== */
+/* ========================================
+   LARGE SCREENS UP TO 16K
+======================================== */
 
 @media (min-width: 1441px) {
   .okt-intro {
     max-width: clamp(1440px, 100vw, 15360px);
-    padding: clamp(56px, 3.8889vw, 597px) clamp(40px, 2.7778vw, 427px) clamp(40px, 2.7778vw, 427px);
+    padding:
+      clamp(56px, 3.8889vw, 597px)
+      clamp(40px, 2.7778vw, 427px)
+      clamp(20px, 1.3889vw, 213px);
   }
 
   .okt-info {
     gap: clamp(20px, 1.3889vw, 213px);
-    padding: clamp(30px, 2.0833vw, 320px) clamp(50px, 3.4722vw, 533px);
+    padding:
+      clamp(30px, 2.0833vw, 320px)
+      clamp(50px, 3.4722vw, 533px);
   }
 
   .okt-eyebrow {
     gap: clamp(9px, 0.625vw, 96px);
-    padding: clamp(8px, 0.5556vw, 85px) clamp(18px, 1.25vw, 192px);
+    padding:
+      clamp(8px, 0.5556vw, 85px)
+      clamp(18px, 1.25vw, 192px);
     font-size: clamp(12.2px, 0.8472vw, 130px);
     letter-spacing: clamp(2.4px, 0.1667vw, 26px);
   }
@@ -786,8 +966,11 @@
       calc((100% - 2 * clamp(15px, 1.0417vw, 160px)) / 3)
     );
     border-radius: clamp(22px, 1.5278vw, 235px);
-    margin-left: clamp(15px, 1.0417vw, 160px);
     border-width: clamp(2px, 0.1389vw, 21px);
+  }
+
+  .okt-split-beer {
+    gap: clamp(15px, 1.0417vw, 160px);
   }
 
   .okt-beer:first-child {
@@ -803,7 +986,9 @@
   }
 
   .okt-button-inner {
-    padding: clamp(11.5px, 0.7986vw, 123px) clamp(35px, 2.4306vw, 373px);
+    padding:
+      clamp(11.5px, 0.7986vw, 123px)
+      clamp(35px, 2.4306vw, 373px);
   }
 
   .okt-button-text {
@@ -812,7 +997,10 @@
 
   .okt-content {
     gap: clamp(44px, 3.0556vw, 469px);
-    padding: clamp(50px, 3.4722vw, 533px) clamp(40px, 2.7778vw, 427px) clamp(64px, 4.4444vw, 683px);
+    padding:
+      clamp(24px, 1.6667vw, 256px)
+      clamp(40px, 2.7778vw, 427px)
+      clamp(48px, 3.3333vw, 512px);
   }
 
   .okt-card {
@@ -823,13 +1011,20 @@
 
   .okt-title {
     gap: clamp(10px, 0.6944vw, 107px);
-    padding: clamp(16px, 1.1111vw, 171px) clamp(20px, 1.3889vw, 213px);
-    border-radius: clamp(25px, 1.7361vw, 267px) clamp(25px, 1.7361vw, 267px) 0 0;
+    padding:
+      clamp(16px, 1.1111vw, 171px)
+      clamp(20px, 1.3889vw, 213px);
+    border-radius:
+      clamp(25px, 1.7361vw, 267px)
+      clamp(25px, 1.7361vw, 267px)
+      0 0;
   }
 
   .okt-title-meta {
     gap: clamp(7px, 0.4861vw, 75px);
-    padding: clamp(4px, 0.2778vw, 43px) clamp(10px, 0.6944vw, 107px);
+    padding:
+      clamp(4px, 0.2778vw, 43px)
+      clamp(10px, 0.6944vw, 107px);
   }
 
   .okt-card-num {
@@ -844,18 +1039,17 @@
     font-size: clamp(21.1px, 1.4653vw, 225px);
   }
 
-  .okt-more {
-    border-radius: 0 0 clamp(25px, 1.7361vw, 267px) clamp(25px, 1.7361vw, 267px);
-  }
-
   .okt-open-icon {
     font-size: clamp(16.8px, 1.1667vw, 179px);
   }
 
   .okt-modal-open {
+    right: clamp(14px, 0.9722vw, 149px);
     gap: clamp(6px, 0.4167vw, 64px);
-    padding: clamp(9px, 0.625vw, 96px) clamp(18px, 1.25vw, 192px);
     font-size: clamp(12.5px, 0.8681vw, 133px);
+    padding:
+      clamp(8px, 0.5556vw, 85px)
+      0;
   }
 
   .okt-card-img {
@@ -873,7 +1067,10 @@
   }
 
   .okt-modal-header {
-    padding: clamp(18px, 1.25vw, 192px) clamp(26px, 1.8056vw, 277px) clamp(14px, 0.9722vw, 149px);
+    padding:
+      clamp(18px, 1.25vw, 192px)
+      clamp(26px, 1.8056vw, 277px)
+      clamp(14px, 0.9722vw, 149px);
   }
 
   .okt-modal-badge {
@@ -894,12 +1091,13 @@
   }
 
   .okt-modal-body {
-    padding: clamp(28px, 1.9444vw, 299px) clamp(44px, 3.0556vw, 469px);
+    padding:
+      clamp(28px, 1.9444vw, 299px)
+      clamp(44px, 3.0556vw, 469px);
   }
 
-  .okt-modal-body > img {
+  .okt-modal-body > .service-illustration {
     width: clamp(280px, 19.4444vw, 2987px);
-    border-radius: clamp(18px, 1.25vw, 192px);
     margin-bottom: clamp(22px, 1.5278vw, 235px);
   }
 
@@ -913,17 +1111,40 @@
   }
 
   .okt-modal-footer {
-    padding: clamp(12px, 0.8333vw, 128px) 0 clamp(24px, 1.6667vw, 256px);
+    padding:
+      clamp(12px, 0.8333vw, 128px)
+      0
+      clamp(24px, 1.6667vw, 256px);
   }
 
   .okt-footer {
     max-width: clamp(1120px, 78vw, 11981px);
-    padding: clamp(12px, 0.8333vw, 128px) clamp(40px, 2.7778vw, 427px) clamp(68px, 4.7222vw, 725px);
+    padding:
+      clamp(12px, 0.8333vw, 128px)
+      clamp(40px, 2.7778vw, 427px)
+      clamp(68px, 4.7222vw, 725px);
   }
 
   .okt-footer > p {
     font-size: clamp(18.4px, 1.2778vw, 196px);
-    padding: clamp(26px, 1.8056vw, 277px) clamp(38px, 2.6389vw, 405px);
+    padding:
+      clamp(26px, 1.8056vw, 277px)
+      clamp(38px, 2.6389vw, 405px);
     border-radius: clamp(24px, 1.6667vw, 256px);
+  }
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .okt-section *,
+  .okt-section *::before,
+  .okt-section *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
