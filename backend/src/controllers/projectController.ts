@@ -1,6 +1,8 @@
+
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Project, { IProjectSEO } from "../models/Projects";
+import Category from "../models/Category";
 import { logActivity } from "../services/activityLogService";
 
 // ========================================
@@ -14,6 +16,25 @@ const canManageSEO = (res: Response): boolean => {
     admin?.role === "super_admin" ||
     (admin?.permissions ?? []).includes("seo:edit")
   );
+};
+
+// ========================================
+// CATEGORY VALIDATION
+// ========================================
+
+const getActiveCategory = async (
+  value: unknown
+): Promise<string | null> => {
+  if (typeof value !== "string" || !value.trim()) {
+    return null;
+  }
+
+  const category = await Category.findOne({
+    nameKey: value.trim().toLowerCase(),
+    isActive: true,
+  });
+
+  return category?.name ?? null;
 };
 
 // ========================================
@@ -227,6 +248,17 @@ export const createProject = async (req: Request, res: Response) => {
       return;
     }
 
+    // Only active categories can be assigned to new projects.
+    const categoryName = await getActiveCategory(category);
+
+    if (!categoryName) {
+      res.status(400).json({
+        success: false,
+        message: "Selected category does not exist or is inactive.",
+      });
+      return;
+    }
+
     let normalizedSEO: IProjectSEO | undefined;
 
     if (seo !== undefined) {
@@ -258,7 +290,7 @@ export const createProject = async (req: Request, res: Response) => {
       title: title.trim(),
       slug,
       description: description.trim(),
-      category: category.trim(),
+      category: categoryName,
       technologies: Array.isArray(technologies) ? technologies : [],
       developers: Array.isArray(developers) ? developers : [],
       githubUrl: githubUrl || "",
@@ -382,8 +414,19 @@ export const updateProject = async (req: Request, res: Response) => {
       updates.description = body.description;
     }
 
+    // Validate category only when the category is being changed.
     if (body.category !== undefined) {
-      updates.category = body.category;
+      const categoryName = await getActiveCategory(body.category);
+
+      if (!categoryName) {
+        res.status(400).json({
+          success: false,
+          message: "Selected category does not exist or is inactive.",
+        });
+        return;
+      }
+
+      updates.category = categoryName;
     }
 
     if (body.technologies !== undefined) {
@@ -422,7 +465,7 @@ export const updateProject = async (req: Request, res: Response) => {
       updates.published = body.published === true;
     }
 
-    // SEO permission is checked independently
+    // SEO permission is checked independently.
     if (body.seo !== undefined) {
       if (!canManageSEO(res)) {
         res.status(403).json({
@@ -471,7 +514,7 @@ export const updateProject = async (req: Request, res: Response) => {
       targetName: updatedProject.title,
     });
 
-    // Record publishing status changes separately
+    // Record publishing status changes separately.
     if (
       body.published !== undefined &&
       wasPublished !== updatedProject.published

@@ -22,46 +22,61 @@ const ALLOWED_ROLES: AdminRole[] = [
 ];
 
 const ALLOWED_PERMISSIONS: AdminPermission[] = [
+  // Projects
   "projects:view",
   "projects:create",
   "projects:edit",
   "projects:delete",
 
+  // Client Chronicles
+  "client_stories:view",
+  "client_stories:edit",
+
+  // Categories
   "categories:view",
   "categories:create",
   "categories:edit",
   "categories:delete",
 
+  // Team Members
   "team_members:view",
   "team_members:create",
   "team_members:edit",
   "team_members:delete",
 
+  // Media
   "media:view",
   "media:upload",
   "media:delete",
 
+  // Contacts
   "contacts:view",
   "contacts:create",
   "contacts:edit",
   "contacts:delete",
 
+  // Settings
   "settings:view",
   "settings:edit",
 
+  // System
   "system:view",
 
+  // SEO
   "seo:view",
   "seo:edit",
 
+  // Maintenance Mode
   "maintenance:view",
   "maintenance:edit",
 
+  // Admin Users
   "admin_users:view",
   "admin_users:create",
   "admin_users:edit",
   "admin_users:deactivate",
 
+  // Roles
   "roles:view",
   "roles:manage",
 ];

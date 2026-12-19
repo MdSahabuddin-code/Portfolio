@@ -1,13 +1,26 @@
 
 import mongoose, { Schema, Document } from "mongoose";
 
+// ========================================
+// CATEGORY INTERFACE
+// ========================================
+
 export interface ICategory extends Document {
   name: string;
   nameKey: string;
   slug: string;
   description: string;
   isActive: boolean;
+  sortOrder: number;
+
+  // Mongoose timestamps
+  createdAt: Date;
+  updatedAt: Date;
 }
+
+// ========================================
+// CATEGORY SCHEMA
+// ========================================
 
 const categorySchema = new Schema<ICategory>(
   {
@@ -43,18 +56,38 @@ const categorySchema = new Schema<ICategory>(
       type: Boolean,
       default: true,
     },
+
+    // Controls category display order and Client Chronicles volume number.
+    sortOrder: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-// Keep the normalized name synchronized before saving.
+// ========================================
+// NORMALIZE CATEGORY NAME
+// ========================================
+
 categorySchema.pre("validate", function () {
   if (this.name) {
     this.nameKey = this.name.trim().toLowerCase();
   }
 });
+
+// ========================================
+// INDEXES
+// ========================================
+
+categorySchema.index({ sortOrder: 1, name: 1 });
+
+// ========================================
+// MODEL
+// ========================================
 
 const Category = mongoose.model<ICategory>(
   "Category",

@@ -19,15 +19,26 @@ const EMPTY_FILTERS = {
   search: "",
 };
 
+// ========================================
+// ACTIVITY MODULE OPTIONS
+// ========================================
+
 const MODULE_OPTIONS = [
   ["auth", "Authentication"],
   ["projects", "Projects"],
+  ["client_stories", "Client Chronicles"],
   ["categories", "Categories"],
   ["team_members", "Team Members"],
   ["media", "Media Library"],
   ["admin_users", "Admin Users"],
+  ["seo", "SEO Management"],
+  ["maintenance_mode", "Maintenance Mode"],
   ["activity_logs", "Activity Logs"],
 ];
+
+// ========================================
+// ACTIVITY ACTION OPTIONS
+// ========================================
 
 const ACTION_OPTIONS = [
   ["login", "Login"],

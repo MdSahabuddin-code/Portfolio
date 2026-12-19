@@ -32,6 +32,12 @@ function AdminSidebar() {
           permission: "projects:view",
         },
         {
+          name: "Client Chronicles",
+          path: "/admin/client-stories",
+          icon: "▣",
+          permission: "client_stories:view",
+        },
+        {
           name: "Categories",
           path: "/admin/categories",
           icon: "◈",
@@ -60,7 +66,7 @@ function AdminSidebar() {
           path: "/admin/seo",
           icon: "⌕",
           permission: "seo:view",
-      },
+        },
       ],
     },
     {

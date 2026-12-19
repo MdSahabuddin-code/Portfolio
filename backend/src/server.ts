@@ -9,6 +9,7 @@ import path from "path";
 import connectDB from "./config/db";
 
 import projectRoutes from "./routes/projectRoutes";
+import clientStoryRoutes from "./routes/clientStoryRoutes";
 import authRoutes from "./routes/authRoutes";
 import categoryRoutes from "./routes/categoryRoutes";
 import teamMemberRoutes from "./routes/teamMemberRoutes";
@@ -59,6 +60,7 @@ app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
+app.use("/api/client-stories", clientStoryRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/team-members", teamMemberRoutes);
 app.use("/api/media", mediaRoutes);

@@ -20,6 +20,8 @@ export type AdminPermission =
   | "projects:create"
   | "projects:edit"
   | "projects:delete"
+  | "client_stories:view"
+  | "client_stories:edit"
   | "categories:view"
   | "categories:create"
   | "categories:edit"

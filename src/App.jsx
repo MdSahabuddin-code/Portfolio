@@ -44,6 +44,7 @@ import AdminLayout from "./admin/components/AdminLayout";
 
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import AdminProjects from "./admin/pages/AdminProjects";
+import AdminClientStories from "./admin/pages/AdminClientStories";
 import AdminCategories from "./admin/pages/AdminCategories";
 import AdminTeamMembers from "./admin/pages/AdminTeam";
 import AdminMedia from "./admin/pages/AdminMedia";
@@ -103,105 +104,111 @@ function App() {
             </Route>
           </Route>
 
-        {/* ==================================================
-            08. ADMIN LOGIN
-            Always accessible during maintenance.
-        ================================================== */}
+          {/* ==================================================
+              08. ADMIN LOGIN
+              Always accessible during maintenance.
+          ================================================== */}
 
-        <Route
-          path="/admin/login"
-          element={<AdminLogin />}
-        />
+          <Route
+            path="/admin/login"
+            element={<AdminLogin />}
+          />
 
-        {/* ==================================================
-            09. PROTECTED ADMIN ROUTES
-            Admin dashboard remains accessible during
-            maintenance mode.
-        ================================================== */}
+          {/* ==================================================
+              09. PROTECTED ADMIN ROUTES
+              Admin dashboard remains accessible during
+              maintenance mode.
+          ================================================== */}
 
-        <Route
-          element={
-            <AdminAuthProvider>
-              <ProtectedAdminRoute />
-            </AdminAuthProvider>
-          }
-        >
-          <Route path="/admin" element={<AdminLayout />}>
+          <Route
+            element={
+              <AdminAuthProvider>
+                <ProtectedAdminRoute />
+              </AdminAuthProvider>
+            }
+          >
+            <Route path="/admin" element={<AdminLayout />}>
 
-            {/* ---------- 09.1 DASHBOARD ---------- */}
-            <Route
-              index
-              element={<AdminDashboard />}
-            />
+              {/* ---------- 09.1 DASHBOARD ---------- */}
+              <Route
+                index
+                element={<AdminDashboard />}
+              />
 
-            {/* ---------- 09.2 PROJECTS MANAGEMENT ---------- */}
-            <Route
-              path="projects"
-              element={<AdminProjects />}
-            />
+              {/* ---------- 09.2 PROJECTS MANAGEMENT ---------- */}
+              <Route
+                path="projects"
+                element={<AdminProjects />}
+              />
 
-            {/* ---------- 09.3 CATEGORIES MANAGEMENT ---------- */}
-            <Route
-              path="categories"
-              element={<AdminCategories />}
-            />
+              {/* ---------- 09.3 CLIENT CHRONICLES ---------- */}
+              <Route
+                path="client-stories"
+                element={<AdminClientStories />}
+              />
 
-            {/* ---------- 09.4 TEAM MEMBERS MANAGEMENT ---------- */}
-            <Route
-              path="team"
-              element={<AdminTeamMembers />}
-            />
+              {/* ---------- 09.4 CATEGORIES MANAGEMENT ---------- */}
+              <Route
+                path="categories"
+                element={<AdminCategories />}
+              />
 
-            {/* ---------- 09.5 MEDIA LIBRARY ---------- */}
-            <Route
-              path="media"
-              element={<AdminMedia />}
-            />
+              {/* ---------- 09.5 TEAM MEMBERS MANAGEMENT ---------- */}
+              <Route
+                path="team"
+                element={<AdminTeamMembers />}
+              />
 
-            {/* ---------- 09.6 EMAILS MANAGEMENT ---------- */}
-            <Route
-              path="emails"
-              element={<AdminEmails />}
-            />
+              {/* ---------- 09.6 MEDIA LIBRARY ---------- */}
+              <Route
+                path="media"
+                element={<AdminMedia />}
+              />
 
-            {/* ---------- 09.7 SEO MANAGEMENT ---------- */}
-            <Route
-              path="seo"
-              element={<AdminSeo />}
-            />
+              {/* ---------- 09.7 EMAILS MANAGEMENT ---------- */}
+              <Route
+                path="emails"
+                element={<AdminEmails />}
+              />
 
-            {/* ---------- 09.8 MAINTENANCE MODE ---------- */}
-            <Route
-              path="maintenance"
-              element={<AdminMaintenanceMode />}
-            />
+              {/* ---------- 09.8 SEO MANAGEMENT ---------- */}
+              <Route
+                path="seo"
+                element={<AdminSeo />}
+              />
 
-            {/* ---------- 09.9 SYSTEM HEALTH ---------- */}
-            <Route
-              path="system-health"
-              element={<AdminSystemHealth />}
-            />
+              {/* ---------- 09.9 MAINTENANCE MODE ---------- */}
+              <Route
+                path="maintenance"
+                element={<AdminMaintenanceMode />}
+              />
 
-            {/* ---------- 09.10 ADMIN USERS ---------- */}
-            <Route
-              path="users"
-              element={<AdminUsers />}
-            />
+              {/* ---------- 09.10 SYSTEM HEALTH ---------- */}
+              <Route
+                path="system-health"
+                element={<AdminSystemHealth />}
+              />
 
-            {/* ---------- 09.11 ACTIVITY LOGS ---------- */}
-            <Route
-              path="activity-logs"
-              element={<AdminActivityLogs />}
-            />
+              {/* ---------- 09.11 ADMIN USERS ---------- */}
+              <Route
+                path="users"
+                element={<AdminUsers />}
+              />
 
-            {/* ---------- 09.12 ADMIN SETTINGS ---------- */}
-            <Route
-              path="settings"
-              element={<AdminSettings />}
-            />
+              {/* ---------- 09.12 ACTIVITY LOGS ---------- */}
+              <Route
+                path="activity-logs"
+                element={<AdminActivityLogs />}
+              />
 
+              {/* ---------- 09.13 ADMIN SETTINGS ---------- */}
+              <Route
+                path="settings"
+                element={<AdminSettings />}
+              />
+
+            </Route>
           </Route>
-        </Route>
 
         </Routes>
       </Suspense>
@@ -210,7 +217,7 @@ function App() {
 }
 
 // ======================================================
-// 11. EXPORT APP
+// 10. EXPORT APP
 // ======================================================
 
 export default App;

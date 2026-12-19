@@ -14,7 +14,8 @@ export type ActivityModule =
   | "admin_users"
   | "seo"
   | "maintenance_mode"
-  | "activity_logs";
+  | "activity_logs"
+  | "client_stories";
 
 // ========================================
 // ACTIVITY ACTIONS
@@ -94,6 +95,7 @@ const activityLogSchema = new Schema<IActivityLog>(
         "seo",
         "maintenance_mode",
         "activity_logs",
+        "client_stories",
       ],
     },
 

@@ -14,6 +14,7 @@ const EMPTY_FORM = {
   name: "",
   description: "",
   isActive: true,
+  sortOrder: 1,
 };
 
 function formatDate(date) {
@@ -42,8 +43,10 @@ function AdminCategories() {
   const [editingCategory, setEditingCategory] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
 
-  // Only 401 means the admin session is unauthenticated.
-  // 403 means the admin lacks the required permission.
+  // ========================================
+  // AUTHENTICATION
+  // ========================================
+
   const handleUnauthorized = useCallback(
     (response) => {
       if (response.status === 401) {
@@ -58,6 +61,10 @@ function AdminCategories() {
 
   const getPermissionMessage = (action) =>
     `You don't have permission to ${action} categories. Please contact a Super Admin.`;
+
+  // ========================================
+  // LOAD CATEGORIES
+  // ========================================
 
   const loadCategories = useCallback(async () => {
     try {
@@ -102,24 +109,56 @@ function AdminCategories() {
     loadCategories();
   }, [loadCategories]);
 
+  // ========================================
+  // NEXT AVAILABLE CATEGORY ORDER
+  // ========================================
+
+  const nextCategoryOrder = useMemo(() => {
+    if (categories.length === 0) return 1;
+
+    const highestOrder = Math.max(
+      ...categories.map((category) =>
+        Number(category.sortOrder) || 0
+      )
+    );
+
+    return highestOrder + 1;
+  }, [categories]);
+
+  // ========================================
+  // FILTER AND SORT CATEGORIES
+  // ========================================
+
   const filteredCategories = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return categories.filter((category) => {
-      const matchesSearch =
-        !query ||
-        category.name?.toLowerCase().includes(query) ||
-        category.slug?.toLowerCase().includes(query) ||
-        category.description?.toLowerCase().includes(query);
+    return categories
+      .filter((category) => {
+        const matchesSearch =
+          !query ||
+          category.name?.toLowerCase().includes(query) ||
+          category.slug?.toLowerCase().includes(query) ||
+          category.description?.toLowerCase().includes(query);
 
-      const matchesFilter =
-        activeFilter === "all" ||
-        (activeFilter === "active" && category.isActive) ||
-        (activeFilter === "inactive" && !category.isActive);
+        const matchesFilter =
+          activeFilter === "all" ||
+          (activeFilter === "active" && category.isActive) ||
+          (activeFilter === "inactive" && !category.isActive);
 
-      return matchesSearch && matchesFilter;
-    });
+        return matchesSearch && matchesFilter;
+      })
+      .sort((a, b) => {
+        const orderA = Number(a.sortOrder) || 0;
+        const orderB = Number(b.sortOrder) || 0;
+
+        return orderA - orderB ||
+          (a.name || "").localeCompare(b.name || "");
+      });
   }, [categories, search, activeFilter]);
+
+  // ========================================
+  // STATISTICS
+  // ========================================
 
   const statistics = useMemo(
     () => ({
@@ -130,9 +169,18 @@ function AdminCategories() {
     [categories]
   );
 
+  // ========================================
+  // FORM CONTROLS
+  // ========================================
+
   function openCreateForm() {
     setEditingCategory(null);
-    setForm({ ...EMPTY_FORM });
+
+    setForm({
+      ...EMPTY_FORM,
+      sortOrder: nextCategoryOrder,
+    });
+
     setShowForm(true);
   }
 
@@ -143,6 +191,7 @@ function AdminCategories() {
       name: category.name || "",
       description: category.description || "",
       isActive: Boolean(category.isActive),
+      sortOrder: Number(category.sortOrder) || 1,
     });
 
     setShowForm(true);
@@ -153,7 +202,9 @@ function AdminCategories() {
 
     setShowForm(false);
     setEditingCategory(null);
-    setForm({ ...EMPTY_FORM });
+    setForm({
+      ...EMPTY_FORM,
+    });
   }
 
   function handleChange(event) {
@@ -165,6 +216,10 @@ function AdminCategories() {
     }));
   }
 
+  // ========================================
+  // CREATE / UPDATE CATEGORY
+  // ========================================
+
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -173,10 +228,24 @@ function AdminCategories() {
       return;
     }
 
+    const sortOrder = Number(form.sortOrder);
+
+    if (
+      !Number.isInteger(sortOrder) ||
+      sortOrder < 1
+    ) {
+      showNotification(
+        "Please enter a valid positive category display order.",
+        "error"
+      );
+      return;
+    }
+
     const payload = {
       name: form.name.trim(),
       description: form.description.trim(),
       isActive: form.isActive,
+      sortOrder,
     };
 
     const isEditing = Boolean(editingCategory);
@@ -218,7 +287,9 @@ function AdminCategories() {
 
       setShowForm(false);
       setEditingCategory(null);
-      setForm({ ...EMPTY_FORM });
+      setForm({
+        ...EMPTY_FORM,
+      });
 
       showNotification(
         isEditing
@@ -237,6 +308,10 @@ function AdminCategories() {
       setSaving(false);
     }
   }
+
+  // ========================================
+  // ACTIVATE / DEACTIVATE CATEGORY
+  // ========================================
 
   async function handleToggleStatus(category) {
     const action = category.isActive ? "deactivate" : "activate";
@@ -269,10 +344,7 @@ function AdminCategories() {
       const result = await response.json().catch(() => ({}));
 
       if (response.status === 403) {
-        showNotification(
-          getPermissionMessage("edit"),
-          "error"
-        );
+        showNotification(getPermissionMessage("edit"), "error");
         return;
       }
 
@@ -298,6 +370,10 @@ function AdminCategories() {
     }
   }
 
+  // ========================================
+  // DELETE CATEGORY
+  // ========================================
+
   async function handleDelete(category) {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${category.name}"?\n\nThis action cannot be undone.`
@@ -319,10 +395,7 @@ function AdminCategories() {
       const result = await response.json().catch(() => ({}));
 
       if (response.status === 403) {
-        showNotification(
-          getPermissionMessage("delete"),
-          "error"
-        );
+        showNotification(getPermissionMessage("delete"), "error");
         return;
       }
 
@@ -345,6 +418,10 @@ function AdminCategories() {
       );
     }
   }
+
+  // ========================================
+  // RENDER
+  // ========================================
 
   return (
     <section className="admin-categories">
@@ -370,6 +447,10 @@ function AdminCategories() {
         </button>
       </div>
 
+      {/* ========================================
+          STATISTICS
+      ======================================== */}
+
       <div className="admin-categories-stats">
         <article className="admin-category-stat">
           <span>TOTAL CATEGORIES</span>
@@ -390,10 +471,17 @@ function AdminCategories() {
         </article>
       </div>
 
+      {/* ========================================
+          CATEGORY WORKSPACE
+      ======================================== */}
+
       <div className="admin-categories-workspace">
         <div className="admin-categories-toolbar">
           <div>
-            <span className="admin-categories-eyebrow">YOUR WORKSPACE</span>
+            <span className="admin-categories-eyebrow">
+              YOUR WORKSPACE
+            </span>
+
             <h2>All Categories</h2>
           </div>
 
@@ -408,6 +496,8 @@ function AdminCategories() {
             />
           </div>
         </div>
+
+        {/* FILTERS */}
 
         <div className="admin-categories-filters">
           {[
@@ -427,9 +517,13 @@ function AdminCategories() {
 
           <span className="admin-categories-result-count">
             {filteredCategories.length}{" "}
-            {filteredCategories.length === 1 ? "CATEGORY" : "CATEGORIES"}
+            {filteredCategories.length === 1
+              ? "CATEGORY"
+              : "CATEGORIES"}
           </span>
         </div>
+
+        {/* LOADING / EMPTY / TABLE */}
 
         {loading ? (
           <div className="admin-categories-state">
@@ -467,6 +561,7 @@ function AdminCategories() {
             <table className="admin-categories-table">
               <thead>
                 <tr>
+                  <th>ORDER</th>
                   <th>CATEGORY</th>
                   <th>DESCRIPTION</th>
                   <th>STATUS</th>
@@ -478,6 +573,15 @@ function AdminCategories() {
               <tbody>
                 {filteredCategories.map((category) => (
                   <tr key={category._id}>
+                    <td>
+                      <span className="admin-category-order">
+                        {String(category.sortOrder || "—").padStart(
+                          2,
+                          "0"
+                        )}
+                      </span>
+                    </td>
+
                     <td>
                       <div className="admin-category-title-cell">
                         <div className="admin-category-icon">◈</div>
@@ -505,7 +609,9 @@ function AdminCategories() {
                     </td>
 
                     <td className="admin-category-date">
-                      {formatDate(category.updatedAt || category.createdAt)}
+                      {formatDate(
+                        category.updatedAt || category.createdAt
+                      )}
                     </td>
 
                     <td>
@@ -548,6 +654,10 @@ function AdminCategories() {
         )}
       </div>
 
+      {/* ========================================
+          CREATE / EDIT MODAL
+      ======================================== */}
+
       {showForm && (
         <div
           className="admin-category-modal-backdrop"
@@ -568,7 +678,9 @@ function AdminCategories() {
                 </span>
 
                 <h2 id="admin-category-form-title">
-                  {editingCategory ? "Edit Category" : "Create New Category"}
+                  {editingCategory
+                    ? "Edit Category"
+                    : "Create New Category"}
                 </h2>
 
                 <p>
@@ -587,10 +699,15 @@ function AdminCategories() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="admin-category-form">
+            <form
+              onSubmit={handleSubmit}
+              className="admin-category-form"
+            >
               <div className="admin-category-form-grid">
                 <div className="admin-category-form-field full">
-                  <label htmlFor="categoryName">CATEGORY NAME *</label>
+                  <label htmlFor="categoryName">
+                    CATEGORY NAME *
+                  </label>
 
                   <input
                     id="categoryName"
@@ -604,6 +721,30 @@ function AdminCategories() {
 
                   <small>
                     The category slug will be generated automatically.
+                  </small>
+                </div>
+
+                {/* CATEGORY DISPLAY ORDER */}
+
+                <div className="admin-category-form-field">
+                  <label htmlFor="categorySortOrder">
+                    CATEGORY DISPLAY ORDER *
+                  </label>
+
+                  <input
+                    id="categorySortOrder"
+                    name="sortOrder"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={form.sortOrder}
+                    onChange={handleChange}
+                    required
+                  />
+
+                  <small>
+                    Determines category position and Client Chronicles
+                    Volume No.
                   </small>
                 </div>
 
@@ -624,6 +765,8 @@ function AdminCategories() {
                 </div>
               </div>
 
+              {/* CATEGORY STATUS */}
+
               <div className="admin-category-form-options">
                 <label>
                   <input
@@ -641,6 +784,8 @@ function AdminCategories() {
                   </span>
                 </label>
               </div>
+
+              {/* FORM FOOTER */}
 
               <div className="admin-category-form-footer">
                 <button
